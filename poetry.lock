@@ -2256,7 +2256,7 @@ files = [
 
 [[package]]
 name = "netdoc"
-version = "0.5.3"
+version = "0.5.1"
 description = "Network Documentation Platform - Application"
 optional = false
 python-versions = ">=3.12,<3.14"
@@ -2265,7 +2265,6 @@ files = []
 develop = true
 
 [package.dependencies]
-anyio = "4.14.2"
 celery = "5.6.3"
 click = "8.4.1"
 cryptography = ">=50.0.0,<51.0.0"
@@ -2274,7 +2273,6 @@ django-filter = "25.2"
 djangorestframework = "3.18.0"
 dotenv = ">=0.9.9,<0.10.0"
 drf-spectacular = "0.29.0"
-httpx = ">=0.28.1,<0.29"
 netutils = "1.17.2"
 psycopg = {version = ">=3.3.4,<4.0.0", extras = ["binary", "pool"]}
 python-decouple = "3.8"
