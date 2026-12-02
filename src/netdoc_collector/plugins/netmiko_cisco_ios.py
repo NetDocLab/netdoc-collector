@@ -10,7 +10,7 @@ from .base import BasePlugin
 class NetmikoCiscoIosPlugin(BasePlugin):
     """Netmiko plugin for Cisco IOS devices."""
 
-    AAA_AUTH_ERROR_MESSAGE ="AAA authorization failed"
+    AAA_AUTH_ERROR_MESSAGE = 'AAA authorization failed'
 
     @staticmethod
     def commands(vrf=None) -> list[str]:
@@ -153,7 +153,11 @@ class NetmikoCiscoIosPlugin(BasePlugin):
                         if parsed_output:
                             parsed_payload[cmd] = parsed_output
                         break
-                    logging.error('Retrying command %s on %s due to AAA authorization error', cmd, self.host_name)
+                    logging.error(
+                        'Retrying command %s on %s due to AAA authorization error',
+                        cmd,
+                        self.host_name,
+                    )
                     retries += 1
 
             # Running VRF aware commands
@@ -168,7 +172,11 @@ class NetmikoCiscoIosPlugin(BasePlugin):
                             if parsed_text:
                                 parsed_payload[cmd] = parsed_text
                             break
-                        logging.error('Retrying command %s on %s due to AAA authorization error', cmd, self.host_name)
+                        logging.error(
+                            'Retrying command %s on %s due to AAA authorization error',
+                            cmd,
+                            self.host_name,
+                        )
                         retries += 1
 
         except Exception:
