@@ -17,13 +17,25 @@ class NetmikoCiscoNxosPlugin(BasePlugin):
         if vrf:
             # VRF aware commands
             return [
+                f'show bgp vrf {vrf} all neighbors',
                 f'show ip arp vrf {vrf}',
                 f'show ip bgp neighbors vrf {vrf}',
+                f'show ip ospf interface vrf {vrf}',
+                f'show ip ospf vrf {vrf}',
             ]
 
         # Standard commands
         return [
             'show cdp neighbors detail',
+            'show isis protocol vrf all',
+            'show isis interface vrf all',
+            'show isis adjacency vrf all',
+            'show isis hostname detail vrf all',
+            'show clns protocol',
+            'show clns interface',
+            'show isis neighbors detail',
+            'show clns is-neighbors detail',
+            'show isis hostname',
             'show fabricpath route',
             'show glbp',
             'show hostname',
@@ -34,7 +46,20 @@ class NetmikoCiscoNxosPlugin(BasePlugin):
             'show interface',
             'show inventory',
             'show ip eigrp neighbors',
+            'show ip eigrp neighbors',
+            'show ip eigrp neighbors detail vrf all',
+            'show ipv6 eigrp',
+            'show ipv6 eigrp neighbors detail vrf all',
             'show ip interface vrf all',
+            'show ip protocols vrf all',
+            'show vrrpv3 all',
+            'show ipv6 interface vrf all',
+            'show ipv6 neighbor vrf all',
+            'show ipv6 route vrf all',
+            'show ospfv3 vrf all | json',
+            'show ospfv3 interface vrf all | json',
+            'show ospfv3 neighbors detail vrf all | json',
+            'show ospfv3 virtual-links vrf all | json',
             'show ip ospf neighbor vrf all',
             'show ip route vrf all',
             'show l2route evpn mac all',

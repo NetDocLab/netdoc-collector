@@ -20,6 +20,7 @@ class NetmikoCiscoIosPlugin(BasePlugin):
                 # Default VRF is blank
                 return [
                     'show ip arp',
+                    'show ip protocols',
                     'show ip route',
                     'show ipv6 nd on-link prefix',
                     'show ipv6 neighbors',
@@ -29,6 +30,7 @@ class NetmikoCiscoIosPlugin(BasePlugin):
                 f'show ip arp vrf {vrf}',
                 f'show ip bgp vpnv4 vrf {vrf} neighbors',
                 f'show ip bgp vpnv6 unicast vrf {vrf} neighbors',
+                f'show ip protocols vrf {vrf}',
                 f'show ip route vrf {vrf}',
                 f'show ipv6 nd on-link prefix vrf {vrf}',
                 f'show ipv6 neighbors vrf {vrf}',
@@ -88,7 +90,6 @@ class NetmikoCiscoIosPlugin(BasePlugin):
             'show ip ospf interface',
             'show ip ospf neighbor',
             'show ip ospf',
-            'show ip protocols',
             'show ip ssh',
             'show ipv6 eigrp interfaces detail',
             'show ipv6 eigrp interfaces detail',
