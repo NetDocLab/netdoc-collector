@@ -10,7 +10,7 @@ from .base import BasePlugin
 class NetmikoCiscoIosPlugin(BasePlugin):
     """Netmiko plugin for Cisco IOS devices."""
 
-    AAA_AUTH_ERROR_MESSAGE ="AAA authorization failed"
+    AAA_AUTH_ERROR_MESSAGE = 'AAA authorization failed'
 
     @staticmethod
     def commands(vrf=None) -> list[str]:
@@ -20,11 +20,22 @@ class NetmikoCiscoIosPlugin(BasePlugin):
                 # Default VRF is blank
                 return [
                     'show ip arp',
+                    'show ip protocols',
                     'show ip route',
+                    'show ipv6 nd on-link prefix',
+                    'show ipv6 neighbors',
+                    'show ipv6 route',
                 ]
             return [
                 f'show ip arp vrf {vrf}',
+                f'show ip bgp vpnv4 vrf {vrf} neighbors',
+                f'show ip bgp vpnv6 unicast vrf {vrf} neighbors',
+                f'show ip protocols vrf {vrf}',
                 f'show ip route vrf {vrf}',
+                f'show ipv6 nd on-link prefix vrf {vrf}',
+                f'show ipv6 neighbors vrf {vrf}',
+                f'show ipv6 route vrf {vrf}',
+                # f'show clns {pid} is-neighbors detail'
             ]
 
         # Standard commands
@@ -36,10 +47,22 @@ class NetmikoCiscoIosPlugin(BasePlugin):
             'show ap image',
             'show ap summary',
             'show authentication sessions',
+            'show bgp ipv6 unicast neighbors',
             'show boot',
             'show cdp neighbors detail',
+            'show clns interface',
+            'show clns is-neighbors detail',
+            'show clns protocol',
             'show device-tracking database',
             'show dot1x all',
+            'show eigrp address-family ipv4 interfaces detail',
+            'show eigrp address-family ipv4 neighbors detail',
+            'show eigrp address-family ipv4 vrf * interfaces detail',
+            'show eigrp address-family ipv4 vrf * neighbors detail',
+            'show eigrp address-family ipv6 interfaces detail',
+            'show eigrp address-family ipv6 neighbors detail',
+            'show eigrp address-family ipv6 vrf * interfaces detail',
+            'show eigrp address-family ipv6 vrf * neighbors detail',
             'show environment fan',
             'show environment power all',
             'show environment summary',
@@ -57,10 +80,28 @@ class NetmikoCiscoIosPlugin(BasePlugin):
             'show interfaces',
             'show inventory',
             'show ip bgp neighbors',
-            'show ip eigrp neighbors',
+            'show ip bgp template peer-policy',
+            'show ip bgp template peer-session',
+            'show ip eigrp interfaces detail',
+            'show ip eigrp neighbors detail',
+            'show ip eigrp vrf * interfaces detail',
+            'show ip eigrp vrf * neighbors detail',
             'show ip interface',
+            'show ip ospf interface',
             'show ip ospf neighbor',
+            'show ip ospf',
             'show ip ssh',
+            'show ipv6 eigrp interfaces detail',
+            'show ipv6 eigrp interfaces detail',
+            'show ipv6 eigrp neighbors detail',
+            'show ipv6 eigrp neighbors detail',
+            'show ipv6 interface',
+            'show ipv6 ospf interface',
+            'show ipv6 ospf neighbor detail',
+            'show ipv6 ospf virtual-links',
+            'show ipv6 ospf',
+            'show isis hostname',
+            'show isis neighbors detail',
             'show isis neighbors',
             'show license status',
             'show license summary',
@@ -68,6 +109,13 @@ class NetmikoCiscoIosPlugin(BasePlugin):
             'show logging last 200',
             'show mac address-table dynamic',
             'show ntp associations',
+            'show ospfv3 ipv4 interface',
+            'show ospfv3 ipv4 neighbor detail',
+            'show ospfv3 ipv4 virtual-links',
+            'show ospfv3 ipv6 interface',
+            'show ospfv3 ipv6 neighbor detail',
+            'show ospfv3 ipv6 virtual-links',
+            'show ospfv3',
             'show platform',
             'show radius server-group all',
             'show redundancy states',
@@ -76,6 +124,7 @@ class NetmikoCiscoIosPlugin(BasePlugin):
             'show spanning-tree root',
             'show spanning-tree summary',
             'show spanning-tree',
+            'show standby all',
             'show standby',
             'show switch stack-ports',
             'show switch',
@@ -83,6 +132,7 @@ class NetmikoCiscoIosPlugin(BasePlugin):
             'show vlan',
             'show vrf',
             'show vrrp all',
+            'show vrrp detail',
             'show vtp status',
             'show wlan sum',
         ]
@@ -104,7 +154,11 @@ class NetmikoCiscoIosPlugin(BasePlugin):
                         if parsed_output:
                             parsed_payload[cmd] = parsed_output
                         break
-                    logging.error('Retrying command %s on %s due to AAA authorization error', cmd, self.host_name)
+                    logging.error(
+                        'Retrying command %s on %s due to AAA authorization error',
+                        cmd,
+                        self.host_name,
+                    )
                     retries += 1
 
             # Running VRF aware commands
@@ -119,7 +173,11 @@ class NetmikoCiscoIosPlugin(BasePlugin):
                             if parsed_text:
                                 parsed_payload[cmd] = parsed_text
                             break
-                        logging.error('Retrying command %s on %s due to AAA authorization error', cmd, self.host_name)
+                        logging.error(
+                            'Retrying command %s on %s due to AAA authorization error',
+                            cmd,
+                            self.host_name,
+                        )
                         retries += 1
 
         except Exception:
