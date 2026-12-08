@@ -322,7 +322,7 @@
       "version": "2.1.1"
     },
     {
-      "bom-ref": "cryptography==51.0.0",
+      "bom-ref": "cryptography==51.0.1",
       "description": "cryptography is a package which provides cryptographic recipes and primitives to Python developers.",
       "externalReferences": [
         {
@@ -358,9 +358,9 @@
         }
       ],
       "name": "cryptography",
-      "purl": "pkg:pypi/cryptography@51.0.0",
+      "purl": "pkg:pypi/cryptography@51.0.1",
       "type": "library",
-      "version": "51.0.0"
+      "version": "51.0.1"
     },
     {
       "bom-ref": "dnspython==2.9.2",
@@ -518,7 +518,7 @@
       "version": "0.29.0"
     },
     {
-      "bom-ref": "idna==3.20",
+      "bom-ref": "idna==3.21",
       "description": "Internationalized Domain Names in Applications (IDNA)",
       "externalReferences": [
         {
@@ -546,9 +546,32 @@
         }
       ],
       "name": "idna",
-      "purl": "pkg:pypi/idna@3.20",
+      "purl": "pkg:pypi/idna@3.21",
       "type": "library",
-      "version": "3.20"
+      "version": "3.21"
+    },
+    {
+      "bom-ref": "iniconfig==2.3.1",
+      "description": "brain-dead simple config-ini parsing",
+      "externalReferences": [
+        {
+          "comment": "from packaging metadata Project-URL: Homepage",
+          "type": "website",
+          "url": "https://github.com/pytest-dev/iniconfig"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "acknowledgement": "declared",
+            "id": "MIT"
+          }
+        }
+      ],
+      "name": "iniconfig",
+      "purl": "pkg:pypi/iniconfig@2.3.1",
+      "type": "library",
+      "version": "2.3.1"
     },
     {
       "bom-ref": "invoke==3.0.3",
@@ -687,7 +710,7 @@
       "version": "0.8.3"
     },
     {
-      "bom-ref": "netdoc-sdk==0.7.3",
+      "bom-ref": "netdoc-sdk==0.7.4",
       "description": "Network Documentation Platform - SDK",
       "externalReferences": [
         {
@@ -720,9 +743,9 @@
         }
       ],
       "name": "netdoc-sdk",
-      "purl": "pkg:pypi/netdoc-sdk@0.7.3",
+      "purl": "pkg:pypi/netdoc-sdk@0.7.4",
       "type": "library",
-      "version": "0.7.3"
+      "version": "0.7.4"
     },
     {
       "bom-ref": "netmiko==4.6.0",
@@ -860,6 +883,32 @@
       "version": "9.1.0"
     },
     {
+      "bom-ref": "packaging==26.4",
+      "description": "Core utilities for Python packages",
+      "externalReferences": [
+        {
+          "comment": "from packaging metadata Project-URL: Documentation",
+          "type": "documentation",
+          "url": "https://packaging.pypa.io/"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Source",
+          "type": "other",
+          "url": "https://github.com/pypa/packaging"
+        }
+      ],
+      "licenses": [
+        {
+          "acknowledgement": "declared",
+          "expression": "Apache-2.0 OR BSD-2-Clause"
+        }
+      ],
+      "name": "packaging",
+      "purl": "pkg:pypi/packaging@26.4",
+      "type": "library",
+      "version": "26.4"
+    },
+    {
       "bom-ref": "paramiko==4.0.0",
       "description": "SSH2 protocol library",
       "externalReferences": [
@@ -939,6 +988,54 @@
       "purl": "pkg:pypi/pip@25.0.1",
       "type": "library",
       "version": "25.0.1"
+    },
+    {
+      "bom-ref": "pluggy==1.7.0",
+      "description": "plugin and hook calling mechanisms for python",
+      "externalReferences": [
+        {
+          "comment": "from packaging metadata Project-URL: Documentation",
+          "type": "documentation",
+          "url": "https://pluggy.readthedocs.io/"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Issues",
+          "type": "issue-tracker",
+          "url": "https://github.com/pytest-dev/pluggy/issues"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Funding",
+          "type": "other",
+          "url": "https://tidelift.com/subscription/pkg/pypi-pluggy"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Changelog",
+          "type": "release-notes",
+          "url": "https://pluggy.readthedocs.io/en/latest/changelog.html"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Repository",
+          "type": "vcs",
+          "url": "https://github.com/pytest-dev/pluggy"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Homepage",
+          "type": "website",
+          "url": "https://github.com/pytest-dev/pluggy"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "acknowledgement": "declared",
+            "id": "MIT"
+          }
+        }
+      ],
+      "name": "pluggy",
+      "purl": "pkg:pypi/pluggy@1.7.0",
+      "type": "library",
+      "version": "1.7.0"
     },
     {
       "bom-ref": "psutil==7.2.2",
@@ -1095,6 +1192,54 @@
       "purl": "pkg:pypi/pyserial@3.5",
       "type": "library",
       "version": "3.5"
+    },
+    {
+      "bom-ref": "pytest==9.2.0",
+      "description": "pytest: simple powerful testing with Python",
+      "externalReferences": [
+        {
+          "comment": "from packaging metadata Project-URL: Tracker",
+          "type": "issue-tracker",
+          "url": "https://github.com/pytest-dev/pytest/issues"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Contact",
+          "type": "other",
+          "url": "https://docs.pytest.org/en/stable/contact.html"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Funding",
+          "type": "other",
+          "url": "https://docs.pytest.org/en/stable/sponsor.html"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Source",
+          "type": "other",
+          "url": "https://github.com/pytest-dev/pytest"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Changelog",
+          "type": "release-notes",
+          "url": "https://docs.pytest.org/en/stable/changelog.html"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Homepage",
+          "type": "website",
+          "url": "https://docs.pytest.org/en/latest/"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "acknowledgement": "declared",
+            "id": "MIT"
+          }
+        }
+      ],
+      "name": "pytest",
+      "purl": "pkg:pypi/pytest@9.2.0",
+      "type": "library",
+      "version": "9.2.0"
     },
     {
       "bom-ref": "rich==15.0.0",
@@ -1337,7 +1482,8 @@
   "dependencies": [
     {
       "dependsOn": [
-        "cffi==2.1.1"
+        "cffi==2.1.1",
+        "pytest==9.2.0"
       ],
       "ref": "PyNaCl==1.6.2"
     },
@@ -1352,12 +1498,15 @@
     },
     {
       "dependsOn": [
-        "idna==3.20",
+        "idna==3.21",
         "typing_extensions==4.16.0"
       ],
       "ref": "anyio==4.16.0"
     },
     {
+      "dependsOn": [
+        "pytest==9.2.0"
+      ],
       "ref": "bcrypt==5.1.0"
     },
     {
@@ -1375,19 +1524,20 @@
         "cffi==2.1.1",
         "typing_extensions==4.16.0"
       ],
-      "ref": "cryptography==51.0.0"
+      "ref": "cryptography==51.0.1"
     },
     {
       "dependsOn": [
-        "cryptography==51.0.0",
-        "idna==3.20"
+        "cryptography==51.0.1",
+        "idna==3.21",
+        "pytest==9.2.0"
       ],
       "ref": "dnspython==2.9.2"
     },
     {
       "dependsOn": [
         "dnspython==2.9.2",
-        "idna==3.20"
+        "idna==3.21"
       ],
       "ref": "email-validator==2.4.0"
     },
@@ -1408,13 +1558,19 @@
         "anyio==4.16.0",
         "certifi==2026.11.20",
         "httpcore==1.0.9",
-        "idna==3.20",
+        "idna==3.21",
         "rich==15.0.0"
       ],
       "ref": "httpx==0.29.0"
     },
     {
-      "ref": "idna==3.20"
+      "dependsOn": [
+        "pytest==9.2.0"
+      ],
+      "ref": "idna==3.21"
+    },
+    {
+      "ref": "iniconfig==2.3.1"
     },
     {
       "ref": "invoke==3.0.3"
@@ -1423,7 +1579,8 @@
       "dependsOn": [
         "PyYAML==6.0.3",
         "mdurl==0.1.2",
-        "psutil==7.2.2"
+        "psutil==7.2.2",
+        "pytest==9.2.0"
       ],
       "ref": "markdown-it-py==4.3.0"
     },
@@ -1433,7 +1590,7 @@
     {
       "dependsOn": [
         "PyYAML==6.0.3",
-        "netdoc-sdk==0.7.3",
+        "netdoc-sdk==0.7.4",
         "netmiko==4.6.0",
         "nornir-netmiko==1.0.1",
         "nornir==3.5.0",
@@ -1447,9 +1604,10 @@
     {
       "dependsOn": [
         "httpx==0.29.0",
-        "pydantic==2.14.4"
+        "pydantic==2.14.4",
+        "pytest==9.2.0"
       ],
-      "ref": "netdoc-sdk==0.7.3"
+      "ref": "netdoc-sdk==0.7.4"
     },
     {
       "dependsOn": [
@@ -1484,10 +1642,13 @@
       "ref": "ntc_templates==9.1.0"
     },
     {
+      "ref": "packaging==26.4"
+    },
+    {
       "dependsOn": [
         "PyNaCl==1.6.2",
         "bcrypt==5.1.0",
-        "cryptography==51.0.0",
+        "cryptography==51.0.1",
         "invoke==3.0.3"
       ],
       "ref": "paramiko==4.0.0"
@@ -1496,7 +1657,12 @@
       "ref": "pip==25.0.1"
     },
     {
+      "ref": "pluggy==1.7.0"
+    },
+    {
       "dependsOn": [
+        "packaging==26.4",
+        "pytest==9.2.0",
         "setuptools==84.2.1"
       ],
       "ref": "psutil==7.2.2"
@@ -1525,6 +1691,17 @@
     },
     {
       "dependsOn": [
+        "PyYAML==6.0.3",
+        "Pygments==2.21.0",
+        "iniconfig==2.3.1",
+        "packaging==26.4",
+        "pluggy==1.7.0",
+        "setuptools==84.2.1"
+      ],
+      "ref": "pytest==9.2.0"
+    },
+    {
+      "dependsOn": [
         "Pygments==2.21.0",
         "markdown-it-py==4.3.0"
       ],
@@ -1541,7 +1718,9 @@
     },
     {
       "dependsOn": [
-        "pip==25.0.1"
+        "packaging==26.4",
+        "pip==25.0.1",
+        "pytest==9.2.0"
       ],
       "ref": "setuptools==84.2.1"
     },
@@ -1559,7 +1738,7 @@
     }
   ],
   "metadata": {
-    "timestamp": "2026-12-03T08:01:20.478593+00:00",
+    "timestamp": "2026-12-08T17:46:50.732025+00:00",
     "tools": {
       "components": [
         {
@@ -1663,7 +1842,7 @@
       ]
     }
   },
-  "serialNumber": "urn:uuid:8a1129c4-42d8-4988-9e8a-94db3401ee57",
+  "serialNumber": "urn:uuid:a785c886-b19a-400d-a5fc-7e854e7c8932",
   "version": 1,
   "$schema": "http://cyclonedx.org/schema/bom-1.6.schema.json",
   "bomFormat": "CycloneDX",

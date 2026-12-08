@@ -10745,7 +10745,7 @@
       "version": "0.5.1"
     },
     {
-      "bom-ref": "netdoc-sdk@0.7.3",
+      "bom-ref": "netdoc-sdk@0.7.4",
       "description": "Network Documentation Platform - SDK",
       "externalReferences": [
         {
@@ -10762,7 +10762,7 @@
         }
       ],
       "type": "library",
-      "version": "0.7.3"
+      "version": "0.7.4"
     },
     {
       "bom-ref": "netutils@1.17.2",
@@ -13717,7 +13717,7 @@
       "version": "3.3.2"
     },
     {
-      "bom-ref": "pytest@9.0.3",
+      "bom-ref": "pytest@9.2.0",
       "description": "pytest: simple powerful testing with Python",
       "externalReferences": [
         {
@@ -13725,22 +13725,22 @@
           "hashes": [
             {
               "alg": "SHA-256",
-              "content": "2c5efc453d45394fdd706ade797c0a81091eccd1d6e4bccfcd476e2b8e0ab5d9"
+              "content": "07acdcf88ec174f907dc01af70bf52d49b014bbab03faeeade31c96b18c2e588"
             }
           ],
           "type": "distribution",
-          "url": "https://pypi.org/simple/pytest/#pytest-9.0.3-py3-none-any.whl"
+          "url": "https://pypi.org/simple/pytest/#pytest-9.2.0-py3-none-any.whl"
         },
         {
           "comment": "from legacy-api",
           "hashes": [
             {
               "alg": "SHA-256",
-              "content": "b86ada508af81d19edeb213c681b1d48246c1a91d304c6c81a427674c17eb91c"
+              "content": "97c4f3b1f3c7414aa36465e09b8220f1d03627993bd51b1282e193753c80557b"
             }
           ],
           "type": "distribution",
-          "url": "https://pypi.org/simple/pytest/#pytest-9.0.3.tar.gz"
+          "url": "https://pypi.org/simple/pytest/#pytest-9.2.0.tar.gz"
         }
       ],
       "name": "pytest",
@@ -13750,9 +13750,9 @@
           "value": "dev"
         }
       ],
-      "purl": "pkg:pypi/pytest@9.0.3",
+      "purl": "pkg:pypi/pytest@9.2.0",
       "type": "library",
-      "version": "9.0.3"
+      "version": "9.2.0"
     },
     {
       "bom-ref": "pytest-asyncio@1.3.0",
@@ -18084,7 +18084,7 @@
         "mkdocs@1.6.1",
         "mkdocstrings@1.0.4",
         "mypy@2.1.0",
-        "netdoc-sdk@0.7.3",
+        "netdoc-sdk@0.7.4",
         "netdoc@0.5.1",
         "pre-commit@4.5.1",
         "psycopg@3.3.4",
@@ -18093,7 +18093,7 @@
         "pytest-cov@7.1.0",
         "pytest-django@4.12.0",
         "pytest-env@1.6.0",
-        "pytest@9.0.3",
+        "pytest@9.2.0",
         "ruff@0.15.14",
         "watchdog@6.0.0"
       ],
@@ -18102,9 +18102,10 @@
     {
       "dependsOn": [
         "httpx@0.28.1",
-        "pydantic@2.13.4"
+        "pydantic@2.13.4",
+        "pytest@9.2.0"
       ],
-      "ref": "netdoc-sdk@0.7.3"
+      "ref": "netdoc-sdk@0.7.4"
     },
     {
       "dependsOn": [
@@ -18247,7 +18248,7 @@
     },
     {
       "dependsOn": [
-        "pytest@9.0.3",
+        "pytest@9.2.0",
         "typing-extensions@4.15.0"
       ],
       "ref": "pytest-asyncio@1.3.0"
@@ -18256,19 +18257,19 @@
       "dependsOn": [
         "coverage@7.14.0",
         "pluggy@1.6.0",
-        "pytest@9.0.3"
+        "pytest@9.2.0"
       ],
       "ref": "pytest-cov@7.1.0"
     },
     {
       "dependsOn": [
-        "pytest@9.0.3"
+        "pytest@9.2.0"
       ],
       "ref": "pytest-django@4.12.0"
     },
     {
       "dependsOn": [
-        "pytest@9.0.3",
+        "pytest@9.2.0",
         "python-dotenv@1.2.2"
       ],
       "ref": "pytest-env@1.6.0"
@@ -18281,7 +18282,7 @@
         "pluggy@1.6.0",
         "pygments@2.20.0"
       ],
-      "ref": "pytest@9.0.3"
+      "ref": "pytest@9.2.0"
     },
     {
       "dependsOn": [
@@ -18430,7 +18431,7 @@
       "name": "netdoc-collector",
       "type": "application"
     },
-    "timestamp": "2026-12-03T08:01:26.538343+00:00",
+    "timestamp": "2026-12-08T17:46:56.820592+00:00",
     "tools": {
       "components": [
         {
@@ -18534,7 +18535,7 @@
       ]
     }
   },
-  "serialNumber": "urn:uuid:9733fac4-1dec-4f94-80cc-f59660f463b3",
+  "serialNumber": "urn:uuid:afaff07a-75aa-44aa-9bc6-6c256ac85295",
   "version": 1,
   "$schema": "http://cyclonedx.org/schema/bom-1.6.schema.json",
   "bomFormat": "CycloneDX",
