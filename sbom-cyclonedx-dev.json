@@ -802,7 +802,7 @@
       "version": "5.6.3"
     },
     {
-      "bom-ref": "certifi@2026.4.22",
+      "bom-ref": "certifi@2026.11.20",
       "description": "Python package for providing Mozilla's CA Bundle.",
       "externalReferences": [
         {
@@ -810,28 +810,28 @@
           "hashes": [
             {
               "alg": "SHA-256",
-              "content": "3cb2210c8f88ba2318d29b0388d1023c8492ff72ecdde4ebdaddbb13a31b1c4a"
+              "content": "7422df25243767b9877031a2248cb14d09ddac9beee846f4cef3d5c9191d488f"
             }
           ],
           "type": "distribution",
-          "url": "https://pypi.org/simple/certifi/#certifi-2026.4.22-py3-none-any.whl"
+          "url": "https://pypi.org/simple/certifi/#certifi-2026.11.20-py3-none-any.whl"
         },
         {
           "comment": "from legacy-api",
           "hashes": [
             {
               "alg": "SHA-256",
-              "content": "8d455352a37b71bf76a79caa83a3d6c25afee4a385d632127b6afb3963f1c580"
+              "content": "af1cb240a8133f105aa52684a3a3258339d7f2fd0bd4e2812698ff5cf5588c4e"
             }
           ],
           "type": "distribution",
-          "url": "https://pypi.org/simple/certifi/#certifi-2026.4.22.tar.gz"
+          "url": "https://pypi.org/simple/certifi/#certifi-2026.11.20.tar.gz"
         }
       ],
       "name": "certifi",
-      "purl": "pkg:pypi/certifi@2026.4.22",
+      "purl": "pkg:pypi/certifi@2026.11.20",
       "type": "library",
-      "version": "2026.4.22"
+      "version": "2026.11.20"
     },
     {
       "bom-ref": "cffi@2.0.0",
@@ -5399,7 +5399,7 @@
       "version": "3.18.0"
     },
     {
-      "bom-ref": "dnspython@2.8.0",
+      "bom-ref": "dnspython@2.9.2",
       "description": "DNS toolkit",
       "externalReferences": [
         {
@@ -5407,28 +5407,28 @@
           "hashes": [
             {
               "alg": "SHA-256",
-              "content": "01d9bbc4a2d76bf0db7c1f729812ded6d912bd318d3b1cf81d30c0f845dbf3af"
+              "content": "af15f7d385a6ae2fb35a796fde2138004c8c42c7389090e2addc83e3b3340fd8"
             }
           ],
           "type": "distribution",
-          "url": "https://pypi.org/simple/dnspython/#dnspython-2.8.0-py3-none-any.whl"
+          "url": "https://pypi.org/simple/dnspython/#dnspython-2.9.2-py3-none-any.whl"
         },
         {
           "comment": "from legacy-api",
           "hashes": [
             {
               "alg": "SHA-256",
-              "content": "181d3c6996452cb1189c4046c61599b84a5a86e099562ffde77d26984ff26d0f"
+              "content": "8d4d39a513e649d634004ce4d39ade2352efcea472a0247535a5c2d18a9d7ba9"
             }
           ],
           "type": "distribution",
-          "url": "https://pypi.org/simple/dnspython/#dnspython-2.8.0.tar.gz"
+          "url": "https://pypi.org/simple/dnspython/#dnspython-2.9.2.tar.gz"
         }
       ],
       "name": "dnspython",
-      "purl": "pkg:pypi/dnspython@2.8.0",
+      "purl": "pkg:pypi/dnspython@2.9.2",
       "type": "library",
-      "version": "2.8.0"
+      "version": "2.9.2"
     },
     {
       "bom-ref": "dotenv@0.9.9",
@@ -5816,6 +5816,38 @@
       "version": "1.0.9"
     },
     {
+      "bom-ref": "httpcore2@2.18.1",
+      "description": "A minimal low-level HTTP client.",
+      "externalReferences": [
+        {
+          "comment": "from legacy-api",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "7efa2a2bb6ee1c499859276252e65083b7ac434f9781a96c9a6d7178b9eec252"
+            }
+          ],
+          "type": "distribution",
+          "url": "https://pypi.org/simple/httpcore2/#httpcore2-2.18.1-py3-none-any.whl"
+        },
+        {
+          "comment": "from legacy-api",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "102fedc5041ea203b7776445c5a3a41566d8225b030a4bb33cd9c7486645cd5e"
+            }
+          ],
+          "type": "distribution",
+          "url": "https://pypi.org/simple/httpcore2/#httpcore2-2.18.1.tar.gz"
+        }
+      ],
+      "name": "httpcore2",
+      "purl": "pkg:pypi/httpcore2@2.18.1",
+      "type": "library",
+      "version": "2.18.1"
+    },
+    {
       "bom-ref": "httpx@0.28.1",
       "description": "The next generation HTTP client.",
       "externalReferences": [
@@ -5846,6 +5878,70 @@
       "purl": "pkg:pypi/httpx@0.28.1",
       "type": "library",
       "version": "0.28.1"
+    },
+    {
+      "bom-ref": "httpx2@2.18.1",
+      "description": "The next generation HTTP client.",
+      "externalReferences": [
+        {
+          "comment": "from legacy-api",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "72412b3d2491b60287ed0d261b197e3b1b884212a2054925cc486a8f3d878372"
+            }
+          ],
+          "type": "distribution",
+          "url": "https://pypi.org/simple/httpx2/#httpx2-2.18.1-py3-none-any.whl"
+        },
+        {
+          "comment": "from legacy-api",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "f88c9d269efd0b6ee4a8e646a58d2729e91deca8573c99b735de5c9623cb58d6"
+            }
+          ],
+          "type": "distribution",
+          "url": "https://pypi.org/simple/httpx2/#httpx2-2.18.1.tar.gz"
+        }
+      ],
+      "name": "httpx2",
+      "purl": "pkg:pypi/httpx2@2.18.1",
+      "type": "library",
+      "version": "2.18.1"
+    },
+    {
+      "bom-ref": "httpx2-jsfetch@1.0",
+      "description": "httpx2 transports for Emscripten/Pyodide, backed by the JavaScript fetch API.",
+      "externalReferences": [
+        {
+          "comment": "from legacy-api",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "cb916b707601e69a07721aabc8f3f6659be3a6893bc1ff5c6f9e02241df2da32"
+            }
+          ],
+          "type": "distribution",
+          "url": "https://pypi.org/simple/httpx2-jsfetch/#httpx2_jsfetch-1.0-py3-none-any.whl"
+        },
+        {
+          "comment": "from legacy-api",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "70a0e3eabfef7cce5ad9c629f7d01ca05e418f586646f4ddf14782e4c1454c60"
+            }
+          ],
+          "type": "distribution",
+          "url": "https://pypi.org/simple/httpx2-jsfetch/#httpx2_jsfetch-1.0.tar.gz"
+        }
+      ],
+      "name": "httpx2-jsfetch",
+      "purl": "pkg:pypi/httpx2-jsfetch@1.0",
+      "type": "library",
+      "version": "1.0"
     },
     {
       "bom-ref": "hypothesis@6.153.0",
@@ -5918,7 +6014,7 @@
       "version": "2.6.18"
     },
     {
-      "bom-ref": "idna@3.11",
+      "bom-ref": "idna@3.21",
       "description": "Internationalized Domain Names in Applications (IDNA)",
       "externalReferences": [
         {
@@ -5926,28 +6022,28 @@
           "hashes": [
             {
               "alg": "SHA-256",
-              "content": "771a87f49d9defaf64091e6e6fe9c18d4833f140bd19464795bc32d966ca37ea"
+              "content": "387ab0bbea1ee7a196ea5b24eb007bad0242cc3127fe96713939942bc9e720d7"
             }
           ],
           "type": "distribution",
-          "url": "https://pypi.org/simple/idna/#idna-3.11-py3-none-any.whl"
+          "url": "https://pypi.org/simple/idna/#idna-3.21-py3-none-any.whl"
         },
         {
           "comment": "from legacy-api",
           "hashes": [
             {
               "alg": "SHA-256",
-              "content": "795dafcc9c04ed0c1fb032c2aa73654d8e8c5023a7df64a53f39190ada629902"
+              "content": "13c8b14853c5c336eaab526f3390817e9c8fcd8fa175abdd1a7480a5c94f99cb"
             }
           ],
           "type": "distribution",
-          "url": "https://pypi.org/simple/idna/#idna-3.11.tar.gz"
+          "url": "https://pypi.org/simple/idna/#idna-3.21.tar.gz"
         }
       ],
       "name": "idna",
-      "purl": "pkg:pypi/idna@3.11",
+      "purl": "pkg:pypi/idna@3.21",
       "type": "library",
-      "version": "3.11"
+      "version": "3.21"
     },
     {
       "bom-ref": "inflection@0.5.1",
@@ -10725,7 +10821,7 @@
       "version": "1.1.0"
     },
     {
-      "bom-ref": "netdoc@0.5.1",
+      "bom-ref": "netdoc@0.6.2",
       "description": "Network Documentation Platform - Application",
       "externalReferences": [
         {
@@ -10742,10 +10838,10 @@
         }
       ],
       "type": "library",
-      "version": "0.5.1"
+      "version": "0.6.2"
     },
     {
-      "bom-ref": "netdoc-sdk@0.7.4",
+      "bom-ref": "netdoc-sdk@0.7.5",
       "description": "Network Documentation Platform - SDK",
       "externalReferences": [
         {
@@ -10762,7 +10858,7 @@
         }
       ],
       "type": "library",
-      "version": "0.7.4"
+      "version": "0.7.5"
     },
     {
       "bom-ref": "netutils@1.17.2",
@@ -16790,7 +16886,7 @@
       "version": "2.4.0"
     },
     {
-      "bom-ref": "sqlparse@0.5.5",
+      "bom-ref": "sqlparse@0.6.0",
       "description": "A non-validating SQL parser.",
       "externalReferences": [
         {
@@ -16798,28 +16894,28 @@
           "hashes": [
             {
               "alg": "SHA-256",
-              "content": "12a08b3bf3eec877c519589833aed092e2444e68240a3577e8e26148acc7b1ba"
+              "content": "b861c0288ce2fa56209a9a6412d2e066ac664b3873b89c26c9d8415e8e32996f"
             }
           ],
           "type": "distribution",
-          "url": "https://pypi.org/simple/sqlparse/#sqlparse-0.5.5-py3-none-any.whl"
+          "url": "https://pypi.org/simple/sqlparse/#sqlparse-0.6.0-py3-none-any.whl"
         },
         {
           "comment": "from legacy-api",
           "hashes": [
             {
               "alg": "SHA-256",
-              "content": "e20d4a9b0b8585fdf63b10d30066c7c94c5d7a7ec47c889a2d83a3caa93ff28e"
+              "content": "113c35c75365ab9cc9c7231d68c6428fb11c085fc8e9eb1ad659b7ddbf6cd2b9"
             }
           ],
           "type": "distribution",
-          "url": "https://pypi.org/simple/sqlparse/#sqlparse-0.5.5.tar.gz"
+          "url": "https://pypi.org/simple/sqlparse/#sqlparse-0.6.0.tar.gz"
         }
       ],
       "name": "sqlparse",
-      "purl": "pkg:pypi/sqlparse@0.5.5",
+      "purl": "pkg:pypi/sqlparse@0.6.0",
       "type": "library",
-      "version": "0.5.5"
+      "version": "0.6.0"
     },
     {
       "bom-ref": "stack-data@0.6.3",
@@ -16884,6 +16980,38 @@
       "purl": "pkg:pypi/traitlets@5.15.0",
       "type": "library",
       "version": "5.15.0"
+    },
+    {
+      "bom-ref": "truststore@0.10.5",
+      "description": "Verify certificates using native system trust stores",
+      "externalReferences": [
+        {
+          "comment": "from legacy-api",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "9aaaedaefaf06d8b206278cf8b5012bc897f485a874503501e12d776df78951c"
+            }
+          ],
+          "type": "distribution",
+          "url": "https://pypi.org/simple/truststore/#truststore-0.10.5-py3-none-any.whl"
+        },
+        {
+          "comment": "from legacy-api",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "30d36967ccaded5cbb38d602c433f53600036c79d502f4533a49b60a03bbefcd"
+            }
+          ],
+          "type": "distribution",
+          "url": "https://pypi.org/simple/truststore/#truststore-0.10.5.tar.gz"
+        }
+      ],
+      "name": "truststore",
+      "purl": "pkg:pypi/truststore@0.10.5",
+      "type": "library",
+      "version": "0.10.5"
     },
     {
       "bom-ref": "typing-extensions@4.15.0",
@@ -17628,7 +17756,7 @@
     },
     {
       "dependsOn": [
-        "idna@3.11",
+        "idna@3.21",
         "typing-extensions@4.15.0"
       ],
       "ref": "anyio@4.14.2"
@@ -17679,7 +17807,7 @@
       "ref": "celery@5.6.3"
     },
     {
-      "ref": "certifi@2026.4.22"
+      "ref": "certifi@2026.11.20"
     },
     {
       "dependsOn": [
@@ -17774,7 +17902,7 @@
     {
       "dependsOn": [
         "asgiref@3.11.1",
-        "sqlparse@0.5.5",
+        "sqlparse@0.6.0",
         "tzdata@2026.1"
       ],
       "ref": "django@6.0.8"
@@ -17786,7 +17914,7 @@
       "ref": "djangorestframework@3.18.0"
     },
     {
-      "ref": "dnspython@2.8.0"
+      "ref": "dnspython@2.9.2"
     },
     {
       "dependsOn": [
@@ -17807,8 +17935,8 @@
     },
     {
       "dependsOn": [
-        "dnspython@2.8.0",
-        "idna@3.11"
+        "dnspython@2.9.2",
+        "idna@3.21"
       ],
       "ref": "email-validator@2.3.0"
     },
@@ -17847,17 +17975,38 @@
     },
     {
       "dependsOn": [
-        "certifi@2026.4.22",
+        "h11@0.16.0",
+        "truststore@0.10.5"
+      ],
+      "ref": "httpcore2@2.18.1"
+    },
+    {
+      "dependsOn": [
+        "certifi@2026.11.20",
         "h11@0.16.0"
       ],
       "ref": "httpcore@1.0.9"
     },
     {
+      "ref": "httpx2-jsfetch@1.0"
+    },
+    {
       "dependsOn": [
         "anyio@4.14.2",
-        "certifi@2026.4.22",
+        "httpcore2@2.18.1",
+        "httpx2-jsfetch@1.0",
+        "idna@3.21",
+        "truststore@0.10.5",
+        "typing-extensions@4.15.0"
+      ],
+      "ref": "httpx2@2.18.1"
+    },
+    {
+      "dependsOn": [
+        "anyio@4.14.2",
+        "certifi@2026.11.20",
         "httpcore@1.0.9",
-        "idna@3.11"
+        "idna@3.21"
       ],
       "ref": "httpx@0.28.1"
     },
@@ -17871,7 +18020,7 @@
       "ref": "identify@2.6.18"
     },
     {
-      "ref": "idna@3.11"
+      "ref": "idna@3.21"
     },
     {
       "ref": "inflection@0.5.1"
@@ -17932,7 +18081,7 @@
       "dependsOn": [
         "attrs@26.1.0",
         "fqdn@1.5.1",
-        "idna@3.11",
+        "idna@3.21",
         "isoduration@20.11.0",
         "jsonpointer@3.1.1",
         "jsonschema-specifications@2025.9.1",
@@ -18084,8 +18233,8 @@
         "mkdocs@1.6.1",
         "mkdocstrings@1.0.4",
         "mypy@2.1.0",
-        "netdoc-sdk@0.7.4",
-        "netdoc@0.5.1",
+        "netdoc-sdk@0.7.5",
+        "netdoc@0.6.2",
         "pre-commit@4.5.1",
         "psycopg@3.3.4",
         "pydantic@2.13.4",
@@ -18101,14 +18250,17 @@
     },
     {
       "dependsOn": [
-        "httpx@0.28.1",
+        "certifi@2026.11.20",
+        "dnspython@2.9.2",
+        "httpx2@2.18.1",
         "pydantic@2.13.4",
         "pytest@9.2.0"
       ],
-      "ref": "netdoc-sdk@0.7.4"
+      "ref": "netdoc-sdk@0.7.5"
     },
     {
       "dependsOn": [
+        "anyio@4.14.2",
         "celery@5.6.3",
         "click@8.4.1",
         "cryptography@50.0.0",
@@ -18117,13 +18269,15 @@
         "djangorestframework@3.18.0",
         "dotenv@0.9.9",
         "drf-spectacular@0.29.0",
+        "httpx@0.28.1",
         "netutils@1.17.2",
         "psycopg@3.3.4",
         "python-decouple@3.8",
         "redis@7.3.0",
+        "sqlparse@0.6.0",
         "whitenoise@6.12.0"
       ],
-      "ref": "netdoc@0.5.1"
+      "ref": "netdoc@0.6.2"
     },
     {
       "ref": "netutils@1.17.2"
@@ -18325,9 +18479,9 @@
     },
     {
       "dependsOn": [
-        "certifi@2026.4.22",
+        "certifi@2026.11.20",
         "charset-normalizer@3.4.7",
-        "idna@3.11",
+        "idna@3.21",
         "urllib3@2.7.0"
       ],
       "ref": "requests@2.34.2"
@@ -18360,7 +18514,7 @@
       "ref": "sortedcontainers@2.4.0"
     },
     {
-      "ref": "sqlparse@0.5.5"
+      "ref": "sqlparse@0.6.0"
     },
     {
       "dependsOn": [
@@ -18372,6 +18526,9 @@
     },
     {
       "ref": "traitlets@5.15.0"
+    },
+    {
+      "ref": "truststore@0.10.5"
     },
     {
       "ref": "typing-extensions@4.15.0"
@@ -18431,7 +18588,7 @@
       "name": "netdoc-collector",
       "type": "application"
     },
-    "timestamp": "2026-12-08T17:46:56.820592+00:00",
+    "timestamp": "2026-12-09T10:34:36.899893+00:00",
     "tools": {
       "components": [
         {
@@ -18535,7 +18692,7 @@
       ]
     }
   },
-  "serialNumber": "urn:uuid:afaff07a-75aa-44aa-9bc6-6c256ac85295",
+  "serialNumber": "urn:uuid:254ba468-109d-41a1-9626-8187200b481c",
   "version": 1,
   "$schema": "http://cyclonedx.org/schema/bom-1.6.schema.json",
   "bomFormat": "CycloneDX",

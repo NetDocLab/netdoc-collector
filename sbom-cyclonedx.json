@@ -447,61 +447,23 @@
       "version": "0.16.0"
     },
     {
-      "bom-ref": "httpcore==1.0.9",
+      "bom-ref": "httpcore2==2.18.1",
       "description": "A minimal low-level HTTP client.",
       "externalReferences": [
         {
-          "comment": "from packaging metadata Project-URL: Documentation",
-          "type": "documentation",
-          "url": "https://www.encode.io/httpcore"
-        },
-        {
           "comment": "from packaging metadata Project-URL: Source",
           "type": "other",
-          "url": "https://github.com/encode/httpcore"
-        },
-        {
-          "comment": "from packaging metadata Project-URL: Homepage",
-          "type": "website",
-          "url": "https://www.encode.io/httpcore/"
-        }
-      ],
-      "licenses": [
-        {
-          "license": {
-            "acknowledgement": "declared",
-            "id": "BSD-3-Clause"
-          }
-        }
-      ],
-      "name": "httpcore",
-      "purl": "pkg:pypi/httpcore@1.0.9",
-      "type": "library",
-      "version": "1.0.9"
-    },
-    {
-      "bom-ref": "httpx==0.29.0",
-      "description": "The next generation HTTP client.",
-      "externalReferences": [
-        {
-          "comment": "from packaging metadata Project-URL: Documentation",
-          "type": "documentation",
-          "url": "https://www.python-httpx.org"
-        },
-        {
-          "comment": "from packaging metadata Project-URL: Source",
-          "type": "other",
-          "url": "https://github.com/encode/httpx"
+          "url": "https://github.com/pydantic/httpx2/blob/main/src/httpcore2"
         },
         {
           "comment": "from packaging metadata Project-URL: Changelog",
           "type": "release-notes",
-          "url": "https://github.com/encode/httpx/blob/master/CHANGELOG.md"
+          "url": "https://github.com/pydantic/httpx2/blob/main/src/httpcore2/CHANGELOG.md"
         },
         {
           "comment": "from packaging metadata Project-URL: Homepage",
           "type": "website",
-          "url": "https://github.com/encode/httpx"
+          "url": "https://github.com/pydantic/httpx2"
         }
       ],
       "licenses": [
@@ -512,10 +474,43 @@
           }
         }
       ],
-      "name": "httpx",
-      "purl": "pkg:pypi/httpx@0.29.0",
+      "name": "httpcore2",
+      "purl": "pkg:pypi/httpcore2@2.18.1",
       "type": "library",
-      "version": "0.29.0"
+      "version": "2.18.1"
+    },
+    {
+      "bom-ref": "httpx2==2.18.1",
+      "description": "The next generation HTTP client.",
+      "externalReferences": [
+        {
+          "comment": "from packaging metadata Project-URL: Source",
+          "type": "other",
+          "url": "https://github.com/pydantic/httpx2"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Changelog",
+          "type": "release-notes",
+          "url": "https://github.com/pydantic/httpx2/blob/main/src/httpx2/CHANGELOG.md"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Homepage",
+          "type": "website",
+          "url": "https://github.com/pydantic/httpx2"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "acknowledgement": "declared",
+            "id": "BSD-3-Clause"
+          }
+        }
+      ],
+      "name": "httpx2",
+      "purl": "pkg:pypi/httpx2@2.18.1",
+      "type": "library",
+      "version": "2.18.1"
     },
     {
       "bom-ref": "idna==3.21",
@@ -710,7 +705,7 @@
       "version": "0.8.3"
     },
     {
-      "bom-ref": "netdoc-sdk==0.7.4",
+      "bom-ref": "netdoc-sdk==0.7.5",
       "description": "Network Documentation Platform - SDK",
       "externalReferences": [
         {
@@ -743,9 +738,9 @@
         }
       ],
       "name": "netdoc-sdk",
-      "purl": "pkg:pypi/netdoc-sdk@0.7.4",
+      "purl": "pkg:pypi/netdoc-sdk@0.7.5",
       "type": "library",
-      "version": "0.7.4"
+      "version": "0.7.5"
     },
     {
       "bom-ref": "netmiko==4.6.0",
@@ -1393,6 +1388,34 @@
       "version": "2.1.0"
     },
     {
+      "bom-ref": "truststore==0.10.5",
+      "description": "Verify certificates using native system trust stores",
+      "externalReferences": [
+        {
+          "comment": "from packaging metadata Project-URL: Documentation",
+          "type": "documentation",
+          "url": "https://truststore.readthedocs.io"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Source",
+          "type": "other",
+          "url": "https://github.com/sethmlarson/truststore"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "acknowledgement": "declared",
+            "id": "MIT"
+          }
+        }
+      ],
+      "name": "truststore",
+      "purl": "pkg:pypi/truststore@0.10.5",
+      "type": "library",
+      "version": "0.10.5"
+    },
+    {
       "bom-ref": "typing-inspection==0.4.5",
       "description": "Runtime typing introspection tools",
       "externalReferences": [
@@ -1529,6 +1552,8 @@
     {
       "dependsOn": [
         "cryptography==51.0.1",
+        "httpcore2==2.18.1",
+        "httpx2==2.18.1",
         "idna==3.21",
         "pytest==9.2.0"
       ],
@@ -1547,21 +1572,22 @@
     {
       "dependsOn": [
         "anyio==4.16.0",
-        "certifi==2026.11.20",
-        "h11==0.16.0"
+        "h11==0.16.0",
+        "truststore==0.10.5"
       ],
-      "ref": "httpcore==1.0.9"
+      "ref": "httpcore2==2.18.1"
     },
     {
       "dependsOn": [
         "Pygments==2.21.0",
         "anyio==4.16.0",
-        "certifi==2026.11.20",
-        "httpcore==1.0.9",
+        "httpcore2==2.18.1",
         "idna==3.21",
-        "rich==15.0.0"
+        "rich==15.0.0",
+        "truststore==0.10.5",
+        "typing_extensions==4.16.0"
       ],
-      "ref": "httpx==0.29.0"
+      "ref": "httpx2==2.18.1"
     },
     {
       "dependsOn": [
@@ -1590,7 +1616,7 @@
     {
       "dependsOn": [
         "PyYAML==6.0.3",
-        "netdoc-sdk==0.7.4",
+        "netdoc-sdk==0.7.5",
         "netmiko==4.6.0",
         "nornir-netmiko==1.0.1",
         "nornir==3.5.0",
@@ -1603,11 +1629,13 @@
     },
     {
       "dependsOn": [
-        "httpx==0.29.0",
+        "certifi==2026.11.20",
+        "dnspython==2.9.2",
+        "httpx2==2.18.1",
         "pydantic==2.14.4",
         "pytest==9.2.0"
       ],
-      "ref": "netdoc-sdk==0.7.4"
+      "ref": "netdoc-sdk==0.7.5"
     },
     {
       "dependsOn": [
@@ -1728,6 +1756,9 @@
       "ref": "textfsm==2.1.0"
     },
     {
+      "ref": "truststore==0.10.5"
+    },
+    {
       "dependsOn": [
         "typing_extensions==4.16.0"
       ],
@@ -1738,7 +1769,7 @@
     }
   ],
   "metadata": {
-    "timestamp": "2026-12-08T17:46:50.732025+00:00",
+    "timestamp": "2026-12-09T10:34:30.700478+00:00",
     "tools": {
       "components": [
         {
@@ -1842,7 +1873,7 @@
       ]
     }
   },
-  "serialNumber": "urn:uuid:a785c886-b19a-400d-a5fc-7e854e7c8932",
+  "serialNumber": "urn:uuid:4ca57aa2-91ab-4712-b453-12938755e0bc",
   "version": 1,
   "$schema": "http://cyclonedx.org/schema/bom-1.6.schema.json",
   "bomFormat": "CycloneDX",
