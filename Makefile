@@ -38,5 +38,9 @@ update: ## Update poetry, SBOM, SDK
 	poetry run cyclonedx-py environment .venv-sbom/bin/python -o sbom-cyclonedx.json
 	rm -rf .venv-sbom
 	poetry run cyclonedx-py poetry -o sbom-cyclonedx-dev.json
+	rm -rf ../ntc-templates
+	git clone https://github.com/networktocode/ntc-templates ../ntc-templates
+	mv ../ntc-templates/ntc_templates/templates src/netdoc_collector/ntc-templates
+	rm -rf ../ntc-templates
 	$(MAKE) fmt
 	$(MAKE) check
