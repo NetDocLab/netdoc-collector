@@ -1,4 +1,4 @@
-Value Filldown INTERFACE (.+) 
+Value Filldown INTERFACE (.+)
 Value ERRORCODE (.+)
 Value TIMESTAMP (.+)
 Value DESCRIPTION (.+)

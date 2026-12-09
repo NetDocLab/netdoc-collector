@@ -31,6 +31,6 @@ Start
   ^Fan.+$$
   ^Main\s+Board\s+Voltages\s+:
   ^ispPAC.+$$
-  ^Interface\s+Board\s+Voltages\s+:  
+  ^Interface\s+Board\s+Voltages\s+:
   ^\s*$$
   ^. -> Error

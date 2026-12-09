@@ -19,11 +19,11 @@ Start
 # nxos-2# show ip mroute vrf all
 # IP Multicast Routing Table for VRF "default"
 #
-# (10.0.13.10/32, 225.0.0.1/32), uptime: 00:11:35, pim mrib ip 
+# (10.0.13.10/32, 225.0.0.1/32), uptime: 00:11:35, pim mrib ip
 #   Incoming interface: Ethernet1/2, RPF nbr: 10.0.2.2, internal
 #   Outgoing interface list: (count: 0)
 #
 #
-# (*, 232.0.0.0/8), uptime: 23:48:01, pim ip 
+# (*, 232.0.0.0/8), uptime: 23:48:01, pim ip
 #   Incoming interface: Null, RPF nbr: 0.0.0.0
 #   Outgoing interface list: (count: 0)

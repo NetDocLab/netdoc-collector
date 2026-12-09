@@ -14,5 +14,5 @@ Begin
   ^\s+$$
   ^$$
   ^.* -> Error "LINE NOT FOUND"
-  
+
 EOF

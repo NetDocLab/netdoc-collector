@@ -45,37 +45,37 @@ CASE2
   ^port_state\s+${STATE1}\s+${STATE2} -> BODY
 
 CASE3
-  ^Ports\s+Link_Status -> ICX    
+  ^Ports\s+Link_Status -> ICX
   ^Ports\s+${PORT1}\s+${PORT2}\s+${PORT3}
   ^Link_Status\s+${LINK1}\s+${LINK2}\s+${LINK3}
   ^port_state\s+${STATE1}\s+${STATE2}\s+${STATE3} -> BODY
 
 CASE4
-  ^Ports\s+Link_Status -> ICX    
+  ^Ports\s+Link_Status -> ICX
   ^Ports\s+${PORT1}\s+${PORT2}\s+${PORT3}\s+${PORT4}
   ^Link_Status\s+${LINK1}\s+${LINK2}\s+${LINK3}\s+${LINK4}
   ^port_state\s+${STATE1}\s+${STATE2}\s+${STATE3}\s+${STATE4} -> BODY
 
 CASE5
-  ^Ports\s+Link_Status -> ICX    
+  ^Ports\s+Link_Status -> ICX
   ^Ports\s+${PORT1}\s+${PORT2}\s+${PORT3}\s+${PORT4}\s+${PORT5}
   ^Link_Status\s+${LINK1}\s+${LINK2}\s+${LINK3}\s+${LINK4}\s+${LINK5}
   ^port_state\s+${STATE1}\s+${STATE2}\s+${STATE3}\s+${STATE4}\s+${STATE5} -> BODY
 
 CASE6
-  ^Ports\s+Link_Status -> ICX    
+  ^Ports\s+Link_Status -> ICX
   ^Ports\s+${PORT1}\s+${PORT2}\s+${PORT3}\s+${PORT4}\s+${PORT5}\s+${PORT6}
   ^Link_Status\s+${LINK1}\s+${LINK2}\s+${LINK3}\s+${LINK4}\s+${LINK5}\s+${LINK6}
   ^port_state\s+${STATE1}\s+${STATE2}\s+${STATE3}\s+${STATE4}\s+${STATE5}\s+${STATE6} -> BODY
 
 CASE7
-  ^Ports\s+Link_Status -> ICX    
+  ^Ports\s+Link_Status -> ICX
   ^Ports\s+${PORT1}\s+${PORT2}\s+${PORT3}\s+${PORT4}\s+${PORT5}\s+${PORT6}\s+${PORT7}
   ^Link_Status\s+${LINK1}\s+${LINK2}\s+${LINK3}\s+${LINK4}\s+${LINK5}\s+${LINK6}\s+${LINK7}
   ^port_state\s+${STATE1}\s+${STATE2}\s+${STATE3}\s+${STATE4}\s+${STATE5}\s+${STATE6}\s+${STATE7} -> BODY
 
 CASE8
-  ^Ports\s+Link_Status -> ICX    
+  ^Ports\s+Link_Status -> ICX
   ^Ports\s+${PORT1}\s+${PORT2}\s+${PORT3}\s+${PORT4}\s+${PORT5}\s+${PORT6}\s+${PORT7}\s+${PORT8}
   ^Link_Status\s+${LINK1}\s+${LINK2}\s+${LINK3}\s+${LINK4}\s+${LINK5}\s+${LINK6}\s+${LINK7}\s+${LINK8}
   ^port_state\s+${STATE1}\s+${STATE2}\s+${STATE3}\s+${STATE4}\s+${STATE5}\s+${STATE6}\s+${STATE7}\s+${STATE8} -> BODY
@@ -95,7 +95,7 @@ ICX4
 ICX5
   ^${PORT5}\s+${LINK5}\s+${STATE5} -> ICX6
 
-ICX6 
+ICX6
   ^${PORT6}\s+${LINK6}\s+${STATE6} -> ICX7
 
 ICX7
@@ -103,4 +103,3 @@ ICX7
 
 ICX8
   ^${PORT8}\s+${LINK8}\s+${STATE8} -> BODY
-

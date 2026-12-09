@@ -30,4 +30,3 @@ showintbrief2
   ^\s*\*\s+third-party.*$$
   ^\s*$$
   ^. -> Error
-

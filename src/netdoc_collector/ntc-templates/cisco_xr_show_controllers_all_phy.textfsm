@@ -35,7 +35,7 @@ Controllers
   ^\s+Tx\s+Power:.+?\(${TX_VALUE}\)\s*$$
   ^\s+Rx\s+Power:.+?\(${RX_VALUE}\)\s*$$
   ^PHY\s+data\s+for\s+interface: -> Continue.Record
-  ^PHY\s+data\s+for\s+interface:\s+${INTERFACE} 
+  ^PHY\s+data\s+for\s+interface:\s+${INTERFACE}
   ^\s+Lane -> Record Lanes
 
 Lanes

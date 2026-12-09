@@ -27,4 +27,3 @@ Interface
   ^\s+Peer\s+SGT\s+assignment:\s+${PEER_SGT_ASSIGNMENT}
   ^\s+SAP\s+Status:\s+${SAP_STATUS}
   ^\s+Propagate\s+SGT:\s+${SGT_PROPAGATE} -> Record Start
-

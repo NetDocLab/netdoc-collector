@@ -6,7 +6,7 @@ Value NEIGHBOR_NAME (\S+)
 
 Start
   # Captures show lldp remote-device all for:
-  # Accton AS4610-54P, Accton AS5610-52X, Quanta LY2R, Quanta LB9, DNI AG3448P-R   
+  # Accton AS4610-54P, Accton AS5610-52X, Quanta LY2R, Quanta LB9, DNI AG3448P-R
   # Raw data is the same in the case of all those devices
   ^LLDP
   ^Local

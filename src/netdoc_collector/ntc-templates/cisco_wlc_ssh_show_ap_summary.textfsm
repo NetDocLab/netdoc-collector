@@ -13,7 +13,7 @@ Value PRIORITY (\d+)
 Value STATE (\S+)
 
 Start
-  # Skip lines 
+  # Skip lines
   ^Number\s+of\s+APs -> Record
   # Match the various record patterns
   ^${AP_NAME}\s+${SLOT}\s+${AP_MODEL}\s+${MAC_ADDRESS}\s+${LOCATION}\s+${COUNTRY}\s+${IP_ADDRESS}\s+${CLIENTS}\s+${DSE_LOCATION}\s*$$ -> Record

@@ -15,8 +15,8 @@ Start
   ^Inlet\s+Temperature\s+Value:\s+${INLET_TEMPERATURE_VALUE}\s+Degree\s+Celsius\s*$$ -> Inlet
   ^Hotspot\s+Temperature\s+Value:\s+${HOTSPOT_TEMPERATURE_VALUE}\s+Degree\s+Celsius\s*$$ -> Hotspot
   ^\s*$$
-  ^. -> Error 
- 
+  ^. -> Error
+
 Inlet
   ^Temperature\s+State:\s+${INLET_TEMPERATURE_STATE}\s*$$
   ^Yellow\s+Threshold\s+:\s+${INLET_YELLOW_THRESHOLD}\s+Degree\s+Celsius\s*$$
@@ -25,8 +25,8 @@ Inlet
   ^Switch\s+\d -> Continue.Record
   ^Switch\s+${SWITCH}:\s+SYSTEM\s+TEMPERATURE\s+is\s+${SWITCH_TEMPERATURE}\s*$$ -> Start
   ^\s*$$
-  ^. -> Error 
- 
+  ^. -> Error
+
 Hotspot
   ^Temperature\s+State:\s+${HOTSPOT_TEMPERATURE_STATE}\s*$$
   ^Yellow\s+Threshold\s+:\s+${HOTSPOT_YELLOW_THRESHOLD}\s+Degree\s+Celsius\s*$$
@@ -36,4 +36,3 @@ Hotspot
   ^Inlet\s+Temperature\s+Value:\s+${INLET_TEMPERATURE_VALUE}\s+Degree\s+Celsius\s*$$ -> Inlet
   ^\s*$$
   ^. -> Error
-

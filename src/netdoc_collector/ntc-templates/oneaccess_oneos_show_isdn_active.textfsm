@@ -14,6 +14,6 @@ Start
   ^\s+ISDN\s+ACTIVE\s+CALLS\s*$$
   ^\s*App\.\s+Call\s+Calling\s+Called\s+Call\s+Port\s+BChan\s+Call-ref\s+call-id\s*$$
   ^\s+Type\s+Number\s+Number\s+Duration\s*$$
-  ^\s*no\s+isdn\s+active\s+calls                           
+  ^\s*no\s+isdn\s+active\s+calls
   ^\s*$$
   ^. -> Error

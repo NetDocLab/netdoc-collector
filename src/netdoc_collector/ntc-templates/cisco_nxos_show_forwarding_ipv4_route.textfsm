@@ -17,8 +17,7 @@ FIB
   ^\*?${IP_ADDRESS}\/${PREFIX_LENGTH}\s+${NEXTHOP}\s*$$
   # Match lines which have Nexthop and interface, and fill in the list; these are for prefixes which have multiple equal cost paths
   ^\s+${NEXTHOP}\s+${INTERFACE}\s*$$
-  # Match other lines before erroring out on unknown input lines  
+  # Match other lines before erroring out on unknown input lines
   ^\s*$$
   ^[-+]*$$
   ^. -> Error
-

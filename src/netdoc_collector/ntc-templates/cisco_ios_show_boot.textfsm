@@ -42,7 +42,7 @@ Start
   ^\s*$$
   ^-+
   ^. -> Error
-  
+
 CurrentBootVariables
   ^${CURRENT_BOOT_VARIABLES}
   ^Boot\s*Variables\s*on\s*next\s*reload: -> Start

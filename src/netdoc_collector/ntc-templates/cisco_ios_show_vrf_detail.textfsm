@@ -31,7 +31,7 @@ Start
 Interfaces
   ^\s*${INTERFACES}\s*$$
   ^\s*Address\sfamily.+$$ -> Start
-  
+
 Rt_Export
   ^\s*RT:${RT_EXPORT}\s*$$
   ^\s*(Import\sVPN.*|No\simport\sroute-map)+\s*$$ -> Rt_Import
@@ -39,4 +39,4 @@ Rt_Export
 Rt_Import
   ^\s*RT:${RT_IMPORT}\s*$$
   ^\s*No\simport\sroute-map\s*$$ -> Start
-  
+

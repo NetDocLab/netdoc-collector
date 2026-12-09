@@ -17,7 +17,7 @@ Start
   ^\s+$$
   ^$$
   ^.* -> Error "LINE NOT FOUND"
-  
+
 Values
   ^Port\s+\S+
   ^-+\s+-+\s+-+\s+-+\s+-+\s+-+\s+

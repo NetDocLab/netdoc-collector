@@ -51,4 +51,3 @@ L3Status
   ^\s*->\s${L3_CALL_DETAILS}
   ^\s*$$ -> Record ISDNLINE
   ^. -> Error
-

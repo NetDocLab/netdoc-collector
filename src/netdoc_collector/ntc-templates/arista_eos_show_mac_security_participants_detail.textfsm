@@ -31,7 +31,7 @@ Ckn1
   ^\s+$$
   ^$$ -> Ckn2
   ^.* -> Error "LINE NOT FOUND"
- 
+
 Ckn2
   ^\s+CKN:\s+${CKN}
   ^\s+Message ID:\s+${MESSAGE_ID}
@@ -48,5 +48,5 @@ Ckn2
   ^\s+$$
   ^$$ -> Start
   ^.* -> Error "LINE NOT FOUND"
-  
+
 EOF

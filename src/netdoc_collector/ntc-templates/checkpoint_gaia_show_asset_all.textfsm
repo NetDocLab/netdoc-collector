@@ -5,8 +5,8 @@ Value SLOT (\d)
 Value DESCR (.*)
 Value LOM_STATUS (\S+)
 Value LOM_REV (\S+)
- 
- 
+
+
 Start
   ^Platform:\s${PLATFORM}
   ^Model:\s${MODEL}

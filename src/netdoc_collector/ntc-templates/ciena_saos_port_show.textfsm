@@ -12,7 +12,7 @@ Value ADMIN_AUTONEG ((\w+)|(\s*))
 
 
 Start
-  ^\+-+\s*PORT\s*GLOBAL\s*CONFIGURATION\s*-+\+ 
+  ^\+-+\s*PORT\s*GLOBAL\s*CONFIGURATION\s*-+\+
   ^\+-+
   ^\|\s*P\w+\s*\|\s*V\w+\s*\|
   ^\+-+
@@ -28,4 +28,4 @@ Start
   ^\+-+
   ^\s*$$
   ^. -> Error
-  
+

@@ -7,7 +7,7 @@ Start
   ^Community\sview:\s+${VIEW}
   ^.*list:\s+${ACL}
   ^Community\sname:\s+${NAME}
-  ^Community\saccess:\s+${ACCESS} 
+  ^Community\saccess:\s+${ACCESS}
   ^.* -> Record
   #^Community\svies:\s+${VIEW}
   #^Access\slist:\s+${ACL} -> Record

@@ -12,5 +12,5 @@ Data
   ^\s+$$
   ^$$
   ^.* -> Error "LINE NOT FOUND"
-  
-EOF  
+
+EOF

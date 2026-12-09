@@ -10,7 +10,7 @@ Value FLOW_CONTROL (\S+)
 
 
 Start
-  ^\+-+\s*PORT\s*OPERATIONAL\s*STATUS\s*-+\+ 
+  ^\+-+\s*PORT\s*OPERATIONAL\s*STATUS\s*-+\+
   ^\+-+
   ^\|(\s+\|){3}\s*Link\s*State\s*\|(\s+\|){2}\s*Speed/\s*\|\s*MTU \s*\|\s*Flow\s*\|\s*$$
   ^\|\s*##\s*\|\s*Description\s*\|\s*Link\s*\|\s*Duration\s*\|\s*XCVR\s*\|\s*STP\s*\|\s*Duplex\s*\|\s*Size\s*\|\s*Ctrl\s*\|\s*$$

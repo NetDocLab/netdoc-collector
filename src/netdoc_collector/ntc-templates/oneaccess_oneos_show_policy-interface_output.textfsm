@@ -59,7 +59,7 @@ TrafficStats
 
 OutputQueuingStats
   ^\s+Class\s'${CLASS_PARENT}':\s${CLASS_PARENT_PRIORITY}
-  ^\s+bandwidth\s${QOS_BW_KB}\skb/s,\sburst\s${QOS_BURST_B}\sbytes,\squeue\slength/limit\s${QOS_QUEUE_LENGTH}/${QOS_QUEUE_LIMIT} 
+  ^\s+bandwidth\s${QOS_BW_KB}\skb/s,\sburst\s${QOS_BURST_B}\sbytes,\squeue\slength/limit\s${QOS_QUEUE_LENGTH}/${QOS_QUEUE_LIMIT}
   ^\s+mean\sinput\srate\s${QOS_AVERAGE_INPUT_BPS}\sbits/s,\smean\soutput\srate\s${QOS_AVERAGE_OUTPUT_BPS}\sbits/s
   ^\s+packets\soutput\s${QOS_PACKETS_OUT},\spackets\sdropped\s${QOS_PACKETS_DROPPED}\s\(${QOS_PACKETS_DROPPED_PERCENT}%\)
   ^\s+remaining-bandwidth\sshare\s${QOS_REMAINING_BW_SHARE},\sexcess-rate-priority\s${QOS_EXCESS_RATE_PRIORITY},\sexcess\spackets\ssent\s${QOS_EXCESS_PACKETS}

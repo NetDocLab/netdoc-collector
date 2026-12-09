@@ -30,4 +30,3 @@ Start
 
 PORT2
   ^ethernet\s+${PORT2INTERFACE}\s+${PORT2ROLE}\s+${PORT2STATE}\s+ethernet\s+${PORT2ACTIVEINT}\s+${PORT2INTTYPE} -> Start
-

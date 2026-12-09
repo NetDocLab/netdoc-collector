@@ -10,7 +10,7 @@ Start
   ^[-+\s+]+ -> Row
   ^. -> Error
 
-Row  
+Row
   ^${LOCAL_INTERFACE}\s+${NEIGHBOR_NAME}\s+${NEIGHBOR_INTERFACE}\s+${CAPABILITIES}\s+${NEIGHBOR_INTERFACE_DESCRIPTION} -> Record
   ^-+
   ^[\w+\s+]*:\s+\d+

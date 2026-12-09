@@ -10,6 +10,6 @@ Start
   ^access\-list\s+${ACL_NAME};\s+${ACL_TOTAL_ELEMENTS}\s+elements;\s+name\s+hash:\s+${ACL_NAME_HASH}\s*
   ^${LINE_HASH}\s+${GROUP_HASH}\s+${COUNTER}\s+${LAST_HIT}\s* -> Record
   ^\s*$$
-  ^.* -> Error 
+  ^.* -> Error
 
 EOF

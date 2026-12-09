@@ -117,4 +117,3 @@ Start
   ^\s+NP transmitted ${OUTPUTNPTRANSMITTEDPACKETS} packets, Received from TM ${OUTPUTRECEIVEDFROMTMPACKETS} packets -> Continue
   ^\s+IP MTU ${L3MTUBYTES} bytes, encapsulation ${IPENCAPSULATION} -> Continue
   ^\s+Internet address is ${IPADDRESS}, IP MTU ${L3MTUBYTES} bytes, encapsulation ${IPENCAPSULATION} -> Continue
-

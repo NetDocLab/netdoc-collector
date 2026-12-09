@@ -7,4 +7,3 @@ Value PROTO (\S+)
 Start
   ^${INTERFACE}\s+${IPV6_ADDRESS}\s+${STATUS}/${PROTO}
   ^\s+${LINKIPADDR} -> Record
-

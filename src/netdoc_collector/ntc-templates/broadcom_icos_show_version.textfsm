@@ -16,7 +16,7 @@ Value List ADDITIONAL_PACKAGES (.+)
 
 Start
   # Captures show version for:
-  # Accton AS4610-54P, Accton AS5610-52X, Quanta LY2R, Quanta LB9, DNI AG3448P-R   
+  # Accton AS4610-54P, Accton AS5610-52X, Quanta LY2R, Quanta LB9, DNI AG3448P-R
   # The following can be an empty value as it doesnt exist in all the models:
   # FruNumber, PartNumber, CPLDversion, BoardRevision
   ^\s*Switch\s*:\s*\d+\s*$$

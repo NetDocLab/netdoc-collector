@@ -4,7 +4,7 @@ Value List VLAN_ENCAP ([\w:-]+,?)
 Value List VLAN_PORTS ((\S+,?\s?)+)
 Value Filldown NODE_NUMBER (\d+)
 Value Filldown NODE_NAME (\S+)
-                     
+
 Start
   ^\s*$$
   ^.+\sfabric\s
@@ -24,4 +24,4 @@ VLANS
   ^\s{54}\s+${VLAN_PORTS}\s*$$
   ^. -> Error
 
-    
+

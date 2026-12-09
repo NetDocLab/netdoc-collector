@@ -14,4 +14,3 @@ Interfaces
   ^(\S+)\s+\[(\S+|\S+\s\S+)/(\S+|\S+\s\S+)\] -> Continue.Record
   ^${INTERFACE}\s+\[${ADMIN}/${PROTOCOL}\]
   ^\s+${IPV6_ADDRESS}
-

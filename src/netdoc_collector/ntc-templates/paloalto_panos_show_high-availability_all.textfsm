@@ -56,5 +56,5 @@ Path
   ^\s+Enabled:\s+${PATH_MONITORING_ENABLED} -> Start
 
 Sync
-  ^\s+Enabled:\s+${CONFIG_SYNC} 
+  ^\s+Enabled:\s+${CONFIG_SYNC}
   ^\s+Running\sConfiguration:\s+${RUNNING_CONFIGURATION} -> Record

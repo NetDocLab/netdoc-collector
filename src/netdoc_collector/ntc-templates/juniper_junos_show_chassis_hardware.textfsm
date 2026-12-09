@@ -91,7 +91,7 @@ Start
   ^\s*(Fan|Fan\sTray)\s+${FAN_NUMBER}\s+${FAN_DESCRIPTION}$$ -> Record
   ^\s*(Pseudo|AFEB|TFEB|CPU|QXM|Fan\s+Tray).*
   ^{master:\d+}
-  ^\s*$$ 
+  ^\s*$$
   ^. -> Error
 
 EOF

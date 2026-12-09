@@ -14,7 +14,7 @@ Start
   ^${NAME}\s+\{$$
   ^\s+nat-type\s+${NAT_TYPE};$$
   ^\s+from\s+${FROM};$$
-  ^\s+source\s+${SOURCE};$$ 
+  ^\s+source\s+${SOURCE};$$
   ^\s+to\s+${TO};$$
   ^.+to-interface\s${TO_INTERFACE}\s?;$$
   ^\s+destination\s+${DESTINATION};$$

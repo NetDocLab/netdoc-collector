@@ -1,6 +1,6 @@
 # Reference for 'top' output can be found here:
 # https://man7.org/linux/man-pages/man1/top.1.html
-# 
+#
 # These are top level summary values we "Filldown" to each record.
 # This is because TextFSM does not support storing these as a separate
 # dicitonary within the output
@@ -25,8 +25,8 @@ Value Filldown GLOBAL_CPU_PERCENT_IDLE (\d+[.]\d+)
 Value Filldown GLOBAL_CPU_PERCENT_IOWAIT (\d+[.]\d+)
 Value Filldown GLOBAL_CPU_PERCENT_HI (\d+[.]\d+)
 Value Filldown GLOBAL_CPU_PERCENT_SI (\d+[.]\d+)
-Value Filldown GLOBAL_CPU_PERCENT_STOLEN (\d+[.]\d+)  
-# Global values from line 4       
+Value Filldown GLOBAL_CPU_PERCENT_STOLEN (\d+[.]\d+)
+# Global values from line 4
 Value Filldown GLOBAL_MEM_UNIT (KiB|MiB|GiB|TiB|k|m|g|t)
 Value Filldown GLOBAL_MEM_TOTAL (\d+[.]?\d*)
 Value Filldown GLOBAL_MEM_USED (\d+[.]?\d*)
@@ -53,7 +53,7 @@ Value CPU_TIME (\d+:\d+\S+)
 Value COMMAND (\S+)
 
 
-Start  
+Start
   # The top two lines are the same for all tested versions
   ^top - ${GLOBAL_TIMESTAMP} up .*,\s+${GLOBAL_USERS} use.*,\s+load average:\s+${GLOBAL_LOAD_AVERAGE_1_MINUTES},\s+${GLOBAL_LOAD_AVERAGE_5_MINUTES},\s+${GLOBAL_LOAD_AVERAGE_15_MINUTES}$$
   ^Tasks:\s+${GLOBAL_TASKS_TOTAL} total,\s+${GLOBAL_TASKS_RUNNING} running,\s+${GLOBAL_TASKS_SLEEPING} sleeping,\s+${GLOBAL_TASKS_STOPPED} stopped,\s+${GLOBAL_TASKS_ZOMBIE} zombie$$
@@ -81,7 +81,7 @@ Start
   # Swap - 3rd format
   # Swap:        0k total,        0k used,        0k free,  1521744k cached
   ^Swap.*:\s+${GLOBAL_SWAP_MEM_TOTAL}${GLOBAL_SWAP_MEM_UNIT}\stotal,\s+${GLOBAL_SWAP_MEM_USED}[kmgt]\sused,\s+${GLOBAL_SWAP_MEM_FREE}[kmgt]\sfree,\s+${GLOBAL_SWAP_MEM_CACHED}[kmgt]\scached$$
-  ^$$     
+  ^$$
   # Process table header
   ^\s*PID\s+USER\s+PR\s+NI\s+VIRT\s+RES\s+SHR\s+S\s+.CPU\s+.MEM\s+TIME.\s+COMMAND\s*$$
   # Process line items in table

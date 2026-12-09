@@ -23,7 +23,7 @@ Start
   ^mac-address:\s+${MAC_ADDRESS}
   ^uptime:\s+${UPTIME}
   ^family:\s+${FAMILY}
-  ^model:\s+${MODEL} 
+  ^model:\s+${MODEL}
   ^serial:\s+${SERIAL}
   ^vm-license:\s+${VM_LICENSE}
   ^vm-mode:\s+${VM_MODE}

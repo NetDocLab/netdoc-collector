@@ -11,7 +11,7 @@ Start
   ^-+ -> FM
   ^\s*$$
   ^.* -> Error "LINE NOT FOUND"
-  
+
 FM
   ^${MODULE}\s+${TYPE}\s+${FAN_SPEED}\s*$$ -> Record
   ^${MODULE}\s+${TYPE}\s+${FAN_SPEED} -> Continue

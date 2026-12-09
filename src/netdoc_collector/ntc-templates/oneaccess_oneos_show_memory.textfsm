@@ -5,7 +5,7 @@ Value USER_PARTITION_TOTAL (\S+|\d+\s?\d+)
 Value USER_PARTITION_USED (\S+|\d+\s?\d+)
 Value USER_PARTITION_FREE (\S+|\d+\s?\d+)
 
-			   
+
 Start
   # total system memory
   ^\s*\|\sRam\ssize\s+\|\s+${RAM}\s+\|

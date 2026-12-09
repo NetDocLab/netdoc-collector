@@ -91,16 +91,16 @@ Start
   ^\s+$$
   ^$$
   ^.* -> Error "LINE NOT FOUND"
-  
+
 Collaborator
   ^Collaborator.+
-  ^-.+ 
+  ^-.+
   ^\s+FSDB Aggregator:\s+${FSDB_AGGREGATOR}
   ^\s+\+.+\+?
   ^\s+\|Rack id\s+\|\s?${RACK_ID}\|
   ^\s+\|FSDB status\|${FSDB_STATUS}\|
   ^\s+\|FC Location.+
-  ^\s+\|SFE status\s+\|\s+${SFE_STATUS_FC0}\s+\|\s+${SFE_STATUS_FC1}\s+\|\s+${SFE_STATUS_FC2}\s+\|\s+${SFE_STATUS_FC3}\s+\|\s+${SFE_STATUS_FC4}\s+\|\s+${SFE_STATUS_FC5}\s+\| -> RouterHealth 
+  ^\s+\|SFE status\s+\|\s+${SFE_STATUS_FC0}\s+\|\s+${SFE_STATUS_FC1}\s+\|\s+${SFE_STATUS_FC2}\s+\|\s+${SFE_STATUS_FC3}\s+\|\s+${SFE_STATUS_FC4}\s+\|\s+${SFE_STATUS_FC5}\s+\| -> RouterHealth
   ^\s+$$
   ^$$
   ^.* -> Error "LINE NOT FOUND"
@@ -124,11 +124,11 @@ RouterHealth
   ^\s+$$
   ^$$
   ^.* -> Error "LINE NOT FOUND"
-  
+
 RackHealth
   ^\s+-.+
   ^Rack\s+Health:
-  ^-.+ 
+  ^-.+
   ^\s+Rack.+LCC
   ^\s+SFE.+Valid\s+?
   ^\s+T.+
@@ -145,5 +145,5 @@ RackHealth
   ^\s+$$
   ^$$
   ^.* -> Error "LINE NOT FOUND"
-  
+
 EOF

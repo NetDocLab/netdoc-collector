@@ -86,7 +86,7 @@ Start
   ^\s*(input|output)\s+queue\s+\(curr\/max\s+packets\):\s+hardware\s+\(\d+\/\d+\)\s+software\s+\(\d+\/\d+\)
   ^.*input\s+queue\s+\(blocks\s+free\s+curr\/low\):\s+hardware\s+\(\d+\/\d+\)
   ^\s+Members\s+in\s+this\s+channel:
-  ^.*MAC\s+address\s+N/A,\s+MTU\s+not\s+set 
+  ^.*MAC\s+address\s+N/A,\s+MTU\s+not\s+set
   ^.*\d+\s+pause/resume\s+(input|output)
   ^.*\d+\s+switch\s+(ingress|egress)\s+policy\s+drops
   ^.*\d+\s+rate\s+limit\s+drops

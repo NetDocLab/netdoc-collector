@@ -8,8 +8,8 @@ Value List MEMBER_INTERFACE_STATUS (\D+)
 Start
   ^Group\s+Port-channel\s+Protocol -> PortChannel
   ^\s*$$
-  
-	
+
+
 
 PortChannel
   ^\d+ -> Continue.Record

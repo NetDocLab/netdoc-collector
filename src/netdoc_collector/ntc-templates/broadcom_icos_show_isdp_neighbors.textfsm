@@ -7,7 +7,7 @@ Value NEIGHBOR_INTERFACE (.+)
 
 Start
   # Captures show isdp neighbors for:
-  # Accton AS4610-54P, Accton AS5610-52X, Quanta LY2R, Quanta LB9, DNI AG3448P-R   
+  # Accton AS4610-54P, Accton AS5610-52X, Quanta LY2R, Quanta LB9, DNI AG3448P-R
   # Raw data is the same in the case of all those devices
   ^Capability\sCodes:
   ^\s+\S+\s+-

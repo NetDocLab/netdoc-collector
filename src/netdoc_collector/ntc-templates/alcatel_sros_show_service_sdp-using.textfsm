@@ -15,7 +15,7 @@ Start
   ^. -> Error
 
 SDP
-  ^\s+State         
+  ^\s+State
   ^-+
   ^${SERVICE_ID}\s+${SDP_ID}:${SDP_SVC_ID}\s+${TYPE}\s+${FAR_END}\s+${OPER_STATE}\s+${INGRESS_LABEL}\s+${EGRESS_LABEL} -> Record
   ^-+ -> Done

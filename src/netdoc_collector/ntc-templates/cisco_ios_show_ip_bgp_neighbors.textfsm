@@ -18,7 +18,7 @@ Start
   # Capture BGP peer group
   # Example: 'Member of peer-group RR_SERVERS for session parameters'
   ^\s*Member\s+of\s+peer-group\s+${PEER_GROUP}
-  # 
+  #
   # Capture remote router ID
   # Example: ' BGP state = Established, up for 7w3d'
   ^.+remote\s+router\s+ID\s+${REMOTE_ROUTER_ID}
@@ -36,7 +36,7 @@ Start
   # Match local host and port
   # Example: 'Local host: 10.10.255.13, Local port: 39443'
   ^Local\s+host:\s+${LOCALHOST_IP},\s+Local\s+port:\s+${LOCALHOST_PORT}
-  # 
+  #
   # Match local host and port
   # Example: 'Local host: 10.10.255.13, Local port: 39443'
   ^Foreign\s+host:\s+${REMOTE_IP},\s+Foreign\s+port:\s+${REMOTE_PORT}

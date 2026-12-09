@@ -7,5 +7,3 @@ Value YEAR (\d+)
 
 Start
   ^${TIME}\s+${TIMEZONE}\s+${DAYWEEK}\s+${MONTH}/${DAY}/${YEAR} -> Record
-
-

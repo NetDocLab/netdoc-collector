@@ -48,5 +48,3 @@ Channels
   ^\s+${DCA_CHANNELS}s*$$
   ^\s+Unused Channel List.*\s${UNUSED_DCA_CHANNELS}s*$$
   ^\s+802.11a\s4.9\sGHz\sAuto-RF Channel Lists*$$ -> Start
-
-

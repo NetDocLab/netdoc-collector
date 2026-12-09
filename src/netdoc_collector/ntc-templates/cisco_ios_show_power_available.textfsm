@@ -24,4 +24,3 @@ SUMMARY
   ^Total\s+${TOTAL_USED_WATTS}.*Available\s=\s${MAX_AVAIL_WATTS}
   # Capture output that only displays digits
   ^Total\s+${TOTAL_USED_WATTS}\s+${MAX_AVAIL_WATTS}
-

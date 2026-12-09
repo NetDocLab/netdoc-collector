@@ -9,12 +9,12 @@ Start
   ^Filesystem.*Mounted on$$ -> Data
   ^\s+$$
   ^$$
-  ^.* -> Error "LINE NOT FOUND"  
-  
+  ^.* -> Error "LINE NOT FOUND"
+
 Data
   ^${FILE_SYSTEM}\s+${SIZE}\s+${USED}\s+${AVAIL}\s+${USE_PERCENT}\s+${MOUNTED_ON} -> Record
   ^\s+$$
   ^$$
   ^.* -> Error "LINE NOT FOUND"
-  
-EOF  
+
+EOF

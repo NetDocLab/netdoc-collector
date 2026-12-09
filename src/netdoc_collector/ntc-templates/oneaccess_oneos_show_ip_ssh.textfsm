@@ -9,7 +9,7 @@ Value METHOD (\S+)
 Value SESSION_TIMEOUT (\d+)
 Value AUTH_TIMEOUT (\d+)
 Value AUTH_RETRIES (\d+)
- 
+
 Start
   ^SSH\s${SSH}
   ^SCP\sserver\s${SCP}
@@ -23,7 +23,7 @@ Start
   ^Key\sfingerprint -> FINGERPRINT
   ^\s*$$
   ^. -> Error
- 
+
 FINGERPRINT
   ^${ENCRYPTION}\s${BITS}\s${FINGERPRINT}\s*$$ -> Start
   ^${BITS}\sMD5:${FINGERPRINT}.*\s\(${ENCRYPTION}\)$$ -> Start

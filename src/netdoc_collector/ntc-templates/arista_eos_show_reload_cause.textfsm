@@ -11,8 +11,8 @@ Start
   ^\s+$$
   ^$$
   ^.* -> Error "LINE NOT FOUND"
-  
-RT  
+
+RT
   ^\s+
   ^Reload Time:
   ^--.+
@@ -20,8 +20,8 @@ RT
   ^\s+$$
   ^$$
   ^.* -> Error "LINE NOT FOUND"
-  
-RA 
+
+RA
   ^\s+
   ^Recommended Action:
   ^--.+
@@ -29,8 +29,8 @@ RA
   ^\s+$$
   ^$$
   ^.* -> Error "LINE NOT FOUND"
-  
-DI  
+
+DI
   ^\s+
   ^Debugging Information:
   ^--.+
@@ -38,5 +38,5 @@ DI
   ^\s+$$
   ^$$
   ^.* -> Error "LINE NOT FOUND"
-  
-EOF  
+
+EOF

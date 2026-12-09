@@ -17,7 +17,7 @@ Start
   ^${NAME}\s+\{
   ^\s+from\s+${FROM};
   ^\s+source\s+${SOURCE};
-  ^\s+source-region\s+${SOURCE_REGION}; 
+  ^\s+source-region\s+${SOURCE_REGION};
   ^\s+to\s+${TO};
   ^\s+destination\s+${DESTINATION};
   ^\s+destination-region\s+${DESTINATION_REGION};

@@ -5,8 +5,8 @@ Value PEER_LINK (\S+)
 Value STATE (\S+)
 
 Start
-  ^domain-id\s+:\s+${DOMAIN} 
+  ^domain-id\s+:\s+${DOMAIN}
   ^local-interface\s+:\s+${INTERFACE}
   ^peer-address\s+:\s+${PEER_ADDR}
-  ^peer-link\s+:\s+${PEER_LINK} 
+  ^peer-link\s+:\s+${PEER_LINK}
   ^state\s+:\s+${STATE} -> Record

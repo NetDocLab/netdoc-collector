@@ -51,7 +51,7 @@ Start
   ^-+\s*$$
   ^\s*$$
   ^. -> Error
- 
+
 DHCP_MESSAGE_TYPES
   ^Discover\s+${DHCP_DISCOVER_RX}\s+${DHCP_DISCOVER_TX}\s+${DHCP_DISCOVER_DROPS}$$
   ^Offer\s+${DHCP_OFFER_RX}\s+${DHCP_OFFER_TX}\s+${DHCP_OFFER_DROPS}$$
@@ -72,7 +72,7 @@ DHCP_L2_FORWARDING
   ^Total\s+Packets\s+Dropped\s+:\s+${DHCP_L2_FORWARDING_TOTAL_PACKETS_DROPPED}$$ -> Start
   ^\s*$$
   ^. -> Error
- 
+
 NON_DHCP
   ^Total\s+Packets\s+Forwarded\s+:\s+${NON_DHCP_TOTAL_PACKETS_RX}$$
   ^Total\s+Packets\s+Received\s+:\s+${NON_DHCP_TOTAL_PACKETS_TX}$$

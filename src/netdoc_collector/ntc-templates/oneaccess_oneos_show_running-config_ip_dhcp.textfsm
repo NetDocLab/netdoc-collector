@@ -6,7 +6,7 @@ Value List DNS (\d+\.\d+\.\d+\.\d+)
 Value NETWORK (\S+\s\S+)
 Value LEASE (.*)
 Value EXCLUDED (\d+\.\d+\.\d+\.\d+(\s\d+\.\d+\.\d+\.\d+)?)
- 
+
 Start
   # DHCP SCOPE records have a dhcp pool name
   ^ip\sdhcp\spool\s${POOL}

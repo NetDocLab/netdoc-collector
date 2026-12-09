@@ -5,7 +5,7 @@ Value TYPE (\S+)
 
 Start
   # Captures show vlan brief for:
-  # Accton AS4610-54P, Accton AS5610-52X, Quanta LY2R, Quanta LB9, DNI AG3448P-R   
+  # Accton AS4610-54P, Accton AS5610-52X, Quanta LY2R, Quanta LB9, DNI AG3448P-R
   # Raw data is the same in the case of all those devices
   ^\s*VLAN\s+ID\s+VLAN\s+Name\s+VLAN\s+Type$$
   ^-+

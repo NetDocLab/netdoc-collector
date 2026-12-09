@@ -10,7 +10,3 @@ Start
   ^\s*PIM neighbors in VRF ${VRF}\s*$$
   ^\s*Neighbor Address\s+Interface\s+Uptime\s+Expires\s+DR\s+pri\s+Flags\s*$$
   ^\s*${NEIGHBOR}(\*)?\s+${INTERFACE}\s+${UPTIME}\s+${EXPIRES}\s+${DR_PRIORITY}(\s+${FLAGS})?\s*$$ -> Record
-
-
-
-

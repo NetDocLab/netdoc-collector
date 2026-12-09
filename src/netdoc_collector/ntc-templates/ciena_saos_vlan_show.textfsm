@@ -22,7 +22,7 @@ VLAN_TABLE
   ^\+-+\s+CROSS\s+CONNECTION\s+TABLE -> CROSS_TABLE
   ^\s*$$
   ^. -> Error
-  
+
 CROSS_TABLE
   ^\|\s+OVID
   ^\+-+\+.*

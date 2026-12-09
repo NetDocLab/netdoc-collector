@@ -2,7 +2,7 @@ Value Required PROTOCOL (ssh|telnet)
 Value List INTERFACE (\S+.*\d+)
 Value ACL (\S+)
 Value List VRF (\S+)
- 
+
 Start
   ^bind\sssh\sacl\s${ACL} -> SSH
   ^bind\sssh\s${INTERFACE}$$ -> SSH
@@ -12,7 +12,7 @@ Start
   ^bind\stelnet\svrf\s${VRF} -> TELNET
   ^\s*$$
   ^. -> Error
- 
+
 SSH
   # at EOF or new protocol, start a record
   # not all entries (ACL, VRF) may be present
@@ -24,7 +24,7 @@ SSH
   ^bind\s${PROTOCOL}\s${INTERFACE}
   ^\s*$$
   ^. -> Error
- 
+
 TELNET
   # at EOF or new protocol, start a record
   # not all entries (ACL, VRF) may be present

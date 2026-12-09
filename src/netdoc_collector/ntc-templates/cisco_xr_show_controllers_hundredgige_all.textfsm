@@ -59,7 +59,7 @@ Value FEC (\S+)
 
 Start
   ^Operational\s+data\s+for\s+interface\s+${INTERFACE}: -> StateChanger
-  
+
 StateChanger
   ^State: -> State
   ^Phy: -> Phy
@@ -76,14 +76,14 @@ StateChanger
   ^.* -> Error "LINE NOT FOUND"
 
 State
-  ^\s+Administrative\s+state:\s+${ADMIN_STATE} 
+  ^\s+Administrative\s+state:\s+${ADMIN_STATE}
   ^\s+Operational\s+state:\s+${OPS_STATE}
   ^\s+LED\s+state:\s+${LED_STATE}
   ^Autonegotiation\s+${AUTONEGOTIATION}
   ^\s+$$ -> Record StateChanger
   ^$$ -> Record StateChanger
   ^.* -> Error "LINE NOT FOUND"
-  
+
 Phy
   ^\s+Media\s+type:\s+${MEDIA_TYPE}
   ^\s+Optics:
@@ -101,13 +101,13 @@ Phy
   ^\s+$$
   ^$$ -> Record StateChanger
   ^.* -> Error "LINE NOT FOUND"
-  
+
 Lanes
   ^\s+${LANE}\s+${WAVELENGTH}\s+${TX_VALUE_DBM}\s+${TX_VALUE_MW}\s+${RX_VALUE_DBM}\s+${RX_VALUE_MW}\s+${LASER_BIAS}  -> Record
   ^\s+DOM\s+alarms: -> Dom
   ^\s*$$ -> StateChanger
   ^.* -> Error "LINE NOT FOUND"
-  
+
 Dom
   ^\s+${DOM_ALARMS} -> Record
   ^\s*$$ -> StateChanger
@@ -117,7 +117,7 @@ AlarmHeader
   ^\s+Thresholds.+Low\s+Low
   ^\s+--.+-- -> AlarmThresholds
   ^.* -> Error "LINE NOT FOUND"
-  
+
 AlarmThresholds
   ^\s+Transceiver\s+Temp\s+\(C\):\s+${TEMPERATURE_ALARM_HIGH}\s+${TEMPERATURE_WARN_HIGH}\s+${TEMPERATURE_WARN_LOW}\s+${TEMPERATURE_ALARM_LOW}
   ^\s+Transceiver\s+Voltage\s+\(V\):\s+${VOLTAGE_ALARM_HIGH}\s+${VOLTAGE_WARN_HIGH}\s+${VOLTAGE_WARN_LOW}\s+${VOLTAGE_ALARM_LOW}
@@ -134,7 +134,7 @@ Stats
   ^\s+Uncorrected\s+Codeword\s+Count:\s+${FEC_UNCORRECTED} -> Record
   ^\s+$$ -> StateChanger
   ^.* -> Error "LINE NOT FOUND"
-  
+
 MacInfo
   ^\s+Operational\s+address:\s+${MAC_ADDRESS}
   ^\s+Burnt-in\s+address:\s+${BIA}
@@ -143,7 +143,7 @@ MacInfo
   ^\s+$$ -> Record StateChanger
   ^$$ -> Record StateChanger
   ^.* -> Error "LINE NOT FOUND"
- 
+
 OpsValues
   ^\s+Speed:\s+${SPEED}
   ^\s+Duplex:\s+${DUPLEX}
@@ -158,7 +158,7 @@ OpsValues
   ^\s+$$ -> Record StateChanger
   ^$$ -> Record StateChanger
   ^.* -> Error "LINE NOT FOUND"
-  
+
 Ender
   ^.*
 

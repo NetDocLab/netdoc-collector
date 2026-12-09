@@ -28,10 +28,10 @@ Value TOTAL_BURSTY_ERR_SECS (\d+)
 Value TOTAL_SEV_ERR_SECS (\d+)
 Value TOTAL_UNAVAIL_SECS (\d+)
 
-Start 
+Start
   ^T1\s${INTERFACE}\sis\s${LINK_STATUS}\.
   ^\s+AIS\sState:${AIS_STATE}\s+LOS\sState:${LOS_STATE}\s+LOF\sState:${LOF_STATE}
-  ^\s+Framing\sis\s${FRAMING},\sLine\sCode\sis\s${LINE_CODE},\sClock\sSource\sis\s${CLOCK_SOURCE}. 
+  ^\s+Framing\sis\s${FRAMING},\sLine\sCode\sis\s${LINE_CODE},\sClock\sSource\sis\s${CLOCK_SOURCE}.
   ^\s+Data\sin\scurrent\sinterval\s\(${CURR_INTERVAL_ELAPSED_SECONDS}\sseconds\selapsed\): -> ParseCurrentCounters
   # Capture time-stamp if vty line has command time-stamping turned on
   ^Load\s+for\s+

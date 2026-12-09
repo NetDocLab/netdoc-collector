@@ -26,5 +26,3 @@ Start
   ^\s+protocol\s+esp\s+integrity\s+${AUTH}\s* -> Record
 
 EOF
-
-

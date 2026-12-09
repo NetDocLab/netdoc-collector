@@ -69,7 +69,7 @@ Value OUTPUT_MULTICASTS (\d+)
 Value OUTPUT_ERRORS (\d+)
 Value OUTPUT_DISCARDS (\d+)
 Value VRF (\S+)
-					
+
 
 Start
   ^\S+(?:\s\S+)?\s+is\s+(?:up|down),\s+line\s+protocol.*$$ -> Continue.Record

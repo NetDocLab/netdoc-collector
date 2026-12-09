@@ -1,6 +1,6 @@
 Value RESULT (\S.+\S)
 Value SESSION_ID (\d+)
-Value EXTERNAL_IP_ADDRESS (\S.+\S)	
+Value EXTERNAL_IP_ADDRESS (\S.+\S)
 Value DEFAULT_GATEWAY (\S.+\S)
 
 Start

@@ -12,7 +12,7 @@ Start
   ^\shost-ip-address\s+${IP_ADDRESS}
   ^\shost-version\s+${VERSION}
   ^\shost-security-level\s+${SECURITYLEVEL}
-  ^\shost-user-name\s+${USERNAME} 
+  ^\shost-user-name\s+${USERNAME}
   ^! -> Record
 
 EOF

@@ -2,7 +2,7 @@ Value Required NEIGHBOR_NAME (\S+)
 Value Required LOCAL_INTERFACE (\S+)
 Value Required HOLDTIME (\d+)
 Value Required CAPABILITIES (\S+)
-Value Required NEIGHBOR_INTERFACE (\S+) 
+Value Required NEIGHBOR_INTERFACE (\S+)
 
 Start
   ^Capability.*

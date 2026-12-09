@@ -9,5 +9,5 @@ Start
   ^Time\s+source\s+is
 
 ALIAS
-  ^${MODE}\saliases: -> ALIAS  
+  ^${MODE}\saliases: -> ALIAS
   ^\s+${ALIAS}\s+${COMMAND} -> Record

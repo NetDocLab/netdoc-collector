@@ -12,5 +12,5 @@ Start
   ^\sread\s+${READ}
   ^\snotify\s+${NOTIFY}
   ^! -> Record
-  
+
 EOF

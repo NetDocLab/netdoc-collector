@@ -8,4 +8,3 @@ Start
 Session
   ^Number
   ^${SESSION_NAME}\s+${SESSION_OWNER}\s+${CREATION_TIME} -> Record
-

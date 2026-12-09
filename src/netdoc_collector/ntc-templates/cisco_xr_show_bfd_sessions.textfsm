@@ -7,4 +7,3 @@ Start
 
 Begin1
   ^\s*${INTERFACE}\s+${DSTADDRESS}\s+\S+\s+\S+\s+${STATE} -> Record
-

@@ -38,7 +38,7 @@ Start
   ^\s*Partner:\s*$$ -> Partner
   ^\s*${INTERFACE}\s+${STATUS}\s+${PORT_TYPE}\s+${PORT_PRIORITY}\s+${PORT_NUMBER}\s+${PORT_KEY}\s+${PORT_STATE}\s+${WEIGHT}\s*$$ -> Record
   ^\s*${INTERFACE}\s+${STATUS}\s+${WEIGHT}\s*$$ -> Record
-  ^\s*Local:\s*$$ 
+  ^\s*Local:\s*$$
   ^\s+$$
   ^. -> Error
 

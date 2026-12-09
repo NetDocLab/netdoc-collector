@@ -27,7 +27,7 @@ Value SECURE_PIV_AUTHZ (\S+)
 Value SECURE_ECDHE_CURVE (\S+)
 Value SECURE_ACTIVE_SESSION_MODULES (.+)
 
-				  
+
 Start
   ^HTTP\s+server\s+status:\s+${SERVER_STATUS}
   ^HTTP\s+server\s+port:\s+${SERVER_PORT}

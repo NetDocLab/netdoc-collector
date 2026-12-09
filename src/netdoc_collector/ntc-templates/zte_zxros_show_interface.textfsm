@@ -37,7 +37,7 @@ Start
   ^\s+Output\s+:
   ^\s+Peak\s+rate:
   ^\s+Intf\s+utilization:
-  ^\s+HardwareCounters:                                          
+  ^\s+HardwareCounters:
   ^\s+In_Bytes
   ^\s+In_Broadcasts
   ^\s+In_Unicasts

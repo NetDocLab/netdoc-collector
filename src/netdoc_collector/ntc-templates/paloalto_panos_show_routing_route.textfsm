@@ -8,7 +8,7 @@ Value NEXTHOP_IF ([a-zA-Z][a-zA-Z0-9_/.\-]+)
 Value NEXT_AS (\d+)
 
 Start
-  ^\s*flags:\s+A:active,\s+\?:loose,\s+C:connect,\s+H:host,\s+S:static,\s+~:internal,\s+R:rip,\s+O:ospf,\s+B:bgp, 
+  ^\s*flags:\s+A:active,\s+\?:loose,\s+C:connect,\s+H:host,\s+S:static,\s+~:internal,\s+R:rip,\s+O:ospf,\s+B:bgp,
   ^\s+Oi:ospf\s+intra-area,\s+Oo:ospf\s+inter-area,\s+O1:ospf\s+ext-type-1,\s+O2:ospf\s+ext-type-2,\s+E:ecmp,\s+M:multicast
   ^VIRTUAL\s+ROUTER:.*
   ^\s*==+

@@ -14,15 +14,15 @@ Start
   ^No\.\s+(IP\s+Address|IP)\s+(MAC\s+Address|MAC)\s+Type\s+Age\s+Port\s+Status\s+VLAN -> Layer2
   ^No\.\s+(IP\s+Address|IP)\s+(MAC\s+Address|MAC)\s+Type\s+Age\s+Port\s+Status -> Layer3
   ^\s*$$
-  ^. -> Error 
+  ^. -> Error
 
 Layer2
   ^${NUMBER}\s+${IP_ADDRESS}\s+${MAC_ADDRESS}\s+${TYPE}\s+${AGE}\s+${PORT}\s+${STATUS}\s+${VLAN_ID} -> Record
   ^Total\s+ARP\s+Entries\s*:\s+\d+
   ^\s*$$
-  ^. -> Error 
-  
+  ^. -> Error
+
 Layer3
   ^${NUMBER}\s+${IP_ADDRESS}\s+${MAC_ADDRESS}\s+${TYPE}\s+${AGE}\s+${PORT}\s+${STATUS} -> Record
   ^\s*$$
-  ^. -> Error 
+  ^. -> Error

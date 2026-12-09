@@ -15,7 +15,7 @@ Value SENT_PACKETS (\d+)
 
 Start
   ^Flags: -> LACP_OUTPUT
-  
+
 LACP_OUTPUT
   ^\s+[A-Z]\s--\s.+$$
   ^Local:\s*$$ -> LOCAL_PORT_OUTPUT
