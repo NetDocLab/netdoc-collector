@@ -33,4 +33,10 @@ tests: ## Run tests (pytest only)
 update: ## Update poetry, SBOM, SDK
 	poetry add netdoc-sdk@latest
 	poetry lock
-	poetry run cyclonedx-py poetry --only main -o sbom-cyclonedx.json
+	python -m venv .venv-sbom
+	.venv-sbom/bin/pip install .
+	poetry run cyclonedx-py environment .venv-sbom/bin/python -o sbom-cyclonedx.json
+	rm -rf .venv-sbom
+	poetry run cyclonedx-py poetry -o sbom-cyclonedx-dev.json
+	$(MAKE) fmt
+	$(MAKE) check
