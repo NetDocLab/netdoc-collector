@@ -18588,7 +18588,7 @@
       "name": "netdoc-collector",
       "type": "application"
     },
-    "timestamp": "2026-12-09T10:34:36.899893+00:00",
+    "timestamp": "2026-12-09T10:43:37.888455+00:00",
     "tools": {
       "components": [
         {
@@ -18692,7 +18692,7 @@
       ]
     }
   },
-  "serialNumber": "urn:uuid:254ba468-109d-41a1-9626-8187200b481c",
+  "serialNumber": "urn:uuid:c3da2cc7-be79-43cf-b0fa-c60934d5c10b",
   "version": 1,
   "$schema": "http://cyclonedx.org/schema/bom-1.6.schema.json",
   "bomFormat": "CycloneDX",
