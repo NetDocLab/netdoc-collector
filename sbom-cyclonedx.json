@@ -513,7 +513,7 @@
       "version": "2.18.1"
     },
     {
-      "bom-ref": "idna==3.21",
+      "bom-ref": "idna==3.22",
       "description": "Internationalized Domain Names in Applications (IDNA)",
       "externalReferences": [
         {
@@ -541,9 +541,9 @@
         }
       ],
       "name": "idna",
-      "purl": "pkg:pypi/idna@3.21",
+      "purl": "pkg:pypi/idna@3.22",
       "type": "library",
-      "version": "3.21"
+      "version": "3.22"
     },
     {
       "bom-ref": "iniconfig==2.3.1",
@@ -663,7 +663,7 @@
       "version": "0.1.2"
     },
     {
-      "bom-ref": "netdoc-collector==0.8.3",
+      "bom-ref": "netdoc-collector==0.9.0",
       "description": "Network Documentation Platform - Collector",
       "externalReferences": [
         {
@@ -702,10 +702,10 @@
       ],
       "name": "netdoc-collector",
       "type": "library",
-      "version": "0.8.3"
+      "version": "0.9.0"
     },
     {
-      "bom-ref": "netdoc-sdk==0.7.5",
+      "bom-ref": "netdoc-sdk==0.7.6",
       "description": "Network Documentation Platform - SDK",
       "externalReferences": [
         {
@@ -738,9 +738,9 @@
         }
       ],
       "name": "netdoc-sdk",
-      "purl": "pkg:pypi/netdoc-sdk@0.7.5",
+      "purl": "pkg:pypi/netdoc-sdk@0.7.6",
       "type": "library",
-      "version": "0.7.5"
+      "version": "0.7.6"
     },
     {
       "bom-ref": "netmiko==4.6.0",
@@ -1521,7 +1521,7 @@
     },
     {
       "dependsOn": [
-        "idna==3.21",
+        "idna==3.22",
         "typing_extensions==4.16.0"
       ],
       "ref": "anyio==4.16.0"
@@ -1554,7 +1554,7 @@
         "cryptography==51.0.1",
         "httpcore2==2.18.1",
         "httpx2==2.18.1",
-        "idna==3.21",
+        "idna==3.22",
         "pytest==9.2.0"
       ],
       "ref": "dnspython==2.9.2"
@@ -1562,7 +1562,7 @@
     {
       "dependsOn": [
         "dnspython==2.9.2",
-        "idna==3.21"
+        "idna==3.22"
       ],
       "ref": "email-validator==2.4.0"
     },
@@ -1582,7 +1582,7 @@
         "Pygments==2.21.0",
         "anyio==4.16.0",
         "httpcore2==2.18.1",
-        "idna==3.21",
+        "idna==3.22",
         "rich==15.0.0",
         "truststore==0.10.5",
         "typing_extensions==4.16.0"
@@ -1593,7 +1593,7 @@
       "dependsOn": [
         "pytest==9.2.0"
       ],
-      "ref": "idna==3.21"
+      "ref": "idna==3.22"
     },
     {
       "ref": "iniconfig==2.3.1"
@@ -1616,7 +1616,7 @@
     {
       "dependsOn": [
         "PyYAML==6.0.3",
-        "netdoc-sdk==0.7.5",
+        "netdoc-sdk==0.7.6",
         "netmiko==4.6.0",
         "nornir-netmiko==1.0.1",
         "nornir==3.5.0",
@@ -1625,7 +1625,7 @@
         "psutil==7.2.2",
         "textfsm==2.1.0"
       ],
-      "ref": "netdoc-collector==0.8.3"
+      "ref": "netdoc-collector==0.9.0"
     },
     {
       "dependsOn": [
@@ -1635,7 +1635,7 @@
         "pydantic==2.14.4",
         "pytest==9.2.0"
       ],
-      "ref": "netdoc-sdk==0.7.5"
+      "ref": "netdoc-sdk==0.7.6"
     },
     {
       "dependsOn": [
@@ -1769,7 +1769,7 @@
     }
   ],
   "metadata": {
-    "timestamp": "2026-12-09T10:43:31.778035+00:00",
+    "timestamp": "2026-12-11T06:51:43.321112+00:00",
     "tools": {
       "components": [
         {
@@ -1873,7 +1873,7 @@
       ]
     }
   },
-  "serialNumber": "urn:uuid:1c927ffa-d225-444a-bbdb-7f8ab647ca0b",
+  "serialNumber": "urn:uuid:8142ecbc-ab7a-4aa6-ac15-6966b8abfdbd",
   "version": 1,
   "$schema": "http://cyclonedx.org/schema/bom-1.6.schema.json",
   "bomFormat": "CycloneDX",

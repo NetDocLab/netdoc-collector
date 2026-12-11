@@ -1266,14 +1266,14 @@ trio = ["trio (>=0.34.0,<1.0)"]
 
 [[package]]
 name = "httpx"
-version = "0.28.1"
+version = "0.29.0"
 description = "The next generation HTTP client."
 optional = false
-python-versions = ">=3.8"
+python-versions = ">=3.10"
 groups = ["dev"]
 files = [
-    {file = "httpx-0.28.1-py3-none-any.whl", hash = "sha256:d909fcccc110f8c7faf814ca82a9a4d816bc5a6dbfea25d6591d6985b8ba59ad"},
-    {file = "httpx-0.28.1.tar.gz", hash = "sha256:75e98c5f16b0f35b567856f597f06ff2270a374470a5c2392242528e3e3e42fc"},
+    {file = "httpx-0.29.0-py3-none-any.whl", hash = "sha256:6734dcf742ced6e8018e45d3f9f7728975b6b3e1085a24f3e2c056069d858bd1"},
+    {file = "httpx-0.29.0.tar.gz", hash = "sha256:700928ee6c1f4213795e67c47eba8f8553639069fea89199f71d654e38edc593"},
 ]
 
 [package.dependencies]
@@ -1284,7 +1284,7 @@ idna = "*"
 
 [package.extras]
 brotli = ["brotli ; platform_python_implementation == \"CPython\"", "brotlicffi ; platform_python_implementation != \"CPython\""]
-cli = ["click (==8.*)", "pygments (==2.*)", "rich (>=10,<14)"]
+cli = ["click (==8.*)", "pygments (==2.*)", "rich (>=10,<15)"]
 http2 = ["h2 (>=3,<5)"]
 socks = ["socksio (==1.*)"]
 zstd = ["zstandard (>=0.18.0)"]
@@ -2323,7 +2323,7 @@ files = [
 
 [[package]]
 name = "netdoc"
-version = "0.6.2"
+version = "0.5.1"
 description = "Network Documentation Platform - Application"
 optional = false
 python-versions = ">=3.12,<3.14"
@@ -2332,7 +2332,6 @@ files = []
 develop = true
 
 [package.dependencies]
-anyio = "4.14.2"
 celery = "5.6.3"
 click = "8.4.1"
 cryptography = ">=50.0.0,<51.0.0"
@@ -2341,12 +2340,11 @@ django-filter = "25.2"
 djangorestframework = "3.18.0"
 dotenv = ">=0.9.9,<0.10.0"
 drf-spectacular = "0.29.0"
-httpx = ">=0.28.1,<0.29"
+httpx = ">=0.29.0,<0.30.0"
 netutils = "1.17.2"
 psycopg = {version = ">=3.3.4,<4.0.0", extras = ["binary", "pool"]}
 python-decouple = "3.8"
 redis = "7.3.0"
-sqlparse = "0.6.0"
 whitenoise = "6.12.0"
 
 [package.source]
@@ -2355,7 +2353,7 @@ url = "../netdoc"
 
 [[package]]
 name = "netdoc-sdk"
-version = "0.7.5"
+version = "0.7.6"
 description = "Network Documentation Platform - SDK"
 optional = false
 python-versions = ">=3.12,<3.14"
@@ -4049,4 +4047,4 @@ brotli = ["brotli"]
 [metadata]
 lock-version = "2.1"
 python-versions = ">=3.12,<3.14"
-content-hash = "71b2aaf2cae1cfd9186f6083663514725272edda11e10da10e8a84480c2f0f46"
+content-hash = "bf0b94821913cf452fbcfd42a0facb347a598cfa43bf28d1d9c54dd62a3ddb27"
