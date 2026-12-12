@@ -60,7 +60,7 @@ from netdoc_collector.core.utils import (
 )
 
 logging.basicConfig(
-    level=logging.ERROR,
+    level=logging.INFO,
     format='%(asctime)s  %(levelname)-8s  %(name)s  %(message)s',
     datefmt='%Y-%m-%dT%H:%M:%S',
     handlers=[
@@ -125,16 +125,7 @@ def main() -> int:
     # Reading arguments: stand-alone + managed mode
     cfg = load_config(args.config)
     if args.debug:
-        console_handler = logging.StreamHandler(sys.stdout)
-        console_handler.setLevel(logging.DEBUG)
-        formatter = logging.Formatter(
-            '%(asctime)s  %(levelname)-8s  %(name)s  %(message)s',
-            datefmt='%Y-%m-%dT%H:%M:%S',
-        )
-        console_handler.setFormatter(formatter)
-        root_logger = logging.getLogger()
-        root_logger.addHandler(console_handler)
-        root_logger.setLevel(logging.DEBUG)
+        logging.getLogger().setLevel(logging.DEBUG)
 
     cmd_timeout = args.cmd_timeout or cfg.get('cmd_timeout') or 300
     num_workers = args.workers or cfg.get('workers') or 10
@@ -146,6 +137,7 @@ def main() -> int:
     MODULE_PATH = os.path.dirname(os.path.abspath(__file__))
     NTC_TEMPLATES_DIR = os.path.join(MODULE_PATH, 'ntc_templates')
     if os.path.isdir(NTC_TEMPLATES_DIR):
+        logger.debug(f'Using local NTC Templates from {NTC_TEMPLATES_DIR}')
         os.environ.setdefault('NET_TEXTFSM', NTC_TEMPLATES_DIR)
     else:
         logger.warning(f'Local NTC Templates not found in {NTC_TEMPLATES_DIR}')
