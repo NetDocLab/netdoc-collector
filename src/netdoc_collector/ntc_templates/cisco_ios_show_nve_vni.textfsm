@@ -11,4 +11,3 @@ Start
   ^${INTERFACE}\s+${VNI}\s+${MCAST_GROUP}\s+${STATE}\s+${MODE}\s+${BD}\s+CLI\s+${VRF} -> Record
   ^\s*$$
   ^. -> Error
-

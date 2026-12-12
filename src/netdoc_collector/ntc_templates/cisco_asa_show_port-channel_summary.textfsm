@@ -27,4 +27,3 @@ PortChannel
   ^(P|S)/(bndl|susp)\s+-\s+(Bundled|Suspended)
   ^\s*$$
   ^. -> Error
-

@@ -39,4 +39,3 @@ Rt_Export
 Rt_Import
   ^\s*RT:${RT_IMPORT}\s*$$
   ^\s*No\simport\sroute-map\s*$$ -> Start
-

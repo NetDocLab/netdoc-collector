@@ -165,4 +165,3 @@ NAC
   ^Session\s+Type:\s+${SESSION_TYPE}\s+Detailed\s*$$ -> Connection
   ^\s*$$
   ^. -> Error
-

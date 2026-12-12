@@ -10,4 +10,3 @@ Start
   ^${INTERFACE}\s+${VNI}\s+${TYPE}\s+${PEER}\s+${MAC_ADDRESS}\s+\d+\s+${STATE} -> Record
   ^\s*$$
   ^. -> Error
-

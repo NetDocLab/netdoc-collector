@@ -23,5 +23,3 @@ VLANS
   ^\s{38,40}${VLAN_ENCAP}\s*$$
   ^\s{54}\s+${VLAN_PORTS}\s*$$
   ^. -> Error
-
-
