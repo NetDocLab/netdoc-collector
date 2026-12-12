@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.9.2](https://github.com/NetDocLab/netdoc-collector/compare/v0.9.1...v0.9.2) (2026-12-12)
+
+
+### Bug Fixes
+
+* fix duplicated logs ([72450a6](https://github.com/NetDocLab/netdoc-collector/commit/72450a6fb31003305223a5dfec502508cafd30b7))
+
 ## [0.9.1](https://github.com/NetDocLab/netdoc-collector/compare/v0.9.0...v0.9.1) (2026-12-11)
 
 
