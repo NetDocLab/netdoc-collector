@@ -35,7 +35,6 @@ class NetmikoCiscoIosPlugin(BasePlugin):
                 f'show ipv6 nd on-link prefix vrf {vrf}',
                 f'show ipv6 neighbors vrf {vrf}',
                 f'show ipv6 route vrf {vrf}',
-                # f'show clns {pid} is-neighbors detail'
             ]
 
         # Standard commands

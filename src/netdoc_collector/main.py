@@ -142,6 +142,14 @@ def main() -> int:
     retention = args.retention or cfg.get('retention') or 5
     report_path = Path(output_dir) / Path(datetime.now().strftime(REPORT_PATH_FMT))
 
+    # Setting NTC templates directory
+    MODULE_PATH = os.path.dirname(os.path.abspath(__file__))
+    NTC_TEMPLATES_DIR = os.path.join(MODULE_PATH, 'ntc_templates')
+    if os.path.isdir(NTC_TEMPLATES_DIR):
+        os.environ.setdefault('NET_TEXTFSM', NTC_TEMPLATES_DIR)
+    else:
+        logger.warning(f'Local NTC Templates not found in {NTC_TEMPLATES_DIR}')
+
     # Reading arguments: stand-alone mode
     inventory_file = args.inventory or cfg.get('inventory', 'inventory.json')
     input_networks = args.network or []
