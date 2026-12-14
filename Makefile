@@ -15,7 +15,6 @@ all: install update test doc
 
 install:
 	poetry install --no-interaction --no-ansi
-	poetry run pre-commit install-hooks
 
 update:
 	poetry add netdoc-sdk@latest
@@ -37,10 +36,10 @@ lint:
 	poetry run mypy src/
 
 unit-test:
-	poetry run pytest tests/unit --cov=src --cov-report=term-missing --cov-fail-under=40
+	poetry run pytest tests/unit --tb=short --cov=src --cov-report=term-missing --cov-fail-under=40
 
 integration-test:
-	poetry run pytest tests/integration -v --tb=short
+	poetry run pytest tests/integration --tb=short
 
 test: lint unit-test integration-test
 
