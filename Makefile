@@ -39,7 +39,7 @@ unit-test:
 	poetry run pytest tests/unit --tb=short --cov=src --cov-report=term-missing --cov-fail-under=40
 
 integration-test:
-	poetry run pytest tests/integration --tb=short
+	poetry run pytest tests/integration --tb=short --no-cov
 
 test: lint unit-test integration-test
 
