@@ -28,7 +28,6 @@ update:
 	git clone https://github.com/networktocode/ntc-templates ../ntc-templates
 	mv ../ntc-templates/ntc_templates/templates src/netdoc_collector/ntc_templates
 	rm -rf ../ntc-templates
-	$(MAKE) lint
 
 lint:
 	poetry run pre-commit run --all-files
@@ -42,7 +41,7 @@ unit-test:
 integration-test:
 	poetry run pytest tests/integration -v --tb=short
 
-test: lint unit-test tests/integration
+test: lint unit-test integration-test
 
 doc:
 	poetry run mkdocs build --strict
