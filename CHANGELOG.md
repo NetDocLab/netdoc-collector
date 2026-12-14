@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.9.3](https://github.com/NetDocLab/netdoc-collector/compare/v0.9.2...v0.9.3) (2026-12-14)
+
+
+### Bug Fixes
+
+* describe netmiko connect exceptions ([67d25c0](https://github.com/NetDocLab/netdoc-collector/commit/67d25c00e59b734ab89846211f6d7d791f2770ba))
+* describe netmiko connect exceptions ([852ca88](https://github.com/NetDocLab/netdoc-collector/commit/852ca88fe148fdd5133264f2b166d073fcbdf0d7))
+
 ## [0.9.2](https://github.com/NetDocLab/netdoc-collector/compare/v0.9.1...v0.9.2) (2026-12-12)
 
 
