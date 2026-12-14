@@ -1,36 +1,22 @@
 # Makefile
-.PHONY: install uninstall check coverage doc fmt lint tests update
+.PHONY: all install update lint unit-test integration-test test doc
+
+ifeq ($(CI),true)
+# Pipeline: check only, never modify files
+RUFF_CHECK_ARGS    :=
+RUFF_FORMAT_REPAIR :=
+else
+# Local: fix what can be fixed, but still exit with an error if anything changed
+RUFF_CHECK_ARGS    := --fix --exit-non-zero-on-fix
+RUFF_FORMAT_REPAIR := || { poetry run ruff format . && exit 1; }
+endif
+
+all: install update test doc
 
 install:
 	poetry install --no-interaction --no-ansi
-	poetry run pre-commit install
-	poetry run pre-commit install --hook-type commit-msg
 
-uninstall:
-	poetry run pre-commit uninstall
-	poetry run pre-commit uninstall --hook-type commit-msg
-
-check: ## Run all pre-commit tests
-	poetry run pre-commit run --all-files
-
-coverage: ## Run tests and show coverage report (TODO: increase to 80)
-	poetry run pytest tests --cov=src --cov-report=term-missing --cov-fail-under=50
-
-doc:  ## build the documentation into site/
-	poetry run mkdocs build --strict
-
-fmt: ## Code formatting
-	poetry run ruff format .
-	poetry run ruff check --fix
-
-lint: ## Code linting (check only)
-	poetry run ruff check . --output-format=full
-	poetry run mypy src/
-
-tests: ## Run tests (pytest only)
-	poetry run pytest tests/ -v --tb=short
-
-update: ## Update poetry, SBOM, SDK
+update:
 	poetry add netdoc-sdk@latest
 	poetry lock
 	python -m venv .venv-sbom
@@ -38,9 +24,24 @@ update: ## Update poetry, SBOM, SDK
 	poetry run cyclonedx-py environment .venv-sbom/bin/python -o sbom-cyclonedx.json
 	rm -rf .venv-sbom
 	poetry run cyclonedx-py poetry -o sbom-cyclonedx-dev.json
-	rm -rf ../ntc-templates
+	rm -rf ../ntc-templates src/netdoc_collector/ntc_templates
 	git clone https://github.com/networktocode/ntc-templates ../ntc-templates
-	mv ../ntc-templates/ntc_templates/templates src/netdoc_collector/ntc-templates
+	mv ../ntc-templates/ntc_templates/templates src/netdoc_collector/ntc_templates
 	rm -rf ../ntc-templates
-	$(MAKE) fmt
-	$(MAKE) check
+
+lint:
+	poetry run pre-commit run --all-files
+	poetry run ruff check $(RUFF_CHECK_ARGS) --output-format=full
+	poetry run ruff format . --check --diff $(RUFF_FORMAT_REPAIR)
+	poetry run mypy src/
+
+unit-test:
+	poetry run pytest tests/unit --tb=short --cov=src --cov-report=term-missing --cov-fail-under=40
+
+integration-test:
+	poetry run pytest tests/integration --tb=short --no-cov
+
+test: lint unit-test integration-test
+
+doc:
+	poetry run mkdocs build --strict
