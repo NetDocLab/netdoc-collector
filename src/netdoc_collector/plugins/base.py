@@ -12,11 +12,17 @@ from abc import ABC, abstractmethod
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
-from netmiko.exceptions import NetmikoAuthenticationException, NetmikoTimeoutException
+from netmiko.exceptions import (
+    NetmikoAuthenticationException,
+    NetmikoBaseException,
+    NetmikoTimeoutException,
+    ReadTimeout,
+)
 from netmiko.utilities import get_structured_data
 from nornir.core.exceptions import NornirSubTaskError
 from nornir.core.task import MultiResult, Task
 from nornir_netmiko.tasks import netmiko_send_command
+from paramiko.ssh_exception import SSHException
 from textfsm.parser import TextFSMError
 
 if TYPE_CHECKING:
@@ -112,14 +118,28 @@ class BasePlugin(ABC):
         try:
             # Open or reuse the Netmiko connection.
             net_connect = task.host.get_connection('netmiko', task.nornir.config)
+        except NetmikoAuthenticationException:
+            logger.error('Authentication failed on %s', self.host_name)
+            raise
+        except NetmikoTimeoutException:
+            logger.error('Timeout connecting to %s', self.host_name)
+            raise
+        except (SSHException, OSError) as e:
+            logger.error('SSH/network error on %s: %s', self.host_name, e)
+            raise
 
-            # Enter enable mode only when it is required.
+        try:
             if net_connect.secret and not net_connect.check_enable_mode():
                 logger.info('Entering enable mode on %s', self.host_name)
                 net_connect.enable()
-
-        except Exception as e:
-            logger.error('Failed to enter enable mode on %s: %s', self.host_name, e)
+        except ValueError as e:
+            logger.error('Enable failed on %s: %s', self.host_name, e)
+            raise
+        except (ReadTimeout, OSError) as e:
+            logger.error('Session lost or timeout during enable on %s: %s', self.host_name, e)
+            raise
+        except NetmikoBaseException as e:
+            logger.error('Netmiko error during enable on %s: %s', self.host_name, e)
             raise
 
         try:
