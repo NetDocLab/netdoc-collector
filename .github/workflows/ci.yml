@@ -40,10 +40,8 @@ jobs:
         run: poetry config virtualenvs.in-project true
       - name: make install
         run: make install
-        working-directory: netdoc-collector
       - name: make lint
         run: make lint
-        working-directory: netdoc-collector
   unit-test:
     needs: lint
     runs-on: ubuntu-24.04
@@ -65,10 +63,8 @@ jobs:
         run: poetry config virtualenvs.in-project true
       - name: make install
         run: make install
-        working-directory: netdoc-collector
       - name: make unit-test
         run: make unit-test
-        working-directory: netdoc-collector
   integration-test:
     needs: unit-test
     runs-on: ubuntu-24.04
