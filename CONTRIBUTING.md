@@ -15,13 +15,15 @@ Thank you for your interest in contributing to NetDoc Collector. This guide desc
 git clone https://github.com/netdoclab/netdoc-collector.git
 cd netdoc-collector
 
-# Install dependencies and development hooks
-poetry install
+# Install dependencies
+make install
+
+# Install development hooks
 pre-commit install
 pre-commit install --hook-type commit-msg
 
 # Verify the setup
-make check
+make test
 ```
 
 ## Project structure
@@ -79,8 +81,8 @@ Every change should follow this flow:
 ### Local checks
 
 ```bash
-make check
-make test
+make lint
+make unit-test
 ```
 
 ## Commit convention
@@ -133,7 +135,7 @@ via `pre-commit`. You can also run them manually:
 
 ```bash
 # Run all hooks on all files (same as CI)
-make check
+make test
 
 # Run only the linter with autofix
 ruff check . --fix
