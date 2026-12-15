@@ -21,6 +21,7 @@ permissions:
   contents: read
 jobs:
   lint:
+    if: "${{ !contains(github.event.pull_request.labels.*.name, 'autorelease: pending') }}"
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -36,8 +37,6 @@ jobs:
         with:
           repository: NetDocLab/netdoc-sdk
           path: netdoc-sdk
-          # User -> Settings -> Developer Settings -> Personal Access Token (Permission -> Content
-          token: ${{ secrets.NETDOC_SDK_REPO_TOKEN }}
       - name: Checkout (collector)
         uses: actions/checkout@v6
         with:
@@ -80,8 +79,6 @@ jobs:
         with:
           repository: NetDocLab/netdoc-sdk
           path: netdoc-sdk
-          # User -> Settings -> Developer Settings -> Personal Access Token (Permission -> Content
-          token: ${{ secrets.NETDOC_SDK_REPO_TOKEN }}
       - name: Checkout (collector)
         uses: actions/checkout@v6
         with:
