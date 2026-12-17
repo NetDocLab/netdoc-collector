@@ -612,7 +612,7 @@
       "version": "3.0.3"
     },
     {
-      "bom-ref": "markdown-it-py==4.3.0",
+      "bom-ref": "markdown-it-py==4.4.0",
       "description": "Python port of markdown-it. Markdown parsing, done right!",
       "externalReferences": [
         {
@@ -635,9 +635,9 @@
         }
       ],
       "name": "markdown-it-py",
-      "purl": "pkg:pypi/markdown-it-py@4.3.0",
+      "purl": "pkg:pypi/markdown-it-py@4.4.0",
       "type": "library",
-      "version": "4.3.0"
+      "version": "4.4.0"
     },
     {
       "bom-ref": "mdurl==0.1.2",
@@ -663,7 +663,7 @@
       "version": "0.1.2"
     },
     {
-      "bom-ref": "netdoc-collector==0.9.0",
+      "bom-ref": "netdoc-collector==0.9.3",
       "description": "Network Documentation Platform - Collector",
       "externalReferences": [
         {
@@ -702,10 +702,10 @@
       ],
       "name": "netdoc-collector",
       "type": "library",
-      "version": "0.9.0"
+      "version": "0.9.3"
     },
     {
-      "bom-ref": "netdoc-sdk==0.7.6",
+      "bom-ref": "netdoc-sdk==0.8.0",
       "description": "Network Documentation Platform - SDK",
       "externalReferences": [
         {
@@ -738,9 +738,9 @@
         }
       ],
       "name": "netdoc-sdk",
-      "purl": "pkg:pypi/netdoc-sdk@0.7.6",
+      "purl": "pkg:pypi/netdoc-sdk@0.8.0",
       "type": "library",
-      "version": "0.7.6"
+      "version": "0.8.0"
     },
     {
       "bom-ref": "netmiko==4.6.0",
@@ -1608,7 +1608,7 @@
         "psutil==7.2.2",
         "pytest==9.2.0"
       ],
-      "ref": "markdown-it-py==4.3.0"
+      "ref": "markdown-it-py==4.4.0"
     },
     {
       "ref": "mdurl==0.1.2"
@@ -1616,7 +1616,7 @@
     {
       "dependsOn": [
         "PyYAML==6.0.3",
-        "netdoc-sdk==0.7.6",
+        "netdoc-sdk==0.8.0",
         "netmiko==4.6.0",
         "nornir-netmiko==1.0.1",
         "nornir==3.5.0",
@@ -1625,7 +1625,7 @@
         "psutil==7.2.2",
         "textfsm==2.1.0"
       ],
-      "ref": "netdoc-collector==0.9.0"
+      "ref": "netdoc-collector==0.9.3"
     },
     {
       "dependsOn": [
@@ -1635,7 +1635,7 @@
         "pydantic==2.14.4",
         "pytest==9.2.0"
       ],
-      "ref": "netdoc-sdk==0.7.6"
+      "ref": "netdoc-sdk==0.8.0"
     },
     {
       "dependsOn": [
@@ -1731,7 +1731,7 @@
     {
       "dependsOn": [
         "Pygments==2.21.0",
-        "markdown-it-py==4.3.0"
+        "markdown-it-py==4.4.0"
       ],
       "ref": "rich==15.0.0"
     },
@@ -1769,7 +1769,7 @@
     }
   ],
   "metadata": {
-    "timestamp": "2026-12-11T06:51:43.321112+00:00",
+    "timestamp": "2026-12-17T17:13:38.359166+00:00",
     "tools": {
       "components": [
         {
@@ -1873,7 +1873,7 @@
       ]
     }
   },
-  "serialNumber": "urn:uuid:8142ecbc-ab7a-4aa6-ac15-6966b8abfdbd",
+  "serialNumber": "urn:uuid:75f70d3e-02ae-4268-b59b-0c61a66b7c4c",
   "version": 1,
   "$schema": "http://cyclonedx.org/schema/bom-1.6.schema.json",
   "bomFormat": "CycloneDX",
