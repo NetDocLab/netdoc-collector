@@ -30,9 +30,9 @@ update:
 	rm -rf ../ntc-templates
 
 lint:
-	poetry run pre-commit run --all-files
 	poetry run ruff check $(RUFF_CHECK_ARGS) --output-format=full
 	poetry run ruff format . --check --diff $(RUFF_FORMAT_REPAIR)
+	poetry run pre-commit run --all-files
 	poetry run mypy src/
 
 unit-test:
