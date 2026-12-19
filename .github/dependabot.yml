@@ -13,6 +13,9 @@ updates:
       security:
         applies-to: security-updates
         patterns: ["*"]
+    # Pinned on purpose: required for legacy devices
+    ignore:
+      - dependency-name: "paramiko"
     # Conventional commit messages so release-please picks up the bump
     commit-message:
       prefix: "fix"
