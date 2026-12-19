@@ -10841,7 +10841,7 @@
       "version": "0.5.1"
     },
     {
-      "bom-ref": "netdoc-sdk@0.7.6",
+      "bom-ref": "netdoc-sdk@0.8.0",
       "description": "Network Documentation Platform - SDK",
       "externalReferences": [
         {
@@ -10858,7 +10858,7 @@
         }
       ],
       "type": "library",
-      "version": "0.7.6"
+      "version": "0.8.0"
     },
     {
       "bom-ref": "netutils@1.17.2",
@@ -18233,7 +18233,7 @@
         "mkdocs@1.6.1",
         "mkdocstrings@1.0.4",
         "mypy@2.1.0",
-        "netdoc-sdk@0.7.6",
+        "netdoc-sdk@0.8.0",
         "netdoc@0.5.1",
         "pre-commit@4.5.1",
         "psycopg@3.3.4",
@@ -18256,7 +18256,7 @@
         "pydantic@2.13.4",
         "pytest@9.2.0"
       ],
-      "ref": "netdoc-sdk@0.7.6"
+      "ref": "netdoc-sdk@0.8.0"
     },
     {
       "dependsOn": [
@@ -18586,7 +18586,7 @@
       "name": "netdoc-collector",
       "type": "application"
     },
-    "timestamp": "2026-12-11T06:51:50.116778+00:00",
+    "timestamp": "2026-12-17T17:13:45.101746+00:00",
     "tools": {
       "components": [
         {
@@ -18690,7 +18690,7 @@
       ]
     }
   },
-  "serialNumber": "urn:uuid:72b4b1a0-767d-44ea-9ceb-b9b9fec5d853",
+  "serialNumber": "urn:uuid:f05fdb51-e6aa-4909-9339-35aa98090a4a",
   "version": 1,
   "$schema": "http://cyclonedx.org/schema/bom-1.6.schema.json",
   "bomFormat": "CycloneDX",
