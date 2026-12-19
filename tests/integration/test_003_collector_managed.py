@@ -54,7 +54,8 @@ class TestCollectorManaged:
         token, _ = Token.objects.get_or_create(user=collector_user)
 
         # Create site
-        site = Site.objects.create(name='Conftest Site', is_default=True)
+        site = Site.objects.all().first()
+        assert site is not None
 
         # Create credential
         credential = Credential.objects.create(
