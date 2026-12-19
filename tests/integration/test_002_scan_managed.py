@@ -59,9 +59,6 @@ class TestScanManaged:
             verify=False,
         )
 
-        # Create site
-        Site.objects.create(name='Conftest Site', is_default=True)
-
         # Create credential
         credential = Credential.objects.create(
             label='Conftest Credential', username='admin', password='admin'
