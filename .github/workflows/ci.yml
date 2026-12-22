@@ -14,6 +14,11 @@ env:
 on:
   pull_request:
     types: [opened, synchronize, reopened]
+    # Skip release-please PRs: they only touch these files
+    paths-ignore:
+      - CHANGELOG.md
+      - .release-please-manifest.json
+      - pyproject.toml
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
@@ -21,7 +26,6 @@ permissions:
   contents: read
 jobs:
   lint:
-    if: "${{ !contains(github.event.pull_request.labels.*.name, 'autorelease: pending') }}"
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
