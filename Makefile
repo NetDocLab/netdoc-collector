@@ -18,6 +18,7 @@ install:
 
 update:
 	poetry add netdoc-sdk@latest
+	poetry update netdoc
 	poetry lock
 	python -m venv .venv-sbom
 	.venv-sbom/bin/pip install .
