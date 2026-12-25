@@ -1,5 +1,27 @@
 # Changelog
 
+## [0.9.7](https://github.com/NetDocLab/netdoc-collector/compare/v0.9.6...v0.9.7) (2026-12-22)
+
+
+### Bug Fixes
+
+* update dependencies ([bf1d01e](https://github.com/NetDocLab/netdoc-collector/commit/bf1d01eca50ef656c89d8feac79166b6989e241f))
+
+## [0.9.6](https://github.com/NetDocLab/netdoc-collector/compare/v0.9.5...v0.9.6) (2026-12-22)
+
+
+### Bug Fixes
+
+* update dependencies ([bbf636a](https://github.com/NetDocLab/netdoc-collector/commit/bbf636a7904ba12173412b9d2ebda3e838410e8f))
+
+## [0.9.5](https://github.com/NetDocLab/netdoc-collector/compare/v0.9.4...v0.9.5) (2026-12-22)
+
+
+### Bug Fixes
+
+* update dependencies ([da93053](https://github.com/NetDocLab/netdoc-collector/commit/da930538b054cd407bbeafc840bfc3dc828c61ee))
+* update dependencies ([8d6d748](https://github.com/NetDocLab/netdoc-collector/commit/8d6d7485b617f54f20a1e76cb102b4e56a6a18af))
+
 ## [0.9.4](https://github.com/NetDocLab/netdoc-collector/compare/v0.9.3...v0.9.4) (2026-12-19)
 
 
