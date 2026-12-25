@@ -134,8 +134,6 @@ jobs:
         with:
           repository: NetDocLab/netdoc-sdk
           path: netdoc-sdk
-          # User -> Settings -> Developer Settings -> Personal Access Token (Permission -> Content
-          token: ${{ secrets.NETDOC_SDK_REPO_TOKEN }}
       - name: Checkout (collector)
         uses: actions/checkout@v6
         with:
