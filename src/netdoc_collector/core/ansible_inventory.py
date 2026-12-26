@@ -102,6 +102,10 @@ class NetDocAnsibleInventory:
         for inventory_hostname, host_data in self.inventory['_meta']['hostvars'].items():
             connection_options: dict[str, ConnectionOptions] = {}
 
+            # The backend calls AOS-CX "aruba_oscx", Netmiko calls it "aruba_aoscx".
+            if host_data.get('netmiko_device_type') == 'aruba_oscx':
+                host_data = host_data | {'netmiko_device_type': 'aruba_aoscx'}
+
             # Collect groups this host belongs to
             host_groups = ParentGroups()
             for group_name, group_data in self.inventory.items():

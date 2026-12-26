@@ -5,6 +5,7 @@ loading, and structured log handling used across the collector.
 """
 
 import logging
+import re
 import shutil
 import threading
 from contextlib import contextmanager
@@ -99,6 +100,12 @@ def format_log_record(record: logging.LogRecord) -> dict:
     return entry
 
 
+def safe_filename(name: str) -> str:
+    """Turn a host name (inventory or backend data) into a single path component."""
+    name = re.sub(r'[/\\\x00]', '_', name)
+    return '_' if name in ('', '.', '..') else name
+
+
 def cleanup_old_snapshots(output_dir, retention):
     """Remove snapshot directories older than the configured retention limit.
 
@@ -135,6 +142,11 @@ def load_config(path: str) -> dict:
             return yaml.safe_load(f) or {}
     except FileNotFoundError:
         logging.warning('Cannot load configuration from %s', path)
+    except yaml.YAMLError as exc:
+        mark = getattr(exc, 'problem_mark', None)
+        line = f' at line {mark.line + 1}' if mark else ''
+        # "from None": the YAML error quotes the offending line, which may hold a password.
+        raise ValueError(f'Invalid YAML in {path}{line}') from None
     return {}
 
 

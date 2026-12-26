@@ -46,7 +46,6 @@ class NetmikoCiscoNxosPlugin(BasePlugin):
             'show interface',
             'show inventory',
             'show ip eigrp neighbors',
-            'show ip eigrp neighbors',
             'show ip eigrp neighbors detail vrf all',
             'show ipv6 eigrp',
             'show ipv6 eigrp neighbors detail vrf all',

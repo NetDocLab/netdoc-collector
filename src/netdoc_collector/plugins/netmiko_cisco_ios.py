@@ -91,8 +91,6 @@ class NetmikoCiscoIosPlugin(BasePlugin):
             'show ip ospf',
             'show ip ssh',
             'show ipv6 eigrp interfaces detail',
-            'show ipv6 eigrp interfaces detail',
-            'show ipv6 eigrp neighbors detail',
             'show ipv6 eigrp neighbors detail',
             'show ipv6 interface',
             'show ipv6 ospf interface',

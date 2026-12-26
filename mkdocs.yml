@@ -12,14 +12,17 @@ plugins:
   - mkdocstrings:
       handlers:
         python:
-          setup_commands:
-            - pip install -e .
-          rendering:
+          paths: [src]
+          options:
             show_source: true
+            show_submodules: true
   - autorefs
 markdown_extensions:
   - admonition
-  - codehilite
+  - pymdownx.highlight
+  - pymdownx.snippets:
+      check_paths: true
+  - pymdownx.superfences
   - toc:
       permalink: true
 nav:

@@ -13,10 +13,12 @@ from apps.discovery.services import DiscoveryRunService
 from apps.inventory.models import CanonicalDevice, Device, Site
 from conftest import FailingVendorPlugin, FakeVendorPlugin, _workdir
 from django.contrib.auth import get_user_model
+from django.db import connection
 from nornir.core.plugins.inventory import InventoryPluginRegister
 from rest_framework.authtoken.models import Token
 
 from netdoc_collector.core.ansible_inventory import NetDocAnsibleInventory
+from netdoc_collector.core.scanner import NetworkScanner
 from netdoc_collector.main import main as netdoc_collector_main
 
 
@@ -92,6 +94,10 @@ class TestCollectorManaged:
 
         self.TOKEN = token.key
         self.URL = live_server.url
+        self.COLLECTOR = collector
+        self.JOB = job
+        self.RUN = run
+        self.TENANT = tenant
 
     @patch('netdoc_collector.core.tasks.get_plugin')
     def test_collector(self, mock_get_plugin, tmp_path, caplog, monkeypatch):
@@ -180,3 +186,64 @@ class TestCollectorManaged:
 
         logs = LogRecord.objects.all()
         assert len(logs) > 10
+
+    def _run_collector(self, monkeypatch, tmp_path) -> int:
+        monkeypatch.chdir(tmp_path)
+        argv = ['collector', '-o', str(tmp_path / 'output'), '-u', self.URL, '--token', self.TOKEN]
+        with patch('sys.argv', argv):
+            return netdoc_collector_main()
+
+    @patch('netdoc_collector.core.tasks.get_plugin')
+    def test_collector_cancelled(self, mock_get_plugin, tmp_path, monkeypatch):
+        run, tenant = self.RUN, self.TENANT
+
+        class CancelingPlugin(FakeVendorPlugin):
+            """The run is cancelled on the backend while the device is being collected."""
+
+            def collect(self, task) -> dict:
+                set_current_tenant(tenant)
+                DiscoveryRunService.cancel_run(run)
+                connection.close()
+                return super().collect(task)
+
+        mock_get_plugin.side_effect = lambda **kwargs: CancelingPlugin(**kwargs)
+
+        self._run_collector(monkeypatch, tmp_path)
+
+        job = DiscoveryJob.objects.unfiltered().get(pk=self.JOB.pk)
+        assert job.status == DiscoveryJob.JobStatusEnum.CANCELLED
+
+    @patch('netdoc_collector.core.tasks.get_plugin')
+    @patch('netdoc_collector.core.scanner.SSHDetect')
+    @patch.object(NetworkScanner, '_check_port', return_value=True)
+    def test_collector_with_network_scan(
+        self, _mock_check_port, mock_ssh_detect, mock_get_plugin, tmp_path, monkeypatch
+    ):
+        """The static inventory and the network ranges of the job are both collected."""
+        self.COLLECTOR.scan_networks = True
+        self.COLLECTOR.network_ranges = ['10.0.0.1/32']
+        self.COLLECTOR.save()
+        mock_ssh_detect.return_value.autodetect.return_value = 'cisco_ios'
+        mock_get_plugin.side_effect = lambda **kwargs: FakeVendorPlugin(**kwargs)
+
+        assert self._run_collector(monkeypatch, tmp_path) == 0
+
+        assert RawOutput.objects.count() == 2
+        job = DiscoveryJob.objects.unfiltered().get(pk=self.JOB.pk)
+        assert job.status == DiscoveryJob.JobStatusEnum.COMPLETED
+
+    def test_job_is_failed_when_a_network_range_cannot_be_scanned(self, tmp_path, monkeypatch):
+        """The backend accepts IPv6 ranges, the scanner does not."""
+        self.COLLECTOR.scan_networks = True
+        self.COLLECTOR.network_ranges = ['2001:db8::/64']
+        self.COLLECTOR.save()
+
+        assert self._run_collector(monkeypatch, tmp_path) == 5
+
+        job = DiscoveryJob.objects.unfiltered().get(pk=self.JOB.pk)
+        assert job.status == DiscoveryJob.JobStatusEnum.FAILED
+
+    def test_unreachable_backend(self, tmp_path, monkeypatch):
+        self.URL = 'http://127.0.0.1:1'
+
+        assert self._run_collector(monkeypatch, tmp_path) == 11

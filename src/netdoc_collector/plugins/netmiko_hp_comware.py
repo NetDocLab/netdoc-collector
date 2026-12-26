@@ -34,7 +34,7 @@ class NetmikoHpComwarePlugin(BasePlugin):
             'display ip interface',
             'display mac-address',
             'display link-aggregation verbose',
-            'display_device_manuinfo',
+            'display device manuinfo',
             # Unsupported
             'display version',
             'display logbuffer level 6',

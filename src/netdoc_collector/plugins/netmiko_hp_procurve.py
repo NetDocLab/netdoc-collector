@@ -26,7 +26,6 @@ class NetmikoHpProcurvePlugin(BasePlugin):
             'show ip',
             'show ip route',
             'show version',
-            'show system',
             'show logging',
             'show spanning-tree',
         ]
