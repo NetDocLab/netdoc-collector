@@ -1,40 +1,177 @@
 # Usage
 
-This page provides common usage examples for the netdoc-collector CLI.
+## Command-line options
 
-## Stand-alone mode
+| Option | Mode | `config.yaml` key | Default | Description |
+|---|---|---|---|---|
+| `-c`, `--config` | all | | `config.yaml` | Configuration file |
+| `-d`, `--debug` | all | | off | Debug logging |
+| `-o`, `--output` | managed, stand-alone | `output` | `./output` | Output directory |
+| `-r`, `--retention` | managed, stand-alone | `retention` | `5` | Number of snapshots to keep |
+| `-t`, `--cmd-timeout` | managed, stand-alone | `cmd_timeout` | `300` | Timeout of each device command, in seconds |
+| `-w`, `--workers` | all | `workers` | `10` | Devices collected in parallel (the scanner uses twice as many) |
+| `-n`, `--network` | scanner | | | IPv4 network to scan, in CIDR notation; repeatable |
+| `-i`, `--inventory` | scanner, stand-alone | `inventory` | `inventory.json` | Inventory file |
+| `-s`, `--secrets` | scanner | | `secrets.yaml` | Credentials file |
+| `-T`, `--timeout` | managed | `backend.timeout` | `1200000` | Timeout of backend requests, in seconds |
+| `-u`, `--url` | managed | `backend.url` | `http://localhost:8000` | Backend URL |
+| `--token` | managed | `backend.token` | | API token of a collector user |
+| `--insecure` | managed | `backend.insecure` | off | Do not verify the backend TLS certificate |
 
-Read a local Ansible-style JSON inventory and write the results to ./output:
+Command-line options override `config.yaml`. The exception is the token: the `NETDOC_TOKEN`
+environment variable takes precedence over both `--token` and `backend.token`.
+
+## Scanner mode
 
 ```bash
-netdoc-collector -i inventory.json -c config.yaml
+netdoc-collector -s secrets.yaml -n 192.0.2.0/24 -n 198.51.100.0/24
 ```
 
-Override the output directory and worker count:
+The scanner checks TCP ports 22, 23, 80 and 443. Only hosts with SSH open are identified: each
+credential is tried in turn until one works, then Netmiko detects the device type. The devices found
+are merged into the inventory file.
+
+## Stand-alone mode
 
 ```bash
 netdoc-collector -i inventory.json -o ./output -w 10
 ```
 
-## Managed mode
+To load the results into a backend later, for example from an isolated network, move the output
+directory and use `netdoc-cli import`.
 
-Claim jobs from the NetDoc backend and push the collected payloads back to it:
+## Managed mode
 
 ```bash
 export NETDOC_TOKEN="<your-api-token>"
-netdoc-collector --url https://netdoc.example.com --token "$NETDOC_TOKEN"
+netdoc-collector --url https://netdoc.example.com
 ```
 
-You can also provide the token and URL directly as CLI flags:
-
-```bash
-netdoc-collector --url https://netdoc.example.com --token mytoken --workers 8
-```
+Each run claims at most one job and then exits. Prefer `NETDOC_TOKEN` or `config.yaml` to `--token`,
+because command-line arguments are visible to other local users. Use an `https://` URL: the token and
+the job credentials are sent over this connection.
 
 ## Files
 
-- config.yaml: primary configuration for collector behavior
-- secrets.yaml: SSH credentials used by the scanner; protect it with strict file permissions
-- inventory.json: Ansible-style inventory with _meta.hostvars
+### config.yaml
 
-Keep secrets out of version control and secure secrets.yaml with restrictive permissions.
+```yaml
+inventory: inventory.json
+output: ./output
+workers: 5
+cmd_timeout: 240
+retention: 5
+
+backend:
+  url: https://netdoc.example.com
+  timeout: 120
+  token: null
+  insecure: false
+```
+
+### secrets.yaml
+
+Used by the scanner. `secret` is the optional enable password; `id` is stored in the inventory to
+record which credential worked.
+
+```yaml
+credentials:
+  - id: admin
+    username: admin
+    password: Passw0rd!
+    secret: enable_secret
+  - id: readonly
+    username: readonly
+    password: read0nly
+```
+
+### inventory.json
+
+An Ansible-style JSON inventory, the same format the backend returns. `netdoc_plugin` and
+`netmiko_device_type` are required for each host.
+
+```json
+{
+  "_meta": {
+    "hostvars": {
+      "switch1.example.com": {
+        "ansible_host": "192.0.2.10",
+        "ansible_user": "admin",
+        "ansible_password": "Passw0rd!",
+        "ansible_become": "yes",
+        "ansible_become_password": "enable_secret",
+        "netdoc_plugin": "netmiko:cisco:ios:ssh",
+        "netmiko_device_type": "cisco_ios"
+      },
+      "linux-host.example.com": {
+        "ansible_host": "192.0.2.20",
+        "ansible_user": "netdoc",
+        "ansible_password": "secret",
+        "netdoc_plugin": "netmiko:linux::ssh",
+        "netmiko_device_type": "linux"
+      }
+    }
+  },
+  "all": {
+    "hosts": ["switch1.example.com", "linux-host.example.com"]
+  }
+}
+```
+
+### Supported platforms
+
+| `netdoc_plugin` | `netmiko_device_type` | Found by the scanner |
+|---|---|---|
+| `netmiko:allied_telesis:awplus:ssh` | `allied_telesis_awplus` | yes |
+| `netmiko:aruba:aoscx:ssh` | `aruba_aoscx` | yes |
+| `netmiko:cisco:ios:ssh` | `cisco_ios` | yes |
+| `netmiko:cisco:ios:telnet` | `cisco_ios_telnet` | no |
+| `netmiko:cisco:nxos:ssh` | `cisco_nxos` | yes |
+| `netmiko:cisco_xr:ssh` | `cisco_xr` | yes |
+| `netmiko:hp:comware:ssh` | `hp_comware` | yes |
+| `netmiko:hp:procurve:ssh` | `hp_procurve` | yes |
+| `netmiko:hp:procurve:telnet` | `hp_procurve_telnet` | no |
+| `netmiko:huawei:vrp:ssh` | `huawei_vrp` | yes |
+| `netmiko:linux::ssh` | `linux` | yes |
+
+Cisco ACI switches are recognized by the scanner and skipped.
+
+## Output
+
+```text
+output/
+└── 20260101-120000/
+    ├── switch1.example.com-meta.json   # metadata, raw and parsed outputs, logs
+    └── switch1.example.com/
+        ├── show-version.raw
+        └── show-version.json
+```
+
+Only the latest `retention` snapshots are kept. The scanner in stand-alone mode writes the inventory
+only. The log is written to `netdoc_collector.log` in the current directory.
+
+## Security notes
+
+- `inventory.json` holds passwords in clear text. The collector creates it, the log and the snapshots
+  readable by their owner only. Protect `secrets.yaml` and `config.yaml` the same way
+  (`chmod 600`) and keep them out of version control.
+- Device configurations can contain secrets, so treat the snapshots as sensitive.
+- SSH host keys are not verified, and Telnet sends credentials in clear text. Run the collector from
+  a trusted management network.
+
+## Exit codes
+
+| Code | Meaning |
+|---|---|
+| 0 | Success, or no job to claim |
+| 1 | Interrupted by a signal, or unexpected error |
+| 2 | Invalid command line, or at least one device (or the network scan) failed |
+| 3 | The inventory file is not valid JSON |
+| 4 | Neither an inventory nor a backend is configured |
+| 5 | Invalid network |
+| 6 | No credentials for the scanner |
+| 7 | The job cannot be claimed |
+| 9 | The heartbeat failed while starting |
+| 10 | The job cannot be closed |
+| 11 | The first heartbeat failed |
+| 12 | Invalid inventory |
