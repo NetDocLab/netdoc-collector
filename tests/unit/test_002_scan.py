@@ -167,3 +167,11 @@ class TestScan:
         assert len(hosts) == 1
         assert hosts[0].discovery_failed is failed
         connection.close.assert_called_once_with()
+
+    def test_scan_does_not_probe_hosts_after_cancellation(self, scanner):
+        scanner.cancel_event.is_set.return_value = True
+
+        with patch.object(NetworkScanner, '_check_port') as check_port:
+            assert scanner.scan() == []
+
+        check_port.assert_not_called()

@@ -311,6 +311,8 @@ def main() -> int:
                     )
                 except Exception:
                     logging.exception('Unexpected error closing job %s on signal', job_id)
+            # Nornir and the scanner wait for their threads on exit: stop queued hosts.
+            cancel_event.set()
             if scan_executor is not None:
                 scan_executor.shutdown(wait=False, cancel_futures=True)
             _stop_background_threads(background_threads, stop_event)

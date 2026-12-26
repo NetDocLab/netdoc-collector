@@ -193,6 +193,9 @@ class NetworkScanner:
         Args:
             ip: target host IP address.
         """
+        if self.cancel_event.is_set():
+            return None
+
         open_ports = sorted(port for port in self.ports if self._check_port(ip, port))
 
         if not open_ports:
