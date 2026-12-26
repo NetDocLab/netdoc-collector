@@ -231,3 +231,19 @@ class TestCollectorManaged:
         assert RawOutput.objects.count() == 2
         job = DiscoveryJob.objects.unfiltered().get(pk=self.JOB.pk)
         assert job.status == DiscoveryJob.JobStatusEnum.COMPLETED
+
+    def test_job_is_failed_when_a_network_range_cannot_be_scanned(self, tmp_path, monkeypatch):
+        """The backend accepts IPv6 ranges, the scanner does not."""
+        self.COLLECTOR.scan_networks = True
+        self.COLLECTOR.network_ranges = ['2001:db8::/64']
+        self.COLLECTOR.save()
+
+        assert self._run_collector(monkeypatch, tmp_path) == 5
+
+        job = DiscoveryJob.objects.unfiltered().get(pk=self.JOB.pk)
+        assert job.status == DiscoveryJob.JobStatusEnum.FAILED
+
+    def test_unreachable_backend(self, tmp_path, monkeypatch):
+        self.URL = 'http://127.0.0.1:1'
+
+        assert self._run_collector(monkeypatch, tmp_path) == 11
