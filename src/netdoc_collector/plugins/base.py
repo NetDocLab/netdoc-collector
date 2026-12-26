@@ -115,6 +115,9 @@ class BasePlugin(ABC):
         Returns:
             tuple[str, None | list]: raw output and parsed structured output.
         """
+        if self.cancel_event and self.cancel_event.is_set():
+            raise RuntimeError(f'Job canceled: not running {cmd} on {self.host_name}')
+
         logger.info('Running netmiko command %s on %s', cmd, self.host_name)
 
         try:
