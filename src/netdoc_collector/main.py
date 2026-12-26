@@ -31,6 +31,7 @@ import os
 import signal
 import socket
 import sys
+from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
 from importlib.metadata import version
@@ -78,7 +79,29 @@ def _stop_background_threads(threads: list[Thread], stop_event: Event) -> None:
 
 
 def main() -> int:
+    """Run the collector and fail the claimed job if the run crashes.
+
+    The backend allows only one open discovery job and has no job timeout, so a
+    job must never be left claimed.
+
+    Returns:
+        int: exit code, see _run().
+    """
+    on_crash: list[Callable[[], None]] = []
+    try:
+        return _run(on_crash)
+    except Exception:
+        logger.exception('Collector failed')
+        for close_job in on_crash:
+            close_job()
+        raise
+
+
+def _run(on_crash: list[Callable[[], None]]) -> int:
     """Parse CLI arguments and run the collector workflow.
+
+    Args:
+        on_crash: filled with the callback that fails the job, once it is claimed.
 
     Returns:
         int: exit code. Zero indicates success; non-zero values indicate
@@ -328,7 +351,8 @@ def main() -> int:
             sys.exit(1)
 
         def _fail_job() -> None:
-            """Close the claimed job when the run cannot start."""
+            """Stop the scan and close the claimed job as failed."""
+            cancel_event.set()
             if job_id and claim_token:
                 try:
                     mark_job_as_completed(
@@ -360,6 +384,7 @@ def main() -> int:
         job_id = job.id
         idempotency_key = job.idempotency_key
         claim_token = job.claim_token
+        on_crash.append(_fail_job)
         inventory = job.inventory
 
         # Network scan parameters
@@ -406,8 +431,6 @@ def main() -> int:
     # Abort early if a heartbeat already failed during setup.
     if stop_event.is_set():
         logger.error('A background thread failed during setup; aborting.')
-        if scan_executor is not None:
-            scan_executor.shutdown(wait=False, cancel_futures=True)
         if client:
             _fail_job()
         return 9
@@ -426,8 +449,6 @@ def main() -> int:
     except NetDocAnsibleInventoryError:
         # Never log the inventory itself: it holds passwords.
         logger.error('Invalid inventory')
-        if scan_executor is not None:
-            scan_executor.shutdown(wait=False, cancel_futures=True)
         if client:
             _fail_job()
         return 12

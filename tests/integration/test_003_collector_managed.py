@@ -243,6 +243,22 @@ class TestCollectorManaged:
         job = DiscoveryJob.objects.unfiltered().get(pk=self.JOB.pk)
         assert job.status == DiscoveryJob.JobStatusEnum.FAILED
 
+    @patch('netdoc_collector.core.tasks.get_plugin')
+    def test_job_is_failed_on_unexpected_error(self, mock_get_plugin, tmp_path, monkeypatch):
+        """The backend allows one open job: a crash must not leave it claimed."""
+        mock_get_plugin.side_effect = lambda **kwargs: FakeVendorPlugin(**kwargs)
+
+        with (
+            patch(
+                'netdoc_collector.main.cleanup_old_snapshots', side_effect=PermissionError('nope')
+            ),
+            pytest.raises(PermissionError),
+        ):
+            self._run_collector(monkeypatch, tmp_path)
+
+        job = DiscoveryJob.objects.unfiltered().get(pk=self.JOB.pk)
+        assert job.status == DiscoveryJob.JobStatusEnum.FAILED
+
     def test_unreachable_backend(self, tmp_path, monkeypatch):
         self.URL = 'http://127.0.0.1:1'
 
