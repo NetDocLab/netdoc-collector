@@ -175,3 +175,11 @@ class TestScan:
             assert scanner.scan() == []
 
         check_port.assert_not_called()
+
+    def test_scan_inventory_keeps_the_enable_secret(self):
+        host = HostResult(ip='10.0.0.1', credential={'secret': 'enable'})
+
+        hostvars = NetworkScanner.build_inventory([host])['_meta']['hostvars']['10.0.0.1']
+
+        assert hostvars['ansible_become'] == 'yes'
+        assert hostvars['ansible_become_password'] == 'enable'

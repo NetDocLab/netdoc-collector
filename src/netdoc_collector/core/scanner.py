@@ -328,7 +328,7 @@ class NetworkScanner:
             'all': {'hosts': []},
         }
         for host in hosts:
-            inventory['_meta']['hostvars'][host.ip] = {
+            hostvars = {
                 'ansible_host': host.ip,
                 'ansible_password': host.credential.get('password'),
                 'ansible_port': host.port,
@@ -337,6 +337,11 @@ class NetworkScanner:
                 'netdoc_plugin': host.netdoc_plugin,
                 'netmiko_device_type': host.netmiko_device_type,
             }
+            # Same keys as the backend inventory, used to enter enable mode.
+            if secret := host.credential.get('secret'):
+                hostvars['ansible_become'] = 'yes'
+                hostvars['ansible_become_password'] = secret
+            inventory['_meta']['hostvars'][host.ip] = hostvars
             inventory['all']['hosts'].append(host.ip)
         return inventory
 
