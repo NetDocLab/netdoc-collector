@@ -215,6 +215,34 @@ def _run(on_crash: list[Callable[[], None]]) -> int:
     scan_failed_hosts = 0
     scan_crashed = False
 
+    # Graceful shutdown in every mode: stop queued hosts and close the job, if any.
+    def _handle_signal(signum, frame) -> None:
+        logger.warning('Signal %d received', signum)
+        if job_id and claim_token:
+            job_logs = job_log_collector.drain() if job_log_collector else []
+            final_status = 'cancelled' if cancel_event.is_set() else 'failed'
+            try:
+                mark_job_as_completed(
+                    client,
+                    id=job_id,
+                    claim_token=claim_token,
+                    status=final_status,
+                    logs=job_logs,
+                )
+            except NetDocError as exc:
+                logger.error('Failed to close job %s as %s: %s', job_id, final_status, exc.message)
+            except Exception:
+                logging.exception('Unexpected error closing job %s on signal', job_id)
+        # Nornir and the scanner wait for their threads on exit: stop queued hosts.
+        cancel_event.set()
+        if scan_executor is not None:
+            scan_executor.shutdown(wait=False, cancel_futures=True)
+        _stop_background_threads(background_threads, stop_event)
+        sys.exit(1)
+
+    signal.signal(signal.SIGINT, _handle_signal)
+    signal.signal(signal.SIGTERM, _handle_signal)
+
     # Evaluate whether runtime should use managed or stand-alone mode.
     if backend_url and backend_token:
         job_log_collector = MainLogCollector()
@@ -323,33 +351,6 @@ def _run(on_crash: list[Callable[[], None]]) -> int:
 
     if client:
         # Managed mode
-        # Register signal handlers for graceful shutdown
-        def _handle_signal(signum, frame) -> None:
-            logger.warning('Signal %d received', signum)
-            if job_id and claim_token:
-                job_logs = job_log_collector.drain() if job_log_collector else []
-                final_status = 'cancelled' if cancel_event.is_set() else 'failed'
-                try:
-                    mark_job_as_completed(
-                        client,
-                        id=job_id,
-                        claim_token=claim_token,
-                        status=final_status,
-                        logs=job_logs,
-                    )
-                except NetDocError as exc:
-                    logger.error(
-                        'Failed to close job %s as %s: %s', job_id, final_status, exc.message
-                    )
-                except Exception:
-                    logging.exception('Unexpected error closing job %s on signal', job_id)
-            # Nornir and the scanner wait for their threads on exit: stop queued hosts.
-            cancel_event.set()
-            if scan_executor is not None:
-                scan_executor.shutdown(wait=False, cancel_futures=True)
-            _stop_background_threads(background_threads, stop_event)
-            sys.exit(1)
-
         def _fail_job() -> None:
             """Stop the scan and close the claimed job as failed."""
             cancel_event.set()
@@ -365,9 +366,6 @@ def _run(on_crash: list[Callable[[], None]]) -> int:
                 except NetDocError as exc:
                     logger.error('Failed to close job %s: %s', job_id, exc.message)
             _stop_background_threads(background_threads, stop_event)
-
-        signal.signal(signal.SIGINT, _handle_signal)
-        signal.signal(signal.SIGTERM, _handle_signal)
 
         # Claim job
         try:
