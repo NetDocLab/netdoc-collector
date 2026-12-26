@@ -4,6 +4,7 @@ The dispatcher maps plugin identifiers to their implementation classes.
 """
 
 import logging
+from typing import Any
 
 from .base import BasePlugin
 from .netmiko_allied_telesis_awplus import NetmikoAlliedTelesisAwplusPlugin
@@ -22,11 +23,13 @@ from .netmiko_linux import NetmikoLinuxAnyPlugin
 
 PLUGIN_REGISTRY: dict[str, type[BasePlugin]] = {
     'netmiko:allied_telesis:awplus:ssh': NetmikoAlliedTelesisAwplusPlugin,
-    'netmiko:aruba:oscx:ssh': NetmikoArubaOscxPlugin,
+    'netmiko:aruba:aoscx:ssh': NetmikoArubaOscxPlugin,
+    'netmiko:aruba:oscx:ssh': NetmikoArubaOscxPlugin,  # alias for older inventories
     'netmiko:cisco:ios:ssh': NetmikoCiscoIosPlugin,
     'netmiko:cisco:ios:telnet': NetmikoCiscoIosPlugin,
     'netmiko:cisco:nxos:ssh': NetmikoCiscoNxosPlugin,
-    'netmiko:cisco:xr:ssh': NetmikoCiscoXrPlugin,
+    'netmiko:cisco_xr:ssh': NetmikoCiscoXrPlugin,
+    'netmiko:cisco:xr:ssh': NetmikoCiscoXrPlugin,  # alias for older inventories
     'netmiko:hp:comware:ssh': NetmikoHpComwarePlugin,
     'netmiko:hp:procurve:ssh': NetmikoHpProcurvePlugin,
     'netmiko:hp:procurve:telnet': NetmikoHpProcurvePlugin,
@@ -37,7 +40,7 @@ PLUGIN_REGISTRY: dict[str, type[BasePlugin]] = {
 }
 
 
-def get_plugin(plugin: str, *args, **kwargs) -> BasePlugin:
+def get_plugin(plugin: str, *args: Any, **kwargs: Any) -> BasePlugin:
     """Instantiate the configured plugin for a registered NetDoc platform.
 
     Args:

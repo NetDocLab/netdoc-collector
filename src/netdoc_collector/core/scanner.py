@@ -61,13 +61,14 @@ class HostResult:
 
 _NETMIKO_TO_NETDOC: dict[str, tuple[str, str]] = {
     'allied_telesis_awplus': ('allied_telesis_awplus', 'netmiko:allied_telesis:awplus:ssh'),
-    'aruba_oscx': ('aruba_oscx', 'netmiko:aruba:aoscx:ssh'),
+    'aruba_aoscx': ('aruba_aoscx', 'netmiko:aruba:aoscx:ssh'),
     'cisco_ios': ('cisco_ios', 'netmiko:cisco:ios:ssh'),
     'cisco_xe': ('cisco_ios', 'netmiko:cisco:ios:ssh'),
     'cisco_nxos': ('cisco_nxos', 'netmiko:cisco:nxos:ssh'),
     'cisco_xr': ('cisco_xr', 'netmiko:cisco_xr:ssh'),
     'hp_comware': ('hp_comware', 'netmiko:hp:comware:ssh'),
     'hp_procurve': ('hp_procurve', 'netmiko:hp:procurve:ssh'),
+    'huawei': ('huawei_vrp', 'netmiko:huawei:vrp:ssh'),  # name returned by autodetect
     'huawei_vrp': ('huawei_vrp', 'netmiko:huawei:vrp:ssh'),
     'linux': ('linux', 'netmiko:linux::ssh'),
 }
@@ -192,6 +193,9 @@ class NetworkScanner:
         Args:
             ip: target host IP address.
         """
+        if self.cancel_event.is_set():
+            return None
+
         open_ports = sorted(port for port in self.ports if self._check_port(ip, port))
 
         if not open_ports:
@@ -237,21 +241,16 @@ class NetworkScanner:
                 logging={'enabled': False},
             )
             logger.info('Running collector on %s', ip)
-            try:
-                results = nr.run(
-                    task=discovery_task,
-                    report_path=self.report_path,
-                    cmd_timeout=self.cmd_timeout,
-                    client=self.client,
-                    job_id=self.job_id,
-                    idempotency_key=self.idempotency_key,
-                    claim_token=self.claim_token,
-                    cancel_event=self.cancel_event,
-                )
-            finally:
-                # This Nornir instance belongs to one scanned host. Release its
-                # sessions before the scanner worker moves on to another host.
-                nr.close_connections(on_good=True, on_failed=True)
+            results = nr.run(
+                task=discovery_task,
+                report_path=self.report_path,
+                cmd_timeout=self.cmd_timeout,
+                client=self.client,
+                job_id=self.job_id,
+                idempotency_key=self.idempotency_key,
+                claim_token=self.claim_token,
+                cancel_event=self.cancel_event,
+            )
             # Plugins can return partial output after a command subtask fails.
             # Include those failures instead of inspecting only the parent result.
             _host, multi = next(iter(results.items()))
@@ -324,7 +323,7 @@ class NetworkScanner:
             'all': {'hosts': []},
         }
         for host in hosts:
-            inventory['_meta']['hostvars'][host.ip] = {
+            hostvars = {
                 'ansible_host': host.ip,
                 'ansible_password': host.credential.get('password'),
                 'ansible_port': host.port,
@@ -333,11 +332,16 @@ class NetworkScanner:
                 'netdoc_plugin': host.netdoc_plugin,
                 'netmiko_device_type': host.netmiko_device_type,
             }
+            # Same keys as the backend inventory, used to enter enable mode.
+            if secret := host.credential.get('secret'):
+                hostvars['ansible_become'] = 'yes'
+                hostvars['ansible_become_password'] = secret
+            inventory['_meta']['hostvars'][host.ip] = hostvars
             inventory['all']['hosts'].append(host.ip)
         return inventory
 
     @classmethod
-    def complete(cls, hosts, inventory_file=None) -> None:
+    def complete(cls, hosts: list[HostResult], inventory_file: str | None = None) -> None:
         """Complete a scan in both stand-alone and managed mode.
 
         In stand-alonemode, inventory file is saved locally in standard Ansible JSON format.
@@ -375,15 +379,21 @@ class NetworkScanner:
                 merged_inventory['all']['hosts'] = sorted(
                     merged_inventory['_meta']['hostvars'].keys()
                 )
-                Path(inventory_file).write_text(
-                    json.dumps(merged_inventory, indent=4, sort_keys=True)
-                )
+                cls._write_inventory(inventory_file, merged_inventory)
                 return
 
             logger.info('Writing scan results to %s', inventory_file)
-            Path(inventory_file).write_text(json.dumps(inventory, indent=4, sort_keys=True))
+            cls._write_inventory(inventory_file, inventory)
             logger.info('Inventory saved to %s', inventory_file)
         return
+
+    @staticmethod
+    def _write_inventory(inventory_file: str, inventory: dict[str, Any]) -> None:
+        """Write the inventory, which holds passwords, readable by its owner only."""
+        path = Path(inventory_file)
+        path.touch(mode=0o600)
+        path.chmod(0o600)
+        path.write_text(json.dumps(inventory, indent=4, sort_keys=True))
 
     @staticmethod
     def summarize_discovery(hosts: list[HostResult]) -> tuple[int, int]:

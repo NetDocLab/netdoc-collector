@@ -25,6 +25,8 @@ from nornir_netmiko.tasks import netmiko_send_command
 from paramiko.ssh_exception import SSHException
 from textfsm.parser import TextFSMError
 
+from netdoc_collector.core.utils import safe_filename
+
 if TYPE_CHECKING:
     from threading import Event
 
@@ -59,7 +61,7 @@ class BasePlugin(ABC):
 
         if report_path:
             # Create a per-host report directory when output capture is enabled.
-            self.report_path = report_path / Path(host_name)
+            self.report_path = report_path / safe_filename(host_name)
             self.report_path.mkdir(exist_ok=True, parents=True)
 
     @staticmethod
@@ -150,7 +152,8 @@ class BasePlugin(ABC):
                 read_timeout=self.cmd_timeout,
                 use_textfsm=False,
             )
-            logger.debug(f"Raw output for command '{cmd}' on {self.host_name}: {cmd_result.result}")
+            # Do not log the output: configurations contain device secrets.
+            logger.debug('Command %s completed on %s', cmd, self.host_name)
         except NornirSubTaskError as e:
             inner = e.result.exception
             if isinstance(inner, NetmikoAuthenticationException):
@@ -182,7 +185,7 @@ class BasePlugin(ABC):
 
         Args:
             content (str | dict | list): raw or parsed command output.
-            label (str): command name or log label used to build the filename.
+            log (str): command name used to build the filename.
         """
         if not self.report_path:
             # Write output only when a report path is available.

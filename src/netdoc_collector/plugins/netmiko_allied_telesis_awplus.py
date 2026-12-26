@@ -16,7 +16,6 @@ class NetmikoAlliedTelesisAwplusPlugin(BasePlugin):
         return [
             'show system',
             'show running-config',
-            'show system',
             'show vlan all',
             'show interface',
             'show interface switchport',

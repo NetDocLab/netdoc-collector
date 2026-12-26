@@ -1,189 +1,130 @@
 # Contributing to netdoc-collector
 
-Thank you for your interest in contributing to NetDoc Collector. This guide describes the development workflow, tooling, and conventions used in this project.
+Thank you for your interest in contributing. This document covers the development workflow, tooling
+and conventions used in this project.
 
 ## Requirements
 
-- Python >=3.12, <3.14
-- Poetry for dependency management
-- pre-commit for local quality hooks
+- Python `>=3.12, <3.14`
+- [Poetry](https://python-poetry.org/)
+- Go, used by pre-commit to build `yamlfmt`
+- For integration tests: PostgreSQL and access to the `NetDocLab/netdoc` backend repository
 
 ## Local setup
 
+The development dependencies include the backend and the SDK from sibling directories, as in CI, so
+all three repositories are needed. The backend is private: without access to it `poetry install`
+fails.
+
 ```bash
-# Clone the repository
-git clone https://github.com/netdoclab/netdoc-collector.git
+git clone https://github.com/NetDocLab/netdoc.git
+git clone https://github.com/NetDocLab/netdoc-sdk.git
+git clone https://github.com/NetDocLab/netdoc-collector.git
 cd netdoc-collector
 
-# Install dependencies
 make install
 
-# Install development hooks
-pre-commit install
-pre-commit install --hook-type commit-msg
-
-# Verify the setup
-make test
+poetry run pre-commit install
+poetry run pre-commit install --hook-type commit-msg
 ```
 
 ## Project structure
 
 ```text
-├── CHANGELOG.md
-├── CONTRIBUTING.md
-├── LICENSE
+├── src/netdoc_collector/
+│   ├── main.py            # Command line and run orchestration
+│   ├── core/              # Inventory, scanner, tasks, utilities
+│   ├── plugins/           # One module per platform, plus base and dispatcher
+│   └── ntc_templates/     # Vendored from networktocode/ntc-templates (make update)
+├── tests/
+│   ├── conftest.py        # Fake plugins and shared fixtures
+│   ├── unit/              # No backend needed
+│   └── integration/       # Against a live backend
+├── docs/                  # MkDocs pages
+├── .github/workflows/
+│   ├── ci.yml             # Runs on every pull request
+│   └── cd.yml             # Runs on merge to main
 ├── Makefile
-├── README.md
-├── config-example.yaml
-├── inventory-example.json
-├── mkdocs.yml
-├── poetry.lock
-├── pyproject.toml
-├── release-please-config.json
-├── secrets-example.yaml
-├── src
-│   └── netdoc_collector
-│       ├── __init__.py
-│       ├── __main__.py
-│       ├── core
-│       │   ├── __init__.py
-│       │   ├── ansible_inventory.py
-│       │   ├── scanner.py
-│       │   ├── tasks.py
-│       │   └── utils.py
-│       ├── main.py
-│       └── plugins
-│           ├── __init__.py
-│           ├── base.py
-│           ├── dispatcher.py
-│           ├── netmiko_allied_telesis_awplus.py
-│           ├── netmiko_aruba_oscx.py
-│           ├── netmiko_cisco_ios.py
-│           ├── netmiko_cisco_nxos.py
-│           ├── netmiko_cisco_xr.py
-│           ├── netmiko_hp_comware.py
-│           ├── netmiko_hp_procurve.py
-│           ├── netmiko_huawei_vrp.py
-│           └── netmiko_linux.py
-└── tests
+└── pyproject.toml
 ```
 
 ## Development workflow
 
-Every change should follow this flow:
-
-1. Create a branch that reflects the scope of the change.
-2. Make a focused change and add or update tests where appropriate.
-3. Run the local validation checks before opening a pull request.
-4. Commit using the Conventional Commits format.
-5. Open a pull request against main.
-
-### Local checks
-
-```bash
-make lint
-make unit-test
-```
+1. Create a branch named after the change, for example `fix/scanner-timeout`.
+2. Keep the change small and focused, with one logical change per commit.
+3. Add or update tests. Tests never connect to real devices: use the fake plugins in
+   `tests/conftest.py`.
+4. Run `make lint`, `make unit-test` and `make doc`.
+5. Open a pull request against `main`. CI needs repository secrets, so it cannot pass on pull
+   requests from forks.
 
 ## Commit convention
 
-This project follows Conventional Commits. The format is:
+This project follows [Conventional Commits](https://www.conventionalcommits.org/):
 
 ```text
 <type>[optional scope]: <short description>
 ```
 
-Common types include feat, fix, chore, docs, refactor, test, ci, build, and perf.
-
-Examples:
-
-```bash
-git commit -m "feat(scanner): add host discovery for SSH-only devices"
-git commit -m "fix(tasks): handle canceled jobs gracefully"
-git commit -m "docs: improve CLI usage examples"
-```
+Allowed types: `feat`, `fix`, `chore`, `docs`, `refactor`, `test`, `ci`, `build`, `perf`. The scope
+is usually the module name, for example `fix(scanner): ...`.
 
 ## Running tests
 
-Run the full test suite:
-
 ```bash
-make test
+make unit-test
+make integration-test
+make test              # lint, unit and integration tests
+poetry run pytest tests/unit/test_002_scan.py -v
 ```
 
-Run a specific test file when debugging a targeted area:
+Integration tests start the backend inside pytest and need a PostgreSQL user allowed to create
+databases. Put these variables in the environment or in a `.env` file (values used by CI):
 
 ```bash
-pytest tests/unit/test_005_main.py -v
+DB_NAME=netdoc_db
+DB_USERNAME=netdoc_user
+DB_PASSWORD=netdoc_pass
+DB_HOST=localhost
+DJANGO_ALLOWED_HOSTS=*
+DJANGO_SECRET_KEY=django-insecure-CHANGE-ME-IN-PRODUCTION
+DJANGO_ENCRYPTION_KEY=django-insecure-CHANGE-ME-IN-PRODUCTION-ERR=
+CELERY_BROKER_URL=not-used-in-tests
+SECURE_SSL_REDIRECT=false
+SDK_STRICT=false
 ```
 
 ## Code quality
 
-The repository uses pre-commit checks and Ruff formatting. Run the following commands locally if needed:
-
-```bash
-poetry run ruff check .
-poetry run ruff format .
-```
-
----
-
-## Code Quality
-
-All checks are configured in `pyproject.toml` and run automatically on commit
-via `pre-commit`. You can also run them manually:
-
-```bash
-# Run all hooks on all files (same as CI)
-make test
-
-# Run only the linter with autofix
-ruff check . --fix
-
-# Run only the formatter
-ruff format .
-
-# Run type checking
-mypy src/
-
-# Run security analysis
-bandit -c pyproject.toml -r src/
-```
-
-### Tools in use
+`make lint` runs Ruff, pre-commit and mypy. Locally it fixes what it can and still fails if something
+changed; in CI it only checks. Ruff and mypy are configured in `pyproject.toml`, the other hooks in
+`.pre-commit-config.yaml`.
 
 | Tool | Purpose |
 |---|---|
-| `ruff` | Linting and formatting (replaces flake8, black, isort, pyupgrade) |
+| `ruff` | Linting and formatting |
 | `mypy` | Static type checking |
 | `bandit` | Security analysis |
 | `markdownlint` | Markdown linting |
-| `pre-commit` | Runs all of the above automatically on commit |
+| `yamlfmt` | YAML formatting |
 
----
+CI also runs Snyk on the dependencies.
+
+## Documentation
+
+```bash
+make doc                    # mkdocs build --strict
+poetry run mkdocs serve
+```
+
+Update `docs/usage.md` when an option, a file format or an exit code changes.
 
 ## Releasing
 
-Releases are fully automated. As a contributor you do not need to manage
-version numbers or changelogs manually.
+Releases are automated, so do not edit version numbers or `CHANGELOG.md`.
 
-### How it works
-
-1. Every merge to `main` triggers `release-please`
-2. It analyses commits since the last release and determines the next version
-   according to Conventional Commits:
-   - `fix:` → patch bump (`0.1.9 → 0.1.10`)
-   - `feat:` → minor bump (`0.1.9 → 0.2.0`)
-   - `feat!:` or `BREAKING CHANGE` footer → major bump (`0.1.9 → 1.0.0`)
-3. `release-please` opens or updates a release pull request with:
-   - Updated version in `pyproject.toml`
-   - Updated `CHANGELOG.md`
-4. When the release pull request is merged, the CD pipeline:
-   - Creates the git tag (e.g. `v0.1.10`)
-   - Publishes the GitHub Release with release notes
-   - Builds the wheel and sdist
-   - Uploads the package to PyPI
-
-> **Note:** `chore:`, `docs:`, `test:`, `ci:`, and `refactor:` commits do not
-> trigger a version bump on their own. They are included in the changelog under
-> the next release caused by a `feat:` or `fix:` commit.
+1. Every merge to `main` runs `release-please`, which opens or updates a release pull request with the
+   new version and changelog. The version follows the commits: `fix` is a patch, `feat` a minor,
+   `feat!` or a `BREAKING CHANGE` footer a major release.
+2. Merging the release pull request creates the tag and the GitHub release, builds the package and
+   publishes it to PyPI.

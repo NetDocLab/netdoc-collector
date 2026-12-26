@@ -117,7 +117,7 @@ class TestScan:
         """Replay a command failure after one successful command through the real plugin."""
         InventoryPluginRegister.register('NetDocAnsibleInventory', NetDocAnsibleInventory)
         scanner.client = MagicMock()
-        scanner.client.discovery_jobs_push_discovered_device.return_value = {'status': 'running'}
+        scanner.client.discovery_jobs_push_discovered_device.return_value.status.value = 'running'
         scanner.job_id = 'job'
         scanner.claim_token = 'claim'
         scanner.idempotency_key = 'key'
@@ -167,3 +167,19 @@ class TestScan:
         assert len(hosts) == 1
         assert hosts[0].discovery_failed is failed
         connection.close.assert_called_once_with()
+
+    def test_scan_does_not_probe_hosts_after_cancellation(self, scanner):
+        scanner.cancel_event.is_set.return_value = True
+
+        with patch.object(NetworkScanner, '_check_port') as check_port:
+            assert scanner.scan() == []
+
+        check_port.assert_not_called()
+
+    def test_scan_inventory_keeps_the_enable_secret(self):
+        host = HostResult(ip='10.0.0.1', credential={'secret': 'enable'})
+
+        hostvars = NetworkScanner.build_inventory([host])['_meta']['hostvars']['10.0.0.1']
+
+        assert hostvars['ansible_become'] == 'yes'
+        assert hostvars['ansible_become_password'] == 'enable'

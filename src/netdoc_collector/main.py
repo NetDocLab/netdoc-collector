@@ -38,7 +38,7 @@ from pathlib import Path
 from threading import Event, Thread
 
 from netdoc_sdk.client import NetDocSyncClient
-from netdoc_sdk.exceptions import AuthenticationError, ValidationError
+from netdoc_sdk.exceptions import NetDocError
 from nornir import InitNornir
 from nornir.core.plugins.inventory import InventoryPluginRegister
 
@@ -59,16 +59,9 @@ from netdoc_collector.core.utils import (
     load_config,
 )
 
-logging.basicConfig(
-    level=logging.INFO,
-    format='%(asctime)s  %(levelname)-8s  %(name)s  %(message)s',
-    datefmt='%Y-%m-%dT%H:%M:%S',
-    handlers=[
-        logging.FileHandler('netdoc_collector.log'),
-        logging.StreamHandler(sys.stdout),
-    ],
-)
 logger = logging.getLogger(__name__)
+
+LOG_FILE = 'netdoc_collector.log'
 
 
 def _stop_background_threads(threads: list[Thread], stop_event: Event) -> None:
@@ -122,10 +115,26 @@ def main() -> int:
 
     args = parser.parse_args()
 
+    # Logs, reports and inventory hold credentials or device secrets: owner only.
+    os.umask(0o077)
+    logging.basicConfig(
+        level=logging.INFO,
+        format='%(asctime)s  %(levelname)-8s  %(name)s  %(message)s',
+        datefmt='%Y-%m-%dT%H:%M:%S',
+        handlers=[
+            logging.FileHandler(LOG_FILE),
+            logging.StreamHandler(sys.stdout),
+        ],
+    )
+    # The umask does not change files left by previous runs.
+    os.chmod(LOG_FILE, 0o600)
+
     # Reading arguments: stand-alone + managed mode
     cfg = load_config(args.config)
     if args.debug:
         logging.getLogger().setLevel(logging.DEBUG)
+        # Netmiko logs everything it reads at debug level, configurations included.
+        logging.getLogger('netmiko').setLevel(logging.INFO)
 
     cmd_timeout = args.cmd_timeout or cfg.get('cmd_timeout') or 300
     num_workers = args.workers or cfg.get('workers') or 10
@@ -203,7 +212,7 @@ def main() -> int:
         # Single heartbeat to validate token
         try:
             client.collectors_heartbeat(name=collector_name, version=collector_version)
-        except (AuthenticationError, ValidationError) as exc:
+        except NetDocError as exc:
             logger.error(exc.message)
             logging.getLogger().removeHandler(job_log_collector)
             return 11
@@ -296,7 +305,7 @@ def main() -> int:
             logger.warning('Signal %d received', signum)
             if job_id and claim_token:
                 job_logs = job_log_collector.drain() if job_log_collector else []
-                final_status = 'canceled' if cancel_event.is_set() else 'failed'
+                final_status = 'cancelled' if cancel_event.is_set() else 'failed'
                 try:
                     mark_job_as_completed(
                         client,
@@ -305,16 +314,33 @@ def main() -> int:
                         status=final_status,
                         logs=job_logs,
                     )
-                except ValidationError as exc:
+                except NetDocError as exc:
                     logger.error(
                         'Failed to close job %s as %s: %s', job_id, final_status, exc.message
                     )
                 except Exception:
                     logging.exception('Unexpected error closing job %s on signal', job_id)
+            # Nornir and the scanner wait for their threads on exit: stop queued hosts.
+            cancel_event.set()
             if scan_executor is not None:
                 scan_executor.shutdown(wait=False, cancel_futures=True)
             _stop_background_threads(background_threads, stop_event)
             sys.exit(1)
+
+        def _fail_job() -> None:
+            """Close the claimed job when the run cannot start."""
+            if job_id and claim_token:
+                try:
+                    mark_job_as_completed(
+                        client,
+                        id=job_id,
+                        claim_token=claim_token,
+                        status='failed',
+                        logs=job_log_collector.drain() if job_log_collector else [],
+                    )
+                except NetDocError as exc:
+                    logger.error('Failed to close job %s: %s', job_id, exc.message)
+            _stop_background_threads(background_threads, stop_event)
 
         signal.signal(signal.SIGINT, _handle_signal)
         signal.signal(signal.SIGTERM, _handle_signal)
@@ -326,7 +352,7 @@ def main() -> int:
                 logger.info('No job to claim')
                 _stop_background_threads(background_threads, stop_event)
                 return 0
-        except (AuthenticationError, ValidationError) as exc:
+        except NetDocError as exc:
             logger.error(exc.message)
             _stop_background_threads(background_threads, stop_event)
             return 7
@@ -348,6 +374,7 @@ def main() -> int:
                 network = ipaddress.IPv4Network(input_network, strict=False)
             except (ipaddress.NetmaskValueError, ValueError):
                 logger.error('Network %s is invalid', input_network)
+                _fail_job()
                 return 5
             networks.append(network)
 
@@ -381,7 +408,8 @@ def main() -> int:
         logger.error('A background thread failed during setup; aborting.')
         if scan_executor is not None:
             scan_executor.shutdown(wait=False, cancel_futures=True)
-        _stop_background_threads(background_threads, stop_event)
+        if client:
+            _fail_job()
         return 9
 
     # Initialize Nornir for managed and stand-alone modes.
@@ -396,9 +424,12 @@ def main() -> int:
             logging={'enabled': False},
         )
     except NetDocAnsibleInventoryError:
-        logger.error('Invalid inventory: %s', inventory)
+        # Never log the inventory itself: it holds passwords.
+        logger.error('Invalid inventory')
         if scan_executor is not None:
             scan_executor.shutdown(wait=False, cancel_futures=True)
+        if client:
+            _fail_job()
         return 12
 
     # Run discovery tasks on the static inventory (managed + stand-alone
@@ -465,7 +496,7 @@ def main() -> int:
     if client and job_id and claim_token:
         # Close the job.
         if cancel_event.is_set():
-            final_status = 'canceled'
+            final_status = 'cancelled'
         elif scan_crashed or (total_hosts > 0 and completed_hosts == 0):
             # Either the scan phase itself crashed (not just individual
             # hosts failing discovery), or hosts were identified (from scan
@@ -484,7 +515,7 @@ def main() -> int:
                 client, id=job_id, claim_token=claim_token, status=final_status, logs=job_logs
             )
             logger.info('Job %s is %s', job_id, final_status)
-        except ValidationError as exc:
+        except NetDocError as exc:
             logger.error('Failed to complete job: %s', exc)
             if job_log_collector:
                 logging.getLogger().removeHandler(job_log_collector)

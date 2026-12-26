@@ -14,7 +14,11 @@ from netdoc_sdk.client import NetDocSyncClient
 from netdoc_sdk.exceptions import NetDocError
 from nornir.core.task import Result, Task
 
-from netdoc_collector.core.utils import collect_task_logs, format_log_record
+from netdoc_collector.core.utils import (
+    collect_task_logs,
+    format_log_record,
+    safe_filename,
+)
 from netdoc_collector.plugins.dispatcher import get_plugin
 
 
@@ -56,11 +60,11 @@ def mark_job_as_completed(
         collector_client: NetDoc SDK client instance.
         id: discovery job identifier.
         claim_token: claim token for the current collector.
-        status: final status ('completed', 'failed', or 'canceled').
+        status: final status ('completed', 'failed', or 'cancelled').
         logs: job-level log records to attach to the completion request.
 
     Raises:
-        ValidationError: propagated so callers can react with a distinct exit
+        NetDocError: propagated so callers can react with a distinct exit
             code when needed.
     """
     if status == 'completed':
@@ -147,6 +151,9 @@ def discovery_task(
             except Exception as exc:
                 logging.exception('Discovery failed on host %s', host.name)
                 result = Result(host=host, failed=True, exception=exc, result=None)
+            finally:
+                # Release the device session as soon as the host is done.
+                task.host.close_connections()
 
         # Write data locally
         _write_local_data(
@@ -208,9 +215,12 @@ def _write_local_data(
         'logs': [format_log_record(r) for r in task_logs],
     }
 
+    # No plugin may have created the directory, e.g. when the plugin is unknown.
+    report_path.mkdir(parents=True, exist_ok=True)
+
     # Write metadata
-    log_file = host.name
-    with open(report_path / Path(f'{log_file}-meta.json'), 'w', encoding='utf-8') as fh:
+    log_file = safe_filename(host.name)
+    with open(report_path / f'{log_file}-meta.json', 'w', encoding='utf-8') as fh:
         json.dump(payload, fh, indent=2)
 
 
@@ -243,20 +253,6 @@ def _push_discovered_device(
         cancel_event: shared event set when the backend reports that the job is
             being cancelled.
     """
-    payload = {
-        'raw_payload': None if result.failed else result.result,
-        'logs': [format_log_record(r) for r in task_logs],
-        'idempotency_key': idempotency_key,
-    }
-    if host.data.get('netdoc_id'):
-        # Discovery an existent device
-        payload['canonical_device'] = host.data.get('netdoc_id')
-    else:
-        # Discovery a new device (scan)
-        payload['discovery_mode'] = host.data.get('netdoc_plugin')
-        payload['discovery_address'] = host.data.get('ansible_host')
-        payload['credential'] = host.data.get('netdoc_credential_id')
-
     try:
         payload = {
             'raw_payload': result.result,
@@ -278,8 +274,8 @@ def _push_discovered_device(
         )
         logging.info("Push completed for host '%s'", host.name)
 
-        job_status = getattr(response, 'status', None) or response.get('status')
-        if job_status == 'cancelling' and not cancel_event.is_set():
+        # The SDK returns the status as an enum.
+        if response.status.value == 'cancelling' and not cancel_event.is_set():
             logging.warning('Backend reported job as cancelling — stopping further hosts')
             cancel_event.set()
     except NetDocError as e:
