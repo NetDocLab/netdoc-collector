@@ -113,7 +113,7 @@ class NetmikoCiscoNxosPlugin(BasePlugin):
                     retries += 1
 
             # Running VRF aware commands
-            vrfs = ['default'] + [vrf['name'] for vrf in parsed_payload.get('show vrf detail', [])]
+            vrfs = self.vrf_names(parsed_payload, 'show vrf detail')
             for vrf in vrfs:
                 for cmd in self.commands(vrf=vrf):
                     retries = 0

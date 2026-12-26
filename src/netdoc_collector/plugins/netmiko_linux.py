@@ -22,7 +22,7 @@ class NetmikoLinuxAnyPlugin(BasePlugin):
                 ]
             return [
                 f'show ip arp vrf {vrf}',
-                f'ip route show table {vrf}',
+                f'ip route show vrf {vrf}',
             ]
 
         # Standard commands
@@ -50,7 +50,7 @@ class NetmikoLinuxAnyPlugin(BasePlugin):
                     parsed_payload[cmd] = parsed_output
 
             # Running VRF aware commands
-            vrfs = ['default'] + [vrf['name'] for vrf in parsed_payload.get('show vrf', [])]
+            vrfs = self.vrf_names(parsed_payload, 'ip vrf show')
             for vrf in vrfs:
                 for cmd in self.commands(vrf=vrf):
                     raw_text, parsed_text = self.run_netmiko_cmd(task, netmiko_device_type, cmd)

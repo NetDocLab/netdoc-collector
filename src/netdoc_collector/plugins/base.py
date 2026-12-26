@@ -32,6 +32,9 @@ if TYPE_CHECKING:
 
 logger = logging.getLogger(__name__)
 
+# VRF names come from devices and are inserted into commands.
+_VRF_NAME = re.compile(r'[\w.:+@#=-]+')
+
 
 class BasePlugin(ABC):
     """Abstract base class for a NetDoc vendor/platform plugin."""
@@ -88,6 +91,20 @@ class BasePlugin(ABC):
             logger.error('Cannot run command %s', cmd)
 
         return None
+
+    def vrf_names(self, parsed_payload: dict, command: str, key: str = 'name') -> list[str]:
+        """Return 'default' followed by the other VRFs found in the output of command.
+
+        Names with unexpected characters are skipped, as they are inserted into commands.
+        """
+        names = ['default']
+        for vrf in parsed_payload.get(command, []):
+            name = vrf[key]
+            if not _VRF_NAME.fullmatch(name):
+                logger.warning('Skipping VRF %r on %s: unexpected name', name, self.host_name)
+            elif name not in names:
+                names.append(name)
+        return names
 
     @staticmethod
     def slugify(text: str) -> str:
