@@ -1,5 +1,38 @@
 # Changelog
 
+## [0.9.8](https://github.com/NetDocLab/netdoc-collector/compare/v0.9.7...v0.9.8) (2026-12-26)
+
+
+### Bug Fixes
+
+* code review di netdoc-collector ([1b16218](https://github.com/NetDocLab/netdoc-collector/commit/1b16218f8cfbc5a2e1a72b4fc050d692a6622d49))
+* **dispatcher:** register the backend identifiers for Cisco XR and Aruba AOS-CX ([85b122f](https://github.com/NetDocLab/netdoc-collector/commit/85b122ff24f518484e5724878749b37cfbfac3b1))
+* **inventory:** use the Netmiko driver name for Aruba AOS-CX ([ffacf40](https://github.com/NetDocLab/netdoc-collector/commit/ffacf409ff0d35781d5a6a244dc91e000875673c))
+* **main:** close cancelled jobs with the status accepted by the backend ([c562f5e](https://github.com/NetDocLab/netdoc-collector/commit/c562f5e889802147bb118ce6a42efcbb6ab3deda))
+* **main:** close the claimed job when the run cannot start ([d8a0291](https://github.com/NetDocLab/netdoc-collector/commit/d8a0291d6dfabe80dd8270509432aaafd42245d7))
+* **main:** handle every SDK error, including an unreachable backend ([b93260c](https://github.com/NetDocLab/netdoc-collector/commit/b93260c174accfe3bf9bde5beca5152f133de4c8))
+* **plugins:** send a valid manufacturing info command on HP Comware ([ae201f5](https://github.com/NetDocLab/netdoc-collector/commit/ae201f58ef3d00cabc39ff114c8523e61b283cf2))
+* **scanner:** pass the enable secret of the credential to the inventory ([76f65e6](https://github.com/NetDocLab/netdoc-collector/commit/76f65e61ac5363194a0c45f29efac30fccda4f58))
+* **scanner:** recognize Huawei devices returned by autodetection ([c053db6](https://github.com/NetDocLab/netdoc-collector/commit/c053db6cd953e3e9ac9502dc9b19b52459cfc41b))
+* **scanner:** stop scanning when the job is cancelled or interrupted ([41c5485](https://github.com/NetDocLab/netdoc-collector/commit/41c5485266b3f68fa0f26d22463e2edaeaf36969))
+* **security:** do not log the inventory when it is invalid ([0b3e319](https://github.com/NetDocLab/netdoc-collector/commit/0b3e31969f651bacc9a1d8267778cbb3bac7c3b5))
+* **security:** do not quote file contents in YAML errors ([1d48198](https://github.com/NetDocLab/netdoc-collector/commit/1d481983ea957931dbedac449ab3073bc9ec594b))
+* **security:** keep device output out of debug logs ([c5d1ee0](https://github.com/NetDocLab/netdoc-collector/commit/c5d1ee0a2d13ef74bf146dfce8a8a1206f80f688))
+* **security:** keep files named after hosts inside the report directory ([03365fd](https://github.com/NetDocLab/netdoc-collector/commit/03365fd02e1f2b3c72fc2fb14e0b0f2a3a498b80))
+* **security:** make logs, reports and inventory readable by their owner only ([1c1eccf](https://github.com/NetDocLab/netdoc-collector/commit/1c1eccf26cc0de1c1b91ada4dd2a516adbe0acbc))
+* **tasks:** close each device connection as soon as the host is done ([bb3d180](https://github.com/NetDocLab/netdoc-collector/commit/bb3d180427068d3e60c634e01d2d93bba2f5aeb5))
+* **tasks:** create the report directory before writing metadata ([ea50168](https://github.com/NetDocLab/netdoc-collector/commit/ea50168cf210580e044de719c7f5896db1c09fa5))
+* **tasks:** detect that the backend is cancelling the job ([67ba6f5](https://github.com/NetDocLab/netdoc-collector/commit/67ba6f541f32669913020390ff0c4d60fa23621b))
+
+
+### Documentation
+
+* align README and usage with the command line and file formats ([72c7b35](https://github.com/NetDocLab/netdoc-collector/commit/72c7b35f727c9e7d854f17120a8dccc0b5fda7c0))
+* **contributing:** align with the real structure, commands and CI ([b9595e5](https://github.com/NetDocLab/netdoc-collector/commit/b9595e50e66fa81a85ab52bd281c03be2130404c))
+* fix the strict MkDocs build ([7cf7f35](https://github.com/NetDocLab/netdoc-collector/commit/7cf7f35de3434768dfc3f521340b61784a000ecc))
+* include README and CONTRIBUTING instead of keeping diverging copies ([0301d90](https://github.com/NetDocLab/netdoc-collector/commit/0301d906a32567a3b044f98151c663ac250cee06))
+* warn to run the collector from a trusted directory ([d684144](https://github.com/NetDocLab/netdoc-collector/commit/d68414417367a3b4afc771171cec5b2a372ad46c))
+
 ## [0.9.7](https://github.com/NetDocLab/netdoc-collector/compare/v0.9.6...v0.9.7) (2026-12-22)
 
 
