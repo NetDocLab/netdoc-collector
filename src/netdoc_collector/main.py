@@ -110,8 +110,6 @@ def _run(on_crash: list[Callable[[], None]]) -> int:
 
     parser = argparse.ArgumentParser(description='NetDoc collector')
 
-    # Scanner
-
     # Stand-alone + managed mode
     parser.add_argument('-c', '--config', default='config.yaml', help='Path to config.yaml')
     parser.add_argument('-d', '--debug', action='store_true', help='Enable debug logging')
@@ -335,7 +333,7 @@ def _run(on_crash: list[Callable[[], None]]) -> int:
         # Running in stand-alone mode.
         logger.info('Running in stand-alone mode (discovery)')
         try:
-            logger.info('Loading inventory file: %s)', inventory_file)
+            logger.info('Loading inventory file: %s', inventory_file)
             with open(inventory_file) as fh:
                 inventory = json.load(fh)
         except FileNotFoundError:

@@ -357,7 +357,7 @@ class NetworkScanner:
         if inventory_file:
             current_inventory = {}
             try:
-                logger.info('Loading inventory file: %s)', inventory_file)
+                logger.info('Loading inventory file: %s', inventory_file)
                 with open(inventory_file) as fh:
                     current_inventory = json.load(fh)
             except FileNotFoundError:
@@ -389,7 +389,6 @@ class NetworkScanner:
             logger.info('Writing scan results to %s', inventory_file)
             cls._write_inventory(inventory_file, inventory)
             logger.info('Inventory saved to %s', inventory_file)
-        return
 
     @staticmethod
     def _write_inventory(inventory_file: str, inventory: dict[str, Any]) -> None:
