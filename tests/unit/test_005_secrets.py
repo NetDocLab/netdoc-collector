@@ -4,6 +4,7 @@ from unittest.mock import patch
 
 import pytest
 
+from netdoc_collector.core.scanner import NetworkScanner
 from netdoc_collector.core.utils import load_config
 from netdoc_collector.main import main
 
@@ -28,3 +29,15 @@ def test_yaml_error_does_not_quote_the_file(tmp_path):
 
     assert 's3cret' not in str(error.value)
     assert error.value.__suppress_context__
+
+
+@pytest.mark.parametrize('existing', [False, True])
+def test_inventory_is_readable_by_owner_only(tmp_path, existing):
+    inventory = tmp_path / 'inventory.json'
+    if existing:
+        inventory.write_text('{}')
+        inventory.chmod(0o644)
+
+    NetworkScanner.complete([], inventory_file=str(inventory))
+
+    assert inventory.stat().st_mode & 0o777 == 0o600

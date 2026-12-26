@@ -379,15 +379,21 @@ class NetworkScanner:
                 merged_inventory['all']['hosts'] = sorted(
                     merged_inventory['_meta']['hostvars'].keys()
                 )
-                Path(inventory_file).write_text(
-                    json.dumps(merged_inventory, indent=4, sort_keys=True)
-                )
+                cls._write_inventory(inventory_file, merged_inventory)
                 return
 
             logger.info('Writing scan results to %s', inventory_file)
-            Path(inventory_file).write_text(json.dumps(inventory, indent=4, sort_keys=True))
+            cls._write_inventory(inventory_file, inventory)
             logger.info('Inventory saved to %s', inventory_file)
         return
+
+    @staticmethod
+    def _write_inventory(inventory_file: str, inventory: dict[str, Any]) -> None:
+        """Write the inventory, which holds passwords, readable by its owner only."""
+        path = Path(inventory_file)
+        path.touch(mode=0o600)
+        path.chmod(0o600)
+        path.write_text(json.dumps(inventory, indent=4, sort_keys=True))
 
     @staticmethod
     def summarize_discovery(hosts: list[HostResult]) -> tuple[int, int]:

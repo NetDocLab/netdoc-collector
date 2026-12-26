@@ -59,16 +59,9 @@ from netdoc_collector.core.utils import (
     load_config,
 )
 
-logging.basicConfig(
-    level=logging.INFO,
-    format='%(asctime)s  %(levelname)-8s  %(name)s  %(message)s',
-    datefmt='%Y-%m-%dT%H:%M:%S',
-    handlers=[
-        logging.FileHandler('netdoc_collector.log'),
-        logging.StreamHandler(sys.stdout),
-    ],
-)
 logger = logging.getLogger(__name__)
+
+LOG_FILE = 'netdoc_collector.log'
 
 
 def _stop_background_threads(threads: list[Thread], stop_event: Event) -> None:
@@ -121,6 +114,20 @@ def main() -> int:
     parser.add_argument('--insecure', action='store_true', help='Override backend insecure cert')
 
     args = parser.parse_args()
+
+    # Logs, reports and inventory hold credentials or device secrets: owner only.
+    os.umask(0o077)
+    logging.basicConfig(
+        level=logging.INFO,
+        format='%(asctime)s  %(levelname)-8s  %(name)s  %(message)s',
+        datefmt='%Y-%m-%dT%H:%M:%S',
+        handlers=[
+            logging.FileHandler(LOG_FILE),
+            logging.StreamHandler(sys.stdout),
+        ],
+    )
+    # The umask does not change files left by previous runs.
+    os.chmod(LOG_FILE, 0o600)
 
     # Reading arguments: stand-alone + managed mode
     cfg = load_config(args.config)
