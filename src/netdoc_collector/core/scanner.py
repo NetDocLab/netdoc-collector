@@ -241,21 +241,16 @@ class NetworkScanner:
                 logging={'enabled': False},
             )
             logger.info('Running collector on %s', ip)
-            try:
-                results = nr.run(
-                    task=discovery_task,
-                    report_path=self.report_path,
-                    cmd_timeout=self.cmd_timeout,
-                    client=self.client,
-                    job_id=self.job_id,
-                    idempotency_key=self.idempotency_key,
-                    claim_token=self.claim_token,
-                    cancel_event=self.cancel_event,
-                )
-            finally:
-                # This Nornir instance belongs to one scanned host. Release its
-                # sessions before the scanner worker moves on to another host.
-                nr.close_connections(on_good=True, on_failed=True)
+            results = nr.run(
+                task=discovery_task,
+                report_path=self.report_path,
+                cmd_timeout=self.cmd_timeout,
+                client=self.client,
+                job_id=self.job_id,
+                idempotency_key=self.idempotency_key,
+                claim_token=self.claim_token,
+                cancel_event=self.cancel_event,
+            )
             # Plugins can return partial output after a command subtask fails.
             # Include those failures instead of inspecting only the parent result.
             _host, multi = next(iter(results.items()))

@@ -151,6 +151,9 @@ def discovery_task(
             except Exception as exc:
                 logging.exception('Discovery failed on host %s', host.name)
                 result = Result(host=host, failed=True, exception=exc, result=None)
+            finally:
+                # Release the device session as soon as the host is done.
+                task.host.close_connections()
 
         # Write data locally
         _write_local_data(
