@@ -327,6 +327,21 @@ def main() -> int:
             _stop_background_threads(background_threads, stop_event)
             sys.exit(1)
 
+        def _fail_job() -> None:
+            """Close the claimed job when the run cannot start."""
+            if job_id and claim_token:
+                try:
+                    mark_job_as_completed(
+                        client,
+                        id=job_id,
+                        claim_token=claim_token,
+                        status='failed',
+                        logs=job_log_collector.drain() if job_log_collector else [],
+                    )
+                except NetDocError as exc:
+                    logger.error('Failed to close job %s: %s', job_id, exc.message)
+            _stop_background_threads(background_threads, stop_event)
+
         signal.signal(signal.SIGINT, _handle_signal)
         signal.signal(signal.SIGTERM, _handle_signal)
 
@@ -359,6 +374,7 @@ def main() -> int:
                 network = ipaddress.IPv4Network(input_network, strict=False)
             except (ipaddress.NetmaskValueError, ValueError):
                 logger.error('Network %s is invalid', input_network)
+                _fail_job()
                 return 5
             networks.append(network)
 
@@ -392,7 +408,8 @@ def main() -> int:
         logger.error('A background thread failed during setup; aborting.')
         if scan_executor is not None:
             scan_executor.shutdown(wait=False, cancel_futures=True)
-        _stop_background_threads(background_threads, stop_event)
+        if client:
+            _fail_job()
         return 9
 
     # Initialize Nornir for managed and stand-alone modes.
@@ -411,6 +428,8 @@ def main() -> int:
         logger.error('Invalid inventory')
         if scan_executor is not None:
             scan_executor.shutdown(wait=False, cancel_futures=True)
+        if client:
+            _fail_job()
         return 12
 
     # Run discovery tasks on the static inventory (managed + stand-alone
