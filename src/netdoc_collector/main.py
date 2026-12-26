@@ -296,7 +296,7 @@ def main() -> int:
             logger.warning('Signal %d received', signum)
             if job_id and claim_token:
                 job_logs = job_log_collector.drain() if job_log_collector else []
-                final_status = 'canceled' if cancel_event.is_set() else 'failed'
+                final_status = 'cancelled' if cancel_event.is_set() else 'failed'
                 try:
                     mark_job_as_completed(
                         client,
@@ -465,7 +465,7 @@ def main() -> int:
     if client and job_id and claim_token:
         # Close the job.
         if cancel_event.is_set():
-            final_status = 'canceled'
+            final_status = 'cancelled'
         elif scan_crashed or (total_hosts > 0 and completed_hosts == 0):
             # Either the scan phase itself crashed (not just individual
             # hosts failing discovery), or hosts were identified (from scan

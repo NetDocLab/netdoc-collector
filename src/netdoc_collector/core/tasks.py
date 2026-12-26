@@ -60,7 +60,7 @@ def mark_job_as_completed(
         collector_client: NetDoc SDK client instance.
         id: discovery job identifier.
         claim_token: claim token for the current collector.
-        status: final status ('completed', 'failed', or 'canceled').
+        status: final status ('completed', 'failed', or 'cancelled').
         logs: job-level log records to attach to the completion request.
 
     Raises:
