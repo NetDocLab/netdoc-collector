@@ -341,7 +341,7 @@ class NetworkScanner:
         return inventory
 
     @classmethod
-    def complete(cls, hosts, inventory_file=None) -> None:
+    def complete(cls, hosts: list[HostResult], inventory_file: str | None = None) -> None:
         """Complete a scan in both stand-alone and managed mode.
 
         In stand-alonemode, inventory file is saved locally in standard Ansible JSON format.

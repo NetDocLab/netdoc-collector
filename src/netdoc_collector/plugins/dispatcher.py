@@ -4,6 +4,7 @@ The dispatcher maps plugin identifiers to their implementation classes.
 """
 
 import logging
+from typing import Any
 
 from .base import BasePlugin
 from .netmiko_allied_telesis_awplus import NetmikoAlliedTelesisAwplusPlugin
@@ -39,7 +40,7 @@ PLUGIN_REGISTRY: dict[str, type[BasePlugin]] = {
 }
 
 
-def get_plugin(plugin: str, *args, **kwargs) -> BasePlugin:
+def get_plugin(plugin: str, *args: Any, **kwargs: Any) -> BasePlugin:
     """Instantiate the configured plugin for a registered NetDoc platform.
 
     Args:

@@ -185,7 +185,7 @@ class BasePlugin(ABC):
 
         Args:
             content (str | dict | list): raw or parsed command output.
-            label (str): command name or log label used to build the filename.
+            log (str): command name used to build the filename.
         """
         if not self.report_path:
             # Write output only when a report path is available.
