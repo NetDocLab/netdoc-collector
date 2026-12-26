@@ -5,6 +5,7 @@ loading, and structured log handling used across the collector.
 """
 
 import logging
+import re
 import shutil
 import threading
 from contextlib import contextmanager
@@ -97,6 +98,12 @@ def format_log_record(record: logging.LogRecord) -> dict:
 
         entry['traceback'] = ''.join(traceback.format_exception(*record.exc_info))
     return entry
+
+
+def safe_filename(name: str) -> str:
+    """Turn a host name (inventory or backend data) into a single path component."""
+    name = re.sub(r'[/\\\x00]', '_', name)
+    return '_' if name in ('', '.', '..') else name
 
 
 def cleanup_old_snapshots(output_dir, retention):

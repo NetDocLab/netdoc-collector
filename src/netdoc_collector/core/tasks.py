@@ -14,7 +14,11 @@ from netdoc_sdk.client import NetDocSyncClient
 from netdoc_sdk.exceptions import NetDocError
 from nornir.core.task import Result, Task
 
-from netdoc_collector.core.utils import collect_task_logs, format_log_record
+from netdoc_collector.core.utils import (
+    collect_task_logs,
+    format_log_record,
+    safe_filename,
+)
 from netdoc_collector.plugins.dispatcher import get_plugin
 
 
@@ -209,8 +213,8 @@ def _write_local_data(
     }
 
     # Write metadata
-    log_file = host.name
-    with open(report_path / Path(f'{log_file}-meta.json'), 'w', encoding='utf-8') as fh:
+    log_file = safe_filename(host.name)
+    with open(report_path / f'{log_file}-meta.json', 'w', encoding='utf-8') as fh:
         json.dump(payload, fh, indent=2)
 
 
