@@ -212,6 +212,9 @@ def _write_local_data(
         'logs': [format_log_record(r) for r in task_logs],
     }
 
+    # No plugin may have created the directory, e.g. when the plugin is unknown.
+    report_path.mkdir(parents=True, exist_ok=True)
+
     # Write metadata
     log_file = safe_filename(host.name)
     with open(report_path / f'{log_file}-meta.json', 'w', encoding='utf-8') as fh:
