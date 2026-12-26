@@ -250,20 +250,6 @@ def _push_discovered_device(
         cancel_event: shared event set when the backend reports that the job is
             being cancelled.
     """
-    payload = {
-        'raw_payload': None if result.failed else result.result,
-        'logs': [format_log_record(r) for r in task_logs],
-        'idempotency_key': idempotency_key,
-    }
-    if host.data.get('netdoc_id'):
-        # Discovery an existent device
-        payload['canonical_device'] = host.data.get('netdoc_id')
-    else:
-        # Discovery a new device (scan)
-        payload['discovery_mode'] = host.data.get('netdoc_plugin')
-        payload['discovery_address'] = host.data.get('ansible_host')
-        payload['credential'] = host.data.get('netdoc_credential_id')
-
     try:
         payload = {
             'raw_payload': result.result,
