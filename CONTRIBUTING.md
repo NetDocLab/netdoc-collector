@@ -38,7 +38,7 @@ poetry run pre-commit install --hook-type commit-msg
 │   └── ntc_templates/     # Vendored from networktocode/ntc-templates (make update)
 ├── tests/
 │   ├── conftest.py        # Fake plugins and shared fixtures
-│   ├── unit/              # No backend needed
+│   ├── unit/              # No running backend or database needed
 │   └── integration/       # Against a live backend
 ├── docs/                  # MkDocs pages
 ├── .github/workflows/
@@ -78,8 +78,9 @@ make test              # lint, unit and integration tests
 poetry run pytest tests/unit/test_002_scan.py -v
 ```
 
-Integration tests start the backend inside pytest and need a PostgreSQL user allowed to create
-databases. Put these variables in the environment or in a `.env` file (values used by CI):
+Pytest loads the backend settings for every test, unit tests included, so these variables must be in
+the environment or in a `.env` file (values used by CI). Integration tests start the backend inside
+pytest and also need a PostgreSQL user allowed to create databases.
 
 ```bash
 DB_NAME=netdoc_db
