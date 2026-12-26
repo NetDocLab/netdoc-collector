@@ -259,6 +259,21 @@ class TestCollectorManaged:
         job = DiscoveryJob.objects.unfiltered().get(pk=self.JOB.pk)
         assert job.status == DiscoveryJob.JobStatusEnum.FAILED
 
+    @patch('netdoc_collector.core.tasks.get_plugin')
+    def test_empty_log_message_is_not_pushed(self, mock_get_plugin, tmp_path, monkeypatch):
+        """The backend rejects a whole request because of one empty log message."""
+
+        class SilentLogPlugin(FakeVendorPlugin):
+            def collect(self, task) -> dict:
+                logging.warning('')
+                return super().collect(task)
+
+        mock_get_plugin.side_effect = lambda **kwargs: SilentLogPlugin(**kwargs)
+
+        assert self._run_collector(monkeypatch, tmp_path) == 0
+
+        assert RawOutput.objects.count() == 1
+
     def test_unreachable_backend(self, tmp_path, monkeypatch):
         self.URL = 'http://127.0.0.1:1'
 

@@ -83,7 +83,8 @@ def format_log_record(record: logging.LogRecord) -> dict:
     """Convert a LogRecord into the payload shape expected by the backend."""
     entry = {
         'level': record.levelname,
-        'message': record.getMessage(),
+        # The backend rejects the whole request if a message is blank.
+        'message': record.getMessage().strip() or '(empty message)',
         'module': record.module,
         'func_name': record.funcName,
         'line_no': record.lineno,
