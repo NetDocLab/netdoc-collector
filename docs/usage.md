@@ -39,7 +39,7 @@ netdoc-collector -i inventory.json -o ./output -w 10
 ```
 
 To load the results into a backend later, for example from an isolated network, move the output
-directory and use `netdoc-cli import`.
+directory and run `netdoc import` (from netdoc-cli).
 
 ## Managed mode
 
@@ -48,7 +48,11 @@ export NETDOC_TOKEN="<your-api-token>"
 netdoc-collector --url https://netdoc.example.com
 ```
 
-Each run claims at most one job and then exits. Prefer `NETDOC_TOKEN` or `config.yaml` to `--token`,
+Each run claims at most one job and then exits. If the run crashes or is interrupted, the job is
+closed as failed, or as cancelled when the backend had asked to cancel it. After a cancellation, no
+further command is sent to the devices.
+
+Prefer `NETDOC_TOKEN` or `config.yaml` to `--token`,
 because command-line arguments are visible to other local users. Use an `https://` URL: the token and
 the job credentials are sent over this connection.
 
@@ -118,6 +122,9 @@ An Ansible-style JSON inventory, the same format the backend returns. `netdoc_pl
   }
 }
 ```
+
+VRF-specific commands are run on Cisco IOS, NX-OS and XR, Huawei VRP and Linux. A VRF whose name
+contains characters other than letters, digits and `_.:+@#=-` is skipped.
 
 ### Supported platforms
 
