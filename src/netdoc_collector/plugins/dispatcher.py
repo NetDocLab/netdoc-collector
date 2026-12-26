@@ -22,11 +22,13 @@ from .netmiko_linux import NetmikoLinuxAnyPlugin
 
 PLUGIN_REGISTRY: dict[str, type[BasePlugin]] = {
     'netmiko:allied_telesis:awplus:ssh': NetmikoAlliedTelesisAwplusPlugin,
-    'netmiko:aruba:oscx:ssh': NetmikoArubaOscxPlugin,
+    'netmiko:aruba:aoscx:ssh': NetmikoArubaOscxPlugin,
+    'netmiko:aruba:oscx:ssh': NetmikoArubaOscxPlugin,  # alias for older inventories
     'netmiko:cisco:ios:ssh': NetmikoCiscoIosPlugin,
     'netmiko:cisco:ios:telnet': NetmikoCiscoIosPlugin,
     'netmiko:cisco:nxos:ssh': NetmikoCiscoNxosPlugin,
-    'netmiko:cisco:xr:ssh': NetmikoCiscoXrPlugin,
+    'netmiko:cisco_xr:ssh': NetmikoCiscoXrPlugin,
+    'netmiko:cisco:xr:ssh': NetmikoCiscoXrPlugin,  # alias for older inventories
     'netmiko:hp:comware:ssh': NetmikoHpComwarePlugin,
     'netmiko:hp:procurve:ssh': NetmikoHpProcurvePlugin,
     'netmiko:hp:procurve:telnet': NetmikoHpProcurvePlugin,
