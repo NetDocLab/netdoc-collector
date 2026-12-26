@@ -64,7 +64,7 @@ def mark_job_as_completed(
         logs: job-level log records to attach to the completion request.
 
     Raises:
-        ValidationError: propagated so callers can react with a distinct exit
+        NetDocError: propagated so callers can react with a distinct exit
             code when needed.
     """
     if status == 'completed':

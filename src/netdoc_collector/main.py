@@ -38,7 +38,7 @@ from pathlib import Path
 from threading import Event, Thread
 
 from netdoc_sdk.client import NetDocSyncClient
-from netdoc_sdk.exceptions import AuthenticationError, ValidationError
+from netdoc_sdk.exceptions import NetDocError
 from nornir import InitNornir
 from nornir.core.plugins.inventory import InventoryPluginRegister
 
@@ -212,7 +212,7 @@ def main() -> int:
         # Single heartbeat to validate token
         try:
             client.collectors_heartbeat(name=collector_name, version=collector_version)
-        except (AuthenticationError, ValidationError) as exc:
+        except NetDocError as exc:
             logger.error(exc.message)
             logging.getLogger().removeHandler(job_log_collector)
             return 11
@@ -314,7 +314,7 @@ def main() -> int:
                         status=final_status,
                         logs=job_logs,
                     )
-                except ValidationError as exc:
+                except NetDocError as exc:
                     logger.error(
                         'Failed to close job %s as %s: %s', job_id, final_status, exc.message
                     )
@@ -337,7 +337,7 @@ def main() -> int:
                 logger.info('No job to claim')
                 _stop_background_threads(background_threads, stop_event)
                 return 0
-        except (AuthenticationError, ValidationError) as exc:
+        except NetDocError as exc:
             logger.error(exc.message)
             _stop_background_threads(background_threads, stop_event)
             return 7
@@ -496,7 +496,7 @@ def main() -> int:
                 client, id=job_id, claim_token=claim_token, status=final_status, logs=job_logs
             )
             logger.info('Job %s is %s', job_id, final_status)
-        except ValidationError as exc:
+        except NetDocError as exc:
             logger.error('Failed to complete job: %s', exc)
             if job_log_collector:
                 logging.getLogger().removeHandler(job_log_collector)
