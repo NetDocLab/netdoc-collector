@@ -200,6 +200,21 @@ class BasePlugin(ABC):
 
         return raw_text, parsed_text
 
+    def run_with_aaa_retry(
+        self, task: Task, platform, cmd
+    ) -> tuple[str, None | list] | tuple[None, None]:
+        """Run a command, retrying while the device answers with an AAA authorization error.
+
+        Returns:
+            tuple: as run_netmiko_cmd, or (None, None) when every attempt failed.
+        """
+        for _ in range(self.max_retries):
+            raw_output, parsed_output = self.run_netmiko_cmd(task, platform, cmd)
+            if raw_output is not None and 'AAA authorization failed' not in raw_output:
+                return raw_output, parsed_output
+            logger.error('AAA authorization error running %s on %s', cmd, self.host_name)
+        return None, None
+
     def write_output(self, content, log) -> None:
         """Write raw or structured command output to the report path.
 
