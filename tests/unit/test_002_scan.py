@@ -117,7 +117,7 @@ class TestScan:
         """Replay a command failure after one successful command through the real plugin."""
         InventoryPluginRegister.register('NetDocAnsibleInventory', NetDocAnsibleInventory)
         scanner.client = MagicMock()
-        scanner.client.discovery_jobs_push_discovered_device.return_value = {'status': 'running'}
+        scanner.client.discovery_jobs_push_discovered_device.return_value.status.value = 'running'
         scanner.job_id = 'job'
         scanner.claim_token = 'claim'
         scanner.idempotency_key = 'key'

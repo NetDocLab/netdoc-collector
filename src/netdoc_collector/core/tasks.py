@@ -271,8 +271,8 @@ def _push_discovered_device(
         )
         logging.info("Push completed for host '%s'", host.name)
 
-        job_status = getattr(response, 'status', None) or response.get('status')
-        if job_status == 'cancelling' and not cancel_event.is_set():
+        # The SDK returns the status as an enum.
+        if response.status.value == 'cancelling' and not cancel_event.is_set():
             logging.warning('Backend reported job as cancelling — stopping further hosts')
             cancel_event.set()
     except NetDocError as e:
