@@ -61,7 +61,7 @@ class HostResult:
 
 _NETMIKO_TO_NETDOC: dict[str, tuple[str, str]] = {
     'allied_telesis_awplus': ('allied_telesis_awplus', 'netmiko:allied_telesis:awplus:ssh'),
-    'aruba_oscx': ('aruba_oscx', 'netmiko:aruba:aoscx:ssh'),
+    'aruba_aoscx': ('aruba_aoscx', 'netmiko:aruba:aoscx:ssh'),
     'cisco_ios': ('cisco_ios', 'netmiko:cisco:ios:ssh'),
     'cisco_xe': ('cisco_ios', 'netmiko:cisco:ios:ssh'),
     'cisco_nxos': ('cisco_nxos', 'netmiko:cisco:nxos:ssh'),
