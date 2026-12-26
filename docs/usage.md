@@ -155,6 +155,9 @@ only. The log is written to `netdoc_collector.log` in the current directory.
 - `inventory.json` holds passwords in clear text. The collector creates it, the log and the snapshots
   readable by their owner only. Protect `secrets.yaml` and `config.yaml` the same way
   (`chmod 600`) and keep them out of version control.
+- `config.yaml` is read from the current directory unless `-c` is given. It sets the backend URL,
+  which receives the API token (also the one from `NETDOC_TOKEN`), and can disable TLS verification.
+  Run the collector only from a directory you trust.
 - Device configurations can contain secrets, so treat the snapshots as sensitive.
 - SSH host keys are not verified, and Telnet sends credentials in clear text. Run the collector from
   a trusted management network.
