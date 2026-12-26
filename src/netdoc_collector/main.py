@@ -126,6 +126,8 @@ def main() -> int:
     cfg = load_config(args.config)
     if args.debug:
         logging.getLogger().setLevel(logging.DEBUG)
+        # Netmiko logs everything it reads at debug level, configurations included.
+        logging.getLogger('netmiko').setLevel(logging.INFO)
 
     cmd_timeout = args.cmd_timeout or cfg.get('cmd_timeout') or 300
     num_workers = args.workers or cfg.get('workers') or 10

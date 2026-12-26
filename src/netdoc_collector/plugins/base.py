@@ -152,7 +152,8 @@ class BasePlugin(ABC):
                 read_timeout=self.cmd_timeout,
                 use_textfsm=False,
             )
-            logger.debug(f"Raw output for command '{cmd}' on {self.host_name}: {cmd_result.result}")
+            # Do not log the output: configurations contain device secrets.
+            logger.debug('Command %s completed on %s', cmd, self.host_name)
         except NornirSubTaskError as e:
             inner = e.result.exception
             if isinstance(inner, NetmikoAuthenticationException):
