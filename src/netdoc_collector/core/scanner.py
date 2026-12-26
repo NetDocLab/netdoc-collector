@@ -68,6 +68,7 @@ _NETMIKO_TO_NETDOC: dict[str, tuple[str, str]] = {
     'cisco_xr': ('cisco_xr', 'netmiko:cisco_xr:ssh'),
     'hp_comware': ('hp_comware', 'netmiko:hp:comware:ssh'),
     'hp_procurve': ('hp_procurve', 'netmiko:hp:procurve:ssh'),
+    'huawei': ('huawei_vrp', 'netmiko:huawei:vrp:ssh'),  # name returned by autodetect
     'huawei_vrp': ('huawei_vrp', 'netmiko:huawei:vrp:ssh'),
     'linux': ('linux', 'netmiko:linux::ssh'),
 }
