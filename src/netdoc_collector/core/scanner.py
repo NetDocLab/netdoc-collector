@@ -266,10 +266,8 @@ class NetworkScanner:
         """Scan all configured networks and return discovered hosts.
 
         The scan runs concurrently and returns results sorted by IP address.
-        This call blocks until the scan phase is fully complete; the caller
-        is expected to run the discovery phase only after this method
-        returns, so the two phases stay strictly sequential (scan finishes
-        entirely, then discovery starts on its result).
+        In managed mode each identified host is also collected before this
+        method returns.
 
         Returns:
             List of HostResult for each discovered and identified host.
@@ -316,7 +314,7 @@ class NetworkScanner:
 
         Returns:
             Inventory dict in the same shape as the on-disk JSON format
-            produced by save_inventory().
+            written by complete().
         """
         inventory: dict[str, Any] = {
             '_meta': {'hostvars': {}},
@@ -404,9 +402,8 @@ class NetworkScanner:
 
         Only meaningful when the scanner ran with a client (managed mode),
         since that is the only case where _scan_host runs discovery
-        immediately for each identified host. Hosts with discovery_failed is
-        None (discovery not run, e.g. stand-alone scan) are excluded from
-        both counts.
+        immediately for each identified host. In a stand-alone scan every
+        host is counted as completed.
 
         Args:
             hosts: hosts returned by scan().

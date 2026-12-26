@@ -6,9 +6,9 @@ executes discovery tasks, and optionally pushes the resulting data to the
 NetDoc backend in managed mode. Collector can run either in stand-alone or
 managed mode.
 
-Stand-alone mode: Scan and discovery are two distinct, phases when running
-in stand-alone mode. The --network parameter force collector to scan networks
-and update (merge) the inventory file. Without the --network paramter the collector
+Stand-alone mode: scan and discovery are two distinct phases when running
+in stand-alone mode. The --network parameter forces the collector to scan networks
+and update (merge) the inventory file. Without the --network parameter the collector
 discovers the hosts included in the inventory file.
 
 Managed mode: the static-inventory discovery (nr.run() on job.inventory) and
