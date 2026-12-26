@@ -9,8 +9,16 @@ from netdoc_collector.core.utils import load_config
 from netdoc_collector.main import main
 
 
-def test_invalid_inventory_is_not_logged(tmp_path, monkeypatch, caplog):
-    (tmp_path / 'inventory.json').write_text('[{"ansible_password": "s3cret"}]')
+@pytest.mark.parametrize(
+    'content',
+    [
+        '[{"ansible_password": "s3cret"}]',
+        '{"ansible_password": "s3cret"}',
+        '{"_meta": {"hostvars": {"sw1": "s3cret"}}}',
+    ],
+)
+def test_invalid_inventory_is_not_logged(tmp_path, monkeypatch, caplog, content):
+    (tmp_path / 'inventory.json').write_text(content)
     monkeypatch.chdir(tmp_path)
     monkeypatch.delenv('NETDOC_TOKEN', raising=False)
 

@@ -444,7 +444,8 @@ def _run(on_crash: list[Callable[[], None]]) -> int:
             },
             logging={'enabled': False},
         )
-    except NetDocAnsibleInventoryError:
+    except (NetDocAnsibleInventoryError, AttributeError, KeyError, TypeError):
+        # The last three: JSON without the expected structure.
         # Never log the inventory itself: it holds passwords.
         logger.error('Invalid inventory')
         if client:
