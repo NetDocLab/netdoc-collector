@@ -398,7 +398,8 @@ def main() -> int:
             logging={'enabled': False},
         )
     except NetDocAnsibleInventoryError:
-        logger.error('Invalid inventory: %s', inventory)
+        # Never log the inventory itself: it holds passwords.
+        logger.error('Invalid inventory')
         if scan_executor is not None:
             scan_executor.shutdown(wait=False, cancel_futures=True)
         return 12
