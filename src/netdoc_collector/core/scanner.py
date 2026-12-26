@@ -363,7 +363,11 @@ class NetworkScanner:
             except FileNotFoundError:
                 logger.info('Inventory file not found: %s', inventory_file)
             except json.JSONDecodeError:
-                logger.warning('Invalid JSON file: %s', inventory_file)
+                # Keep it: it is about to be overwritten and may be hand-edited.
+                backup = Path(f'{inventory_file}.invalid')
+                Path(inventory_file).replace(backup)
+                backup.chmod(0o600)
+                logger.warning('Invalid JSON file: %s, kept as %s', inventory_file, backup)
 
             if current_inventory:
                 logger.info('Merging scan results to %s', inventory_file)

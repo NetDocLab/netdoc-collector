@@ -41,3 +41,14 @@ def test_inventory_is_readable_by_owner_only(tmp_path, existing):
     NetworkScanner.complete([], inventory_file=str(inventory))
 
     assert inventory.stat().st_mode & 0o777 == 0o600
+
+
+def test_invalid_inventory_is_kept_before_a_scan_replaces_it(tmp_path):
+    inventory = tmp_path / 'inventory.json'
+    inventory.write_text('{"hand-edited": ')
+
+    NetworkScanner.complete([], inventory_file=str(inventory))
+
+    backup = tmp_path / 'inventory.json.invalid'
+    assert backup.read_text() == '{"hand-edited": '
+    assert backup.stat().st_mode & 0o777 == 0o600

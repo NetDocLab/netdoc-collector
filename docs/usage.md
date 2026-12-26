@@ -29,7 +29,8 @@ netdoc-collector -s secrets.yaml -n 192.0.2.0/24 -n 198.51.100.0/24
 
 The scanner checks TCP ports 22, 23, 80 and 443. Only hosts with SSH open are identified: each
 credential is tried in turn until one works, then Netmiko detects the device type. The devices found
-are merged into the inventory file.
+are merged into the inventory file. A file that
+is not valid JSON is renamed to `<inventory>.invalid` and replaced.
 
 ## Stand-alone mode
 
