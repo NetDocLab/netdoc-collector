@@ -35,8 +35,6 @@ PLUGIN_REGISTRY: dict[str, type[BasePlugin]] = {
     'netmiko:hp:procurve:telnet': NetmikoHpProcurvePlugin,
     'netmiko:huawei:vrp:ssh': NetmikoHuaweiVrpPlugin,
     'netmiko:linux::ssh': NetmikoLinuxAnyPlugin,
-    # 'netdoc:panw:ngfw:https': NetDocPanwNgfwHttpslugin,
-    # 'netdoc:vmware:vsphere:https': NetDocVmwareVsphereHttpsPlugin,
 }
 
 
