@@ -14,6 +14,7 @@ UNSUPPORTED = {Mode.ARISTA_EOS_SSH, Mode.PANW_NGFW_HTTPS, Mode.VMWARE_VSPHERE_SS
 
 @pytest.mark.parametrize('mode', [mode for mode in Mode if mode not in UNSUPPORTED])
 def test_backend_discovery_mode_is_supported(mode):
+    """Each backend mode has a plugin and a Netmiko platform."""
     hostvars = CanonicalDevice(discovery_mode=mode, site=Site(name='lab')).get_ansible_vars()
     inventory = {'_meta': {'hostvars': {'sw1': hostvars}}}
 

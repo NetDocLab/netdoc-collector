@@ -30,6 +30,7 @@ STATUS = DiscoveryJob.JobStatusEnum
 
 
 def ios_device(hostname='router1'):
+    """Return a fake Cisco IOS device with its own serial number."""
     # The backend identifies a device by its serial number: each one needs its own.
     version = IOS_VERSION.replace('router1', hostname).replace(
         'TEST0000001', f'SN{hostname.upper()}'
@@ -54,6 +55,7 @@ def backend(live_server, network, run_collector):
     )
 
     def add_device(name, ip, discovery_mode='netmiko:cisco:ios:ssh'):
+        """Add a known device to the backend."""
         return CanonicalDevice.objects.create(
             label=name,
             identifiers={'hostname': name},
@@ -91,10 +93,12 @@ def backend(live_server, network, run_collector):
 
 
 def job_status(job):
+    """Return the status of the job in the backend."""
     return DiscoveryJob.objects.unfiltered().get(pk=job.pk).status
 
 
 def test_job_is_collected_and_stored_in_the_backend(backend, network, tmp_path):
+    """A job ends completed, with data and logs stored."""
     job = backend.create_job()
 
     assert backend.run() == 0
@@ -112,6 +116,7 @@ def test_job_is_collected_and_stored_in_the_backend(backend, network, tmp_path):
 
 
 def test_backend_device_type_of_aoscx_is_a_netmiko_platform(backend, network):
+    """AOS-CX reaches Netmiko as aruba_aoscx."""
     backend.add_device('switch1', '192.0.2.2', 'netmiko:aruba:aoscx:ssh')
     device = network.add('192.0.2.2')
     backend.create_job()
@@ -127,6 +132,7 @@ def test_backend_device_type_of_aoscx_is_a_netmiko_platform(backend, network):
     ids=['authentication', 'timeout'],
 )
 def test_one_failing_device_does_not_fail_the_job(backend, network, error):
+    """A partial failure still completes the job."""
     backend.add_device('router2', '192.0.2.2')
     network.add('192.0.2.2', FakeDevice(connect_error=error))
     job = backend.create_job()
@@ -138,6 +144,7 @@ def test_one_failing_device_does_not_fail_the_job(backend, network, error):
 
 
 def test_job_is_failed_when_every_device_fails(backend, network):
+    """A job with no collected device is failed."""
     network.add('192.0.2.1', FakeDevice(connect_error=NetmikoTimeoutException('timed out')))
     job = backend.create_job()
 
@@ -150,6 +157,7 @@ def test_job_is_failed_when_every_device_fails(backend, network):
 
 
 def test_inventory_and_scanned_networks_are_both_collected(backend, network):
+    """Known and newly found devices end up in the backend."""
     network.add('192.0.2.50', ios_device('router50'))
     job = backend.create_job(scan=['192.0.2.50/32'])
 
@@ -166,6 +174,7 @@ def test_inventory_and_scanned_networks_are_both_collected(backend, network):
 
 
 def test_known_addresses_are_not_scanned(backend, network):
+    """Addresses already known to the backend are not probed."""
     job = backend.create_job(scan=['192.0.2.1/32'])
 
     assert backend.run() == 0
@@ -184,6 +193,7 @@ def test_known_addresses_are_not_scanned(backend, network):
     ids=['unreachable', 'unsupported', 'aci'],
 )
 def test_unsupported_host_is_not_pushed(backend, network, device_type, ports, version):
+    """Hosts that cannot be identified are neither collected nor pushed."""
     device = network.add('192.0.2.50', device_type=device_type, ports=ports, version=version)
     job = backend.create_job(scan=['192.0.2.50/32'])
 
@@ -195,6 +205,7 @@ def test_unsupported_host_is_not_pushed(backend, network, device_type, ports, ve
 
 
 def test_scanned_host_lost_during_collection_is_counted_as_failed(backend, network, caplog):
+    """A truncated collection counts as a failure."""
     caplog.set_level(logging.INFO)
     device = FakeDevice(
         {'show aaa servers detailed': 'output', 'show aaa servers': OSError('Socket is closed')}
@@ -210,9 +221,11 @@ def test_scanned_host_lost_during_collection_is_counted_as_failed(backend, netwo
 
 
 def test_cancellation_on_the_backend_cancels_the_job(backend, network):
+    """A cancellation reported by the backend ends the job as cancelled."""
     job = backend.create_job()
 
     def cancel():
+        """Cancel the run while the device is answering."""
         set_current_tenant(backend.tenant)
         DiscoveryRunService.cancel_run(job.run)
         connection.close()
@@ -227,9 +240,11 @@ def test_cancellation_on_the_backend_cancels_the_job(backend, network):
 
 @pytest.mark.parametrize('signum', [signal.SIGINT, signal.SIGTERM, signal.SIGHUP])
 def test_interruption_closes_the_job_as_failed(backend, network, signum):
+    """A signal closes the claimed job."""
     job = backend.create_job()
 
     def interrupt():
+        """Send the signal while the device is answering."""
         signal.raise_signal(signum)
         return 'output'
 
@@ -256,6 +271,7 @@ def test_job_is_failed_on_unexpected_error(backend, monkeypatch):
     job = backend.create_job()
 
     def crash(*_args):
+        """Fail in a place that no handler expects."""
         raise PermissionError('nope')
 
     monkeypatch.setattr('netdoc_collector.main.cleanup_old_snapshots', crash)
@@ -271,6 +287,7 @@ def test_empty_log_message_is_accepted_by_the_backend(backend, network):
     job = backend.create_job()
 
     def log_nothing():
+        """Emit an empty log message during the collection."""
         logging.warning('')
         return IOS_VERSION
 
@@ -283,12 +300,14 @@ def test_empty_log_message_is_accepted_by_the_backend(backend, network):
 
 
 def test_failed_push_aborts_the_run(backend, network, monkeypatch, caplog):
+    """After a rejected push, no other host is pushed."""
     backend.add_device('router2', '192.0.2.2')
     network.add('192.0.2.2', ios_device('router2'))
     job = backend.create_job()
     pushes = []
 
     def push(*_args, **kwargs):
+        """Record the push and reject it."""
         pushes.append(kwargs)
         raise NetDocError('rejected', 400)
 
@@ -303,11 +322,13 @@ def test_failed_push_aborts_the_run(backend, network, monkeypatch, caplog):
 
 
 def test_failed_heartbeat_aborts_the_run(backend, network, monkeypatch, caplog):
+    """Losing the heartbeat stops the collection and fails the job."""
     job = backend.create_job()
     collecting = threading.Event()
     calls = []
 
     def heartbeat(*_args, **_kwargs):
+        """Succeed once, then fail while a command is running."""
         # The first call validates the token, the second one fails during the collection.
         calls.append(None)
         if len(calls) > 1:
@@ -315,6 +336,7 @@ def test_failed_heartbeat_aborts_the_run(backend, network, monkeypatch, caplog):
             raise NetDocError('unreachable')
 
     def wait_for_the_abort():
+        """Answer only after the run has been aborted."""
         collecting.set()
         assert aborted.wait(10)
         return 'output'
@@ -323,6 +345,7 @@ def test_failed_heartbeat_aborts_the_run(backend, network, monkeypatch, caplog):
     abort_run = tasks._abort_run
 
     def abort_and_notify(*args):
+        """Abort the run and tell the waiting command."""
         abort_run(*args)
         aborted.set()
 
@@ -339,11 +362,15 @@ def test_failed_heartbeat_aborts_the_run(backend, network, monkeypatch, caplog):
 
 
 def test_no_job_to_claim(backend):
+    """With no queued job the run ends successfully."""
     assert backend.run() == 0
 
 
 def test_claim_failure(backend, monkeypatch):
+    """A rejected claim has its own exit code."""
+
     def claim(*_args):
+        """Reject the claim."""
         raise NetDocError('rejected', 400)
 
     monkeypatch.setattr(NetDocSyncClient, 'discovery_jobs_claim', claim)
@@ -352,9 +379,11 @@ def test_claim_failure(backend, monkeypatch):
 
 
 def test_job_that_cannot_be_closed_is_reported(backend, monkeypatch):
+    """A rejected completion has its own exit code."""
     job = backend.create_job()
 
     def complete(*_args, **_kwargs):
+        """Reject the completion."""
         raise NetDocError('unavailable', 503)
 
     monkeypatch.setattr(NetDocSyncClient, 'discovery_jobs_complete', complete)
@@ -365,4 +394,5 @@ def test_job_that_cannot_be_closed_is_reported(backend, monkeypatch):
 
 
 def test_unreachable_backend(backend):
+    """A backend that does not answer has its own exit code."""
     assert backend.run(url='http://127.0.0.1:1') == 11

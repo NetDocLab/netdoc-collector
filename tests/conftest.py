@@ -21,6 +21,7 @@ def run_collector(tmp_path, monkeypatch, caplog):
     previous = {signum: signal.getsignal(signum) for signum in signals}
 
     def run(*args: str) -> int:
+        """Call main() with the given command line arguments."""
         with patch('sys.argv', ['netdoc-collector', *args]):
             return main()
 

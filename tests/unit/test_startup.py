@@ -10,6 +10,7 @@ from netdoc_sdk.exceptions import NetDocError
 
 
 def test_help():
+    """The package runs as a module."""
     result = subprocess.run(
         [sys.executable, '-m', 'netdoc_collector', '--help'], capture_output=True, text=True
     )
@@ -19,6 +20,7 @@ def test_help():
 
 
 def test_unknown_option_is_rejected(run_collector):
+    """argparse exits with code 2."""
     with pytest.raises(SystemExit) as exit_info:
         run_collector('--nonsense')
 
@@ -26,6 +28,7 @@ def test_unknown_option_is_rejected(run_collector):
 
 
 def test_nothing_to_do_without_an_inventory_file(run_collector, tmp_path, caplog):
+    """A missing inventory means no hosts, not an error."""
     assert run_collector() == 0
 
     assert 'Running in stand-alone mode (discovery)' in caplog.text
@@ -33,18 +36,21 @@ def test_nothing_to_do_without_an_inventory_file(run_collector, tmp_path, caplog
 
 
 def test_invalid_inventory_file(run_collector, tmp_path):
+    """An inventory that is not JSON has its own exit code."""
     (tmp_path / 'inventory.json').write_text('{')
 
     assert run_collector() == 3
 
 
 def test_neither_inventory_nor_backend(run_collector, tmp_path):
+    """With no mode to select the run fails."""
     (tmp_path / 'config.yaml').write_text('inventory: null')
 
     assert run_collector() == 4
 
 
 def test_log_file_of_a_previous_run_is_made_private(run_collector, tmp_path):
+    """Permissions are fixed on an existing log file."""
     log_file = tmp_path / 'netdoc_collector.log'
     log_file.touch()
     log_file.chmod(0o644)
@@ -55,6 +61,7 @@ def test_log_file_of_a_previous_run_is_made_private(run_collector, tmp_path):
 
 
 def test_options_override_the_configuration(run_collector, tmp_path, caplog):
+    """Command line options win over the configuration file."""
     (tmp_path / 'custom.yaml').write_text('workers: 5\ninventory: missing.json\nbackend:\n')
 
     assert run_collector('-c', 'custom.yaml', '-w', '3') == 0
@@ -69,10 +76,14 @@ def client_settings(monkeypatch):
     settings = {}
 
     class Client:
+        """SDK client whose first request fails."""
+
         def __init__(self, **kwargs):
+            """Record the arguments."""
             settings.update(kwargs)
 
         def collectors_heartbeat(self, **_kwargs):
+            """Fail, to stop the run here."""
             raise NetDocError('stop here')
 
     monkeypatch.setattr('netdoc_collector.main.NetDocSyncClient', Client)
@@ -83,6 +94,7 @@ BACKEND = {'url': 'https://config.example', 'token': 'config', 'timeout': 7, 'in
 
 
 def test_backend_settings_from_the_configuration(run_collector, tmp_path, client_settings):
+    """The backend section configures the client."""
     (tmp_path / 'config.yaml').write_text(yaml.dump({'backend': BACKEND}))
 
     assert run_collector() == 11
@@ -96,6 +108,7 @@ def test_backend_settings_from_the_configuration(run_collector, tmp_path, client
 
 
 def test_backend_options_override_the_configuration(run_collector, tmp_path, client_settings):
+    """Command line options win over the backend section."""
     (tmp_path / 'config.yaml').write_text(yaml.dump({'backend': BACKEND}))
 
     assert run_collector('-u', 'https://cli.example', '--token', 'cli', '-T', '9') == 11
@@ -109,6 +122,7 @@ def test_backend_options_override_the_configuration(run_collector, tmp_path, cli
 
 
 def test_token_from_the_environment_wins(run_collector, monkeypatch, client_settings):
+    """NETDOC_TOKEN wins over --token."""
     monkeypatch.setenv('NETDOC_TOKEN', 'environment')
 
     assert run_collector('--token', 'cli') == 11
@@ -122,6 +136,7 @@ def test_token_from_the_environment_wins(run_collector, monkeypatch, client_sett
 
 
 def test_insecure_option(run_collector, client_settings):
+    """--insecure disables certificate verification."""
     assert run_collector('--token', 'cli', '--insecure') == 11
 
     assert client_settings['verify'] is False
@@ -129,17 +144,20 @@ def test_insecure_option(run_collector, client_settings):
 
 @pytest.mark.parametrize('network', ['192.0.2.0/33', 'nonsense', '2001:db8::/64'])
 def test_invalid_network_is_rejected(run_collector, tmp_path, network):
+    """Only IPv4 networks can be scanned."""
     (tmp_path / 'secrets.yaml').write_text('credentials: [{username: a, password: b}]')
 
     assert run_collector('-n', network) == 5
 
 
 def test_scan_needs_credentials(run_collector):
+    """A scan without credentials does not start."""
     assert run_collector('-n', '192.0.2.0/24') == 6
 
 
 @pytest.mark.parametrize('plugin', [None, 'netmiko:unknown::ssh'])
 def test_host_without_a_known_plugin_is_reported(run_collector, tmp_path, plugin):
+    """A host that cannot be collected still has its metadata."""
     hostvars = {'netdoc_plugin': plugin} if plugin else {}
     (tmp_path / 'inventory.json').write_text(json.dumps({'_meta': {'hostvars': {'sw1': hostvars}}}))
 

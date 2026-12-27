@@ -15,15 +15,18 @@ EMPTY_INVENTORY = {'_meta': {'hostvars': {}}, 'all': {'hosts': []}}
 
 
 def write_secrets(path, *credentials):
+    """Write a secrets file, with one default credential."""
     credentials = credentials or ({'id': 'main', 'username': 'admin', 'password': 'Passw0rd!'},)
     (path / 'secrets.yaml').write_text(json.dumps({'credentials': list(credentials)}))
 
 
 def read_inventory(path):
+    """Return the inventory file content."""
     return json.loads((path / 'inventory.json').read_text())
 
 
 def test_device_is_found_saved_and_then_collected(run_collector, network, tmp_path):
+    """A scanned device can be collected from the saved inventory."""
     network.add('192.0.2.1', FakeDevice({'show version': IOS_VERSION}))
     write_secrets(
         tmp_path,
@@ -71,6 +74,7 @@ def test_device_is_found_saved_and_then_collected(run_collector, network, tmp_pa
 def test_telnet_only_device_is_added_as_telnet(
     run_collector, network, tmp_path, plugin, device_type, version
 ):
+    """With SSH closed, Cisco IOS and ProCurve are found over Telnet."""
     device = network.add(
         '192.0.2.1',
         FakeDevice({'show version': version}),
@@ -93,6 +97,7 @@ def test_telnet_only_device_is_added_as_telnet(
 
 
 def test_telnet_output_of_another_platform_is_rejected(run_collector, network, tmp_path):
+    """A successful login is not enough to identify a platform."""
     network.add(
         '192.0.2.1',
         FakeDevice({'show version': 'Cisco IOS XR Software, Version 7.3.2\n'}),
@@ -107,6 +112,7 @@ def test_telnet_output_of_another_platform_is_rejected(run_collector, network, t
 
 
 def test_ssh_is_preferred_to_telnet(run_collector, network, tmp_path):
+    """Telnet is never used when the SSH port is open."""
     network.add('192.0.2.1', ports=[22, 23])
     network.passwords = {'192.0.2.1': 'other'}
     write_secrets(tmp_path)
@@ -130,6 +136,7 @@ def test_ssh_is_preferred_to_telnet(run_collector, network, tmp_path):
     ],
 )
 def test_unsupported_host_is_not_saved(run_collector, network, tmp_path, device_type, ports):
+    """Hosts that cannot be identified stay out of the inventory."""
     network.add('192.0.2.1', device_type=device_type, ports=ports)
     write_secrets(tmp_path)
 
@@ -177,6 +184,7 @@ def test_unsupported_host_is_not_saved(run_collector, network, tmp_path, device_
     ],
 )
 def test_aci_switches_are_skipped(run_collector, network, tmp_path, caplog, image_lines, aci):
+    """ACI images are told apart from plain NX-OS."""
     version = 'Cisco Nexus Operating System (NX-OS) Software\n' + image_lines
     network.add('192.0.2.1', device_type='cisco_nxos', version=version)
     write_secrets(tmp_path)
@@ -189,6 +197,7 @@ def test_aci_switches_are_skipped(run_collector, network, tmp_path, caplog, imag
 
 
 def test_credentials_are_tried_until_one_works(run_collector, network, tmp_path, caplog):
+    """Rejected and incomplete credentials are skipped."""
     network.add('192.0.2.1')
     network.add('192.0.2.2')
     network.passwords = {'192.0.2.1': 'S3cond', '192.0.2.2': 'other'}
@@ -209,6 +218,7 @@ def test_credentials_are_tried_until_one_works(run_collector, network, tmp_path,
 
 
 def test_one_failing_host_does_not_stop_the_scan(run_collector, network, tmp_path):
+    """An error on one host leaves the others in the result."""
     network.add('192.0.2.1', device_type=NetmikoTimeoutException('timed out'))
     network.add('192.0.2.2')
     write_secrets(tmp_path)
@@ -219,6 +229,7 @@ def test_one_failing_host_does_not_stop_the_scan(run_collector, network, tmp_pat
 
 
 def test_scan_is_merged_into_the_inventory(run_collector, network, tmp_path):
+    """A scan keeps the hosts and groups already there."""
     write_inventory(tmp_path, {'manual': hostvars('198.51.100.1')})
     inventory = read_inventory(tmp_path) | {'lab': {'hosts': ['manual']}}
     (tmp_path / 'inventory.json').write_text(json.dumps(inventory))
@@ -235,6 +246,7 @@ def test_scan_is_merged_into_the_inventory(run_collector, network, tmp_path):
 
 
 def test_invalid_inventory_is_kept_before_a_scan_replaces_it(run_collector, network, tmp_path):
+    """A broken inventory is renamed, not lost."""
     (tmp_path / 'inventory.json').write_text('{"hand-edited": ')
     write_secrets(tmp_path)
 
@@ -248,6 +260,7 @@ def test_invalid_inventory_is_kept_before_a_scan_replaces_it(run_collector, netw
 
 
 def test_cancelled_scan_probes_no_host(network):
+    """A cancelled scan opens no session."""
     network.add('192.0.2.1')
     cancel_event = Event()
     cancel_event.set()

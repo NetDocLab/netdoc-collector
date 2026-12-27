@@ -39,11 +39,13 @@ READ_ONLY_PREFIXES = ('show ', 'display ', 'admin show ', 'ip ', 'hostname')
 
 
 def mode(path) -> int:
+    """Return the permission bits of a file."""
     return path.stat().st_mode & 0o777
 
 
 @pytest.mark.parametrize('plugin', sorted(PLUGIN_REGISTRY))
 def test_platform_is_collected_parsed_and_saved(run_collector, network, tmp_path, plugin):
+    """Every plugin produces parsed data and private files."""
     device_type, command, output, vrf_command = PLATFORMS[plugin]
     device = network.add('192.0.2.1', FakeDevice({command: output}))
     write_inventory(
@@ -95,6 +97,7 @@ def test_platform_is_collected_parsed_and_saved(run_collector, network, tmp_path
 
 
 def test_vrf_name_with_unexpected_characters_is_not_sent(run_collector, network, tmp_path):
+    """A device cannot inject commands through a VRF name."""
     listing = LINUX_VRF.replace('red ', 'red;reboot')
     device = network.add('192.0.2.1', FakeDevice({'ip vrf show': listing}))
     write_inventory(tmp_path, {'srv': hostvars('192.0.2.1', 'netmiko:linux::ssh', 'linux')})
@@ -105,6 +108,7 @@ def test_vrf_name_with_unexpected_characters_is_not_sent(run_collector, network,
 
 
 def test_unparsable_output_is_kept_raw(run_collector, network, tmp_path):
+    """Output without a match is saved as is."""
     network.add('192.0.2.1', FakeDevice({'show vrf': 'something unexpected'}))
     write_inventory(tmp_path, {'sw1': hostvars('192.0.2.1')})
 
@@ -137,6 +141,7 @@ def test_unparsable_output_is_kept_raw(run_collector, network, tmp_path):
     ],
 )
 def test_one_failing_device_does_not_stop_the_others(run_collector, network, tmp_path, broken):
+    """A host failure is isolated and reported."""
     network.add('192.0.2.1', broken)
     network.add('192.0.2.2', FakeDevice({'show version': IOS_VERSION}))
     write_inventory(
@@ -157,7 +162,10 @@ def test_session_lost_after_some_commands_fails_the_host(run_collector, network,
     """The enable check runs before each command, outside the Nornir subtask."""
 
     class Lost(FakeDevice):
+        """A device whose session drops after the first command."""
+
         def check_enable_mode(self):
+            """Fail once a command has run."""
             if self.commands:
                 raise ReadTimeout('session lost')
             return True
@@ -181,6 +189,7 @@ def test_session_lost_after_some_commands_fails_the_host(run_collector, network,
     [('../../escape', 0), ('/tmp/escape', 0), ('a\\b', 0), ('..', 0), ('.', 0), ('', 2)],
 )
 def test_host_name_cannot_leave_the_snapshot(run_collector, network, tmp_path, name, exit_code):
+    """Host names are never used as paths."""
     network.add('192.0.2.1', FakeDevice({'show version': IOS_VERSION}))
     write_inventory(tmp_path, {name: hostvars('192.0.2.1')})
 
@@ -200,6 +209,7 @@ def test_host_name_cannot_leave_the_snapshot(run_collector, network, tmp_path, n
     ],
 )
 def test_inventory_with_a_wrong_structure_is_not_logged(run_collector, tmp_path, caplog, content):
+    """The content of a bad inventory is not printed."""
     (tmp_path / 'inventory.json').write_text(content)
 
     assert run_collector() == 12
@@ -208,6 +218,7 @@ def test_inventory_with_a_wrong_structure_is_not_logged(run_collector, tmp_path,
 
 
 def test_secrets_stay_out_of_logs_and_metadata(run_collector, network, tmp_path, caplog, capsys):
+    """Passwords are never logged or saved with the results."""
     caplog.set_level(logging.DEBUG)
     network.add('192.0.2.1', FakeDevice({'show running-config': 'enable secret C0nfigSecret'}))
     network.add('192.0.2.2', FakeDevice(connect_error=NetmikoAuthenticationException('denied')))
@@ -230,6 +241,7 @@ def test_secrets_stay_out_of_logs_and_metadata(run_collector, network, tmp_path,
 
 
 def test_old_snapshots_are_removed(run_collector, network, tmp_path):
+    """Only the latest snapshots are kept."""
     for name in ('20200101-000000', '20200102-000000', 'keep-me'):
         (tmp_path / 'output' / name).mkdir(parents=True)
     network.add('192.0.2.1', FakeDevice({'show version': IOS_VERSION}))
@@ -243,7 +255,10 @@ def test_old_snapshots_are_removed(run_collector, network, tmp_path):
 
 
 def test_interruption_stops_the_collection(run_collector, network, tmp_path):
+    """SIGINT ends a stand-alone run."""
+
     def interrupt():
+        """Send SIGINT while the device is answering."""
         signal.raise_signal(signal.SIGINT)
         return 'output'
 

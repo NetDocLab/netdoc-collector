@@ -10,12 +10,14 @@ from netdoc_collector.plugins.dispatcher import PLUGIN_REGISTRY, get_plugin
 
 @pytest.mark.parametrize('name', PLUGIN_REGISTRY)
 def test_registered_plugin_is_loaded(name):
+    """Each registry entry builds a plugin."""
     plugin = get_plugin(name, host_name='sw1', host_data={}, report_path=None, cmd_timeout=1)
 
     assert isinstance(plugin, BasePlugin)
 
 
 def test_unknown_plugin():
+    """An unknown identifier is rejected."""
     with pytest.raises(ValueError, match='No plugin registered'):
         get_plugin(
             'netmiko:unknown::ssh', host_name='sw1', host_data={}, report_path=None, cmd_timeout=1
@@ -28,10 +30,12 @@ READ_ONLY_PREFIXES = ('show ', 'display ', 'admin show ', 'ip ', 'hostname')
 
 @pytest.mark.parametrize('name', PLUGIN_REGISTRY)
 def test_plugin_runs_each_read_only_command_once(name):
+    """No command changes the device or is repeated."""
     plugin = get_plugin(name, host_name='sw1', host_data={}, report_path=None, cmd_timeout=1)
     commands = []
 
     def run_netmiko_cmd(_task, _platform, command):
+        """Record the command instead of sending it."""
         commands.append(command)
         return 'output', None
 
