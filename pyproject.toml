@@ -45,7 +45,7 @@ build-backend = "hatchling.build"
 
 
 [project.scripts]
-netdoc-collector = "netdoc_collector.main:entrypoint"
+netdoc-collector = "netdoc_collector.main:main"
 
 
 # ---------------------------------------------------------------------------

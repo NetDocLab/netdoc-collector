@@ -551,10 +551,5 @@ def _run(on_crash: list[Callable[[], None]]) -> int:
     return 2 if failed_hosts or scan_crashed else 0
 
 
-def entrypoint() -> int:
-    """Execute the collector entry point from a console script."""
-    return main()
-
-
 if __name__ == '__main__':
     sys.exit(main())

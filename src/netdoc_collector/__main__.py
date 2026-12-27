@@ -2,6 +2,6 @@
 
 import sys
 
-from netdoc_collector.main import entrypoint
+from netdoc_collector.main import main
 
-sys.exit(entrypoint())
+sys.exit(main())
