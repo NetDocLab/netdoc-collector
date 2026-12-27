@@ -27,8 +27,8 @@ class MainLogCollector(logging.Handler):
     progress, including heartbeat and setup messages.
     """
 
-    def __init__(self, level: int = logging.INFO):
-        super().__init__(level=level)
+    def __init__(self):
+        super().__init__(level=logging.INFO)
         self.records: list[logging.LogRecord] = []
 
     def emit(self, record: logging.LogRecord) -> None:
@@ -51,8 +51,8 @@ class ThreadLogCollector(logging.Handler):
     processes one host synchronously from start to finish.
     """
 
-    def __init__(self, level=logging.INFO):
-        super().__init__(level=level)
+    def __init__(self):
+        super().__init__(level=logging.INFO)
         self.thread_id = threading.get_ident()
         self.records: list[logging.LogRecord] = []
 
@@ -62,13 +62,13 @@ class ThreadLogCollector(logging.Handler):
 
 
 @contextmanager
-def collect_task_logs(level: int = logging.INFO):
+def collect_task_logs():
     """Temporarily capture log records emitted by the calling thread.
 
     The current thread is marked as active for the duration of the context so
     that main log collection does not capture the same records twice.
     """
-    handler = ThreadLogCollector(level=level)
+    handler = ThreadLogCollector()
     root_logger = logging.getLogger()
     root_logger.addHandler(handler)
     _task_local.active = True
