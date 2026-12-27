@@ -11,15 +11,7 @@ class NetmikoHpComwarePlugin(BasePlugin):
     """Netmiko plugin for HP Comware devices."""
 
     @staticmethod
-    def commands(vrf=None) -> list[str]:
-        if vrf:
-            # VRF aware commands
-            return [
-                f'display arp vpn-instance {vrf}',
-                f'display ip vpn-instance instance-name {vrf}',
-                f'display ip routing-table vpn-instance {vrf}',
-            ]
-
+    def commands() -> list[str]:
         # Standard commands
         return [
             'display current-configuration',
