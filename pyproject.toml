@@ -23,7 +23,6 @@ dependencies = [
     "paramiko==4.0.0", # Required for legacy devices
     "PyYAML==6.0.3",
     "textfsm==2.1.0",
-    "psutil==7.2.2"
 ]
 license = "GPL-3.0-or-later"
 readme = "README.md"
