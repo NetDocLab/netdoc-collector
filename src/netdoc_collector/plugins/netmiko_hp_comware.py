@@ -1,7 +1,5 @@
 """Netmiko plugin for HP Comware devices."""
 
-import logging
-
 from nornir.core.task import Task
 
 from .base import BasePlugin
@@ -52,8 +50,9 @@ class NetmikoHpComwarePlugin(BasePlugin):
                 if parsed_output:
                     parsed_payload[cmd] = parsed_output
 
-        except Exception:
-            logging.error('Stopping collection on %s due to error', self.host_name)
+        except Exception as exc:
+            # Only the type: the message of a parser error may quote the configuration.
+            self.stop_collection(exc)
 
         # Return raw_payload
         if not raw_payload:

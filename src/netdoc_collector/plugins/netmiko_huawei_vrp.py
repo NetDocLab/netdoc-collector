@@ -1,7 +1,5 @@
 """Netmiko plugin for Huawei VRP devices."""
 
-import logging
-
 from nornir.core.task import Task
 
 from .base import BasePlugin
@@ -65,8 +63,9 @@ class NetmikoHuaweiVrpPlugin(BasePlugin):
                     if parsed_text:
                         parsed_payload[cmd] = parsed_text
 
-        except Exception:
-            logging.error('Stopping collection on %s due to error', self.host_name)
+        except Exception as exc:
+            # Only the type: the message of a parser error may quote the configuration.
+            self.stop_collection(exc)
 
         # Return raw_payload
         if not raw_payload:

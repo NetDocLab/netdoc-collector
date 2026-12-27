@@ -61,11 +61,18 @@ class BasePlugin(ABC):
         self.cmd_timeout: int = cmd_timeout
         self.throttle_commands: float = 0.2
         self.max_retries: int = 3
+        # Set when the collection stops early: the outputs collected so far are incomplete.
+        self.failed = False
 
         if report_path:
             # Create a per-host report directory when output capture is enabled.
             self.report_path = report_path / safe_filename(host_name)
             self.report_path.mkdir(exist_ok=True, parents=True)
+
+    def stop_collection(self, exc: Exception) -> None:
+        """Mark the host as failed because an error interrupted the collection."""
+        self.failed = True
+        logger.error('Stopping collection on %s due to %s', self.host_name, type(exc).__name__)
 
     @staticmethod
     def parse_netmiko_output(raw_text, platform, cmd) -> None | list:

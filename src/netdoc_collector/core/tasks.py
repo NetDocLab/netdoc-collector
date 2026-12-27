@@ -149,7 +149,7 @@ def discovery_task(
                 result = Result(
                     host=host,
                     result=netdoc_output,
-                    failed=task.results.failed or cancel_event.is_set(),
+                    failed=plugin.failed or task.results.failed or cancel_event.is_set(),
                 )
             except Exception as exc:
                 logging.exception('Discovery failed on host %s', host.name)
