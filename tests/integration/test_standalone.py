@@ -42,9 +42,7 @@ def mode(path) -> int:
     return path.stat().st_mode & 0o777
 
 
-@pytest.mark.parametrize(
-    'plugin', sorted(set(PLUGIN_REGISTRY) - {'netmiko:aruba:oscx:ssh', 'netmiko:cisco:xr:ssh'})
-)
+@pytest.mark.parametrize('plugin', sorted(PLUGIN_REGISTRY))
 def test_platform_is_collected_parsed_and_saved(run_collector, network, tmp_path, plugin):
     device_type, command, output, vrf_command = PLATFORMS[plugin]
     device = network.add('192.0.2.1', FakeDevice({command: output}))
@@ -96,11 +94,11 @@ def test_platform_is_collected_parsed_and_saved(run_collector, network, tmp_path
     assert mode(tmp_path / 'netdoc_collector.log') == 0o600
 
 
-@pytest.mark.parametrize('plugin', ['netmiko:aruba:oscx:ssh', 'netmiko:cisco:xr:ssh'])
-def test_plugin_alias_is_collected(run_collector, network, tmp_path, plugin):
-    device_type = 'aruba_oscx' if 'aruba' in plugin else 'cisco_xr'
+def test_backend_aoscx_device_type_is_translated(run_collector, network, tmp_path):
     network.add('192.0.2.1')
-    write_inventory(tmp_path, {'sw1': hostvars('192.0.2.1', plugin, device_type)})
+    write_inventory(
+        tmp_path, {'sw1': hostvars('192.0.2.1', 'netmiko:aruba:aoscx:ssh', 'aruba_oscx')}
+    )
 
     assert run_collector() == 0
 
