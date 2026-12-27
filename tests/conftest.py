@@ -4,7 +4,6 @@ from unittest.mock import MagicMock
 
 import pytest
 import yaml
-from nornir.core.task import AggregatedResult, MultiResult, Result
 
 from netdoc_collector.core.scanner import NetworkScanner
 from netdoc_collector.plugins.base import BasePlugin
@@ -725,24 +724,7 @@ PARSED_SHOW_INTERFACES = [
 ]
 
 
-def _fake_discovery_result(host_name: str, failed: bool = False) -> AggregatedResult:
-    """Build a minimal fake AggregatedResult, as if nr.run(discovery_task) had executed."""
-    agg = AggregatedResult('discovery_task')
-    multi = MultiResult('discovery_task')
-    multi.append(
-        Result(
-            host=MagicMock(name=host_name),
-            result=None if failed else {'raw_outputs': {}, 'parsed_outputs': {}},
-            failed=failed,
-        )
-    )
-    agg[host_name] = multi
-    return agg
-
-
-def _workdir(
-    tmp_path, url=None, token=None, dump_config=True, dump_secrets=True, dump_inventory=True
-):
+def _workdir(tmp_path, dump_config=True, dump_secrets=True, dump_inventory=True):
     config = {
         'cmd_timeout': 10,
         'output': './output',
@@ -750,10 +732,10 @@ def _workdir(
         'workers': 2,
         'inventory': './inventory.json',
         'backend': {
-            'url': url or 'http://localhost:8000/',
+            'url': 'http://localhost:8000/',
             'verify': False,
             'timeout': 120,
-            'token': token,
+            'token': None,
         },
     }
     secrets = {'credentials': {'label': 'default', 'username': 'admin', 'password': 'admin'}}
