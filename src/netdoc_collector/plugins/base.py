@@ -244,5 +244,5 @@ class BasePlugin(ABC):
             return
 
         # Write a text file.
-        with open(self.report_path / Path(f'{log_file}.raw'), 'w') as fh:
+        with open(self.report_path / Path(f'{log_file}.raw'), 'w', encoding='utf-8') as fh:
             fh.write(content)
