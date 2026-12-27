@@ -68,7 +68,7 @@ jobs:
         working-directory: netdoc-collector
       - name: make doc
         run: make doc
-        working-directory: netdoc-cli
+        working-directory: netdoc-collector
   unit-test:
     needs: lint
     runs-on: ubuntu-24.04
