@@ -27,20 +27,21 @@ def send_collector_heartbeat(
     name: str,
     version: str,
     stop_event: Event,
+    cancel_event: Event,
     interval: int = 30,
 ) -> None:
     """Send periodic collector heartbeats until shutdown is requested.
 
     Runs in a dedicated background thread until stop_event is set. Any
-    communication failure stops the heartbeat and requests shutdown by setting
-    the shared stop event.
+    communication failure stops the heartbeat and aborts the run, so that the
+    job is closed as failed.
     """
     while not stop_event.is_set():
         try:
             collector_client.collectors_heartbeat(name=name, version=version)
         except Exception:
             logging.exception('Collector heartbeat failed')
-            stop_event.set()
+            _abort_run(cancel_event, stop_event)
             return
         stop_event.wait(interval)
 

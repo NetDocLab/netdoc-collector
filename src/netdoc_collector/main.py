@@ -267,7 +267,7 @@ def _run(on_crash: list[Callable[[], None]]) -> int:
             logging.getLogger().removeHandler(job_log_collector)
             return 11
 
-        # Periodically send a collector heartbeat; stop_event is set on failure.
+        # Periodically send a collector heartbeat; a failure aborts the run.
         heartbeat_thread = Thread(
             target=send_collector_heartbeat,
             kwargs={
@@ -275,6 +275,7 @@ def _run(on_crash: list[Callable[[], None]]) -> int:
                 'name': collector_name,
                 'version': collector_version,
                 'stop_event': stop_event,
+                'cancel_event': cancel_event,
             },
             daemon=True,
             name='heartbeat',

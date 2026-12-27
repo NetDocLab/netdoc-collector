@@ -53,7 +53,7 @@ closed as failed, or as cancelled when the backend had asked to cancel it. After
 further command is sent to the devices.
 
 If the results of a device cannot be pushed, the run is aborted: no other device is collected or
-pushed, and the job is closed as failed.
+pushed, and the job is closed as failed. The same happens if a heartbeat fails.
 
 Prefer `NETDOC_TOKEN` or `config.yaml` to `--token`,
 because command-line arguments are visible to other local users. Use an `https://` URL: the token and

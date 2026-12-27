@@ -3,6 +3,7 @@
 import logging
 import os
 import uuid
+from threading import Event
 from unittest.mock import patch
 
 import pytest
@@ -288,6 +289,35 @@ class TestCollectorManaged:
             assert self._run_collector(monkeypatch, tmp_path) == 9
 
         assert 'Push failed for host' in caplog.text
+        job = DiscoveryJob.objects.unfiltered().get(pk=self.JOB.pk)
+        assert job.status == DiscoveryJob.JobStatusEnum.FAILED
+
+    @patch('netdoc_collector.core.tasks.get_plugin')
+    def test_job_is_failed_when_a_heartbeat_fails(
+        self, mock_get_plugin, tmp_path, monkeypatch, caplog
+    ):
+        collecting = Event()
+
+        class WaitingPlugin(FakeVendorPlugin):
+            def collect(self, task) -> dict:
+                collecting.set()
+                assert self.cancel_event.wait(10)
+                return super().collect(task)
+
+        def heartbeat(*_args, **_kwargs):
+            # The first call validates the token, the second one fails during the collection.
+            if mock_heartbeat.call_count > 1:
+                collecting.wait(10)
+                raise NetDocError('unreachable')
+
+        mock_get_plugin.side_effect = lambda **kwargs: WaitingPlugin(**kwargs)
+
+        with patch.object(
+            NetDocSyncClient, 'collectors_heartbeat', side_effect=heartbeat
+        ) as mock_heartbeat:
+            assert self._run_collector(monkeypatch, tmp_path) == 9
+
+        assert 'Collector heartbeat failed' in caplog.text
         job = DiscoveryJob.objects.unfiltered().get(pk=self.JOB.pk)
         assert job.status == DiscoveryJob.JobStatusEnum.FAILED
 
