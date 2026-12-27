@@ -90,6 +90,7 @@ def discovery_task(
     claim_token: str | None,
     idempotency_key: str | None,
     cancel_event: Event,
+    stop_event: Event,
     cmd_timeout: int | None = None,
 ) -> Result:
     """Execute discovery for a single host and push results in managed mode.
@@ -110,6 +111,7 @@ def discovery_task(
         idempotency_key: job idempotency key (managed mode only).
         cancel_event: shared event set when the backend reports the job as
             cancelling.
+        stop_event: shared event set when the job must be closed as failed.
         cmd_timeout: optional per-command timeout override.
 
     Returns:
@@ -181,6 +183,7 @@ def discovery_task(
                 result=result,
                 task_logs=task_logs,
                 cancel_event=cancel_event,
+                stop_event=stop_event,
             )
 
     return result
@@ -233,11 +236,13 @@ def _push_discovered_device(
     result: Result,
     task_logs: list[logging.LogRecord],
     cancel_event: Event,
+    stop_event: Event,
 ) -> None:
     """Push raw and parsed outputs plus task logs for a single host.
 
-    Failures are logged but do not raise. A push failure must not overwrite the
-    result already computed for the host.
+    A failed push aborts the whole run: it is logged, and both events are set so
+    that no other host is collected or pushed and the job is closed as failed.
+    It does not raise, to keep the result already computed for the host.
 
     If the backend reports the job status as cancelling, the shared event is
     set so that other in-flight or pending tasks stop promptly.
@@ -252,7 +257,12 @@ def _push_discovered_device(
         task_logs: log records captured while processing this host.
         cancel_event: shared event set when the backend reports that the job is
             being cancelled.
+        stop_event: shared event set when the job must be closed as failed.
     """
+    if stop_event.is_set():
+        logging.warning("Not pushing host '%s': the run has been aborted", host.name)
+        return
+
     try:
         payload = {
             'raw_payload': result.result,
@@ -285,3 +295,15 @@ def _push_discovered_device(
             e.status_code,
             e.detail,
         )
+        _abort_run(cancel_event, stop_event)
+    except Exception as e:
+        # Only the type: the message may quote the payload, which holds configurations.
+        logging.error("Push failed for host '%s': %s", host.name, type(e).__name__)
+        _abort_run(cancel_event, stop_event)
+
+
+def _abort_run(cancel_event: Event, stop_event: Event) -> None:
+    """Stop the collection on all hosts, so that the job is closed as failed."""
+    logging.error('Aborting the run: the job will be closed as failed')
+    stop_event.set()
+    cancel_event.set()

@@ -13,6 +13,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from dataclasses import dataclass, field
 from ipaddress import IPv4Network
 from pathlib import Path
+from threading import Event
 from typing import Any
 
 from netdoc_sdk.client import NetDocSyncClient
@@ -101,6 +102,7 @@ class NetworkScanner:
         excluded_addresses: list[str] | None = None,
         idempotency_key: str | None = None,
         job_id: str | None = None,
+        stop_event: Event | None = None,
     ) -> None:
         self.cancel_event = cancel_event
         self.cmd_timeout = cmd_timeout
@@ -116,6 +118,7 @@ class NetworkScanner:
         self.excluded_addresses = excluded_addresses or []
         self.idempotency_key = idempotency_key
         self.job_id = job_id
+        self.stop_event = stop_event or Event()
 
     def _check_port(self, ip: str, port: int) -> bool:
         """Return True when the TCP port is open on the given host."""
@@ -250,6 +253,7 @@ class NetworkScanner:
                 idempotency_key=self.idempotency_key,
                 claim_token=self.claim_token,
                 cancel_event=self.cancel_event,
+                stop_event=self.stop_event,
             )
             # Plugins can return partial output after a command subtask fails.
             # Include those failures instead of inspecting only the parent result.

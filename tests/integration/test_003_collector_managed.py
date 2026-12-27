@@ -14,6 +14,8 @@ from apps.inventory.models import CanonicalDevice, Device, Site
 from conftest import FailingVendorPlugin, FakeVendorPlugin, _workdir
 from django.contrib.auth import get_user_model
 from django.db import connection
+from netdoc_sdk.client import NetDocSyncClient
+from netdoc_sdk.exceptions import NetDocError
 from nornir.core.plugins.inventory import InventoryPluginRegister
 from rest_framework.authtoken.models import Token
 
@@ -273,6 +275,21 @@ class TestCollectorManaged:
         assert self._run_collector(monkeypatch, tmp_path) == 0
 
         assert RawOutput.objects.count() == 1
+
+    @patch('netdoc_collector.core.tasks.get_plugin')
+    def test_job_is_failed_when_a_push_fails(self, mock_get_plugin, tmp_path, monkeypatch, caplog):
+        mock_get_plugin.side_effect = lambda **kwargs: FakeVendorPlugin(**kwargs)
+
+        with patch.object(
+            NetDocSyncClient,
+            'discovery_jobs_push_discovered_device',
+            side_effect=NetDocError('rejected', 400),
+        ):
+            assert self._run_collector(monkeypatch, tmp_path) == 9
+
+        assert 'Push failed for host' in caplog.text
+        job = DiscoveryJob.objects.unfiltered().get(pk=self.JOB.pk)
+        assert job.status == DiscoveryJob.JobStatusEnum.FAILED
 
     def test_unreachable_backend(self, tmp_path, monkeypatch):
         self.URL = 'http://127.0.0.1:1'

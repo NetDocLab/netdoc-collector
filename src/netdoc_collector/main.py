@@ -218,7 +218,8 @@ def _run(on_crash: list[Callable[[], None]]) -> int:
         logger.warning('Signal %d received', signum)
         if job_id and claim_token:
             job_logs = job_log_collector.drain() if job_log_collector else []
-            final_status = 'cancelled' if cancel_event.is_set() else 'failed'
+            cancelled = cancel_event.is_set() and not stop_event.is_set()
+            final_status = 'cancelled' if cancelled else 'failed'
             try:
                 mark_job_as_completed(
                     client,
@@ -419,6 +420,7 @@ def _run(on_crash: list[Callable[[], None]]) -> int:
             excluded_addresses=excluded_addresses,
             idempotency_key=idempotency_key,
             job_id=job_id,
+            stop_event=stop_event,
         )
         logger.info('Starting scan with %d workers in the background', scan_workers)
         scan_executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix='scan')
@@ -463,6 +465,7 @@ def _run(on_crash: list[Callable[[], None]]) -> int:
         idempotency_key=idempotency_key,
         claim_token=claim_token,
         cancel_event=cancel_event,
+        stop_event=stop_event,
     )
     static_inventory_total = len(results.values())
     static_inventory_failed = sum(1 for r in results.values() if r.failed)
@@ -506,13 +509,18 @@ def _run(on_crash: list[Callable[[], None]]) -> int:
     failed_hosts = static_inventory_failed + scan_failed_hosts
     logger.info('Discovery completed on %i/%i hosts overall', completed_hosts, total_hosts)
 
+    # Set by a failed heartbeat or push. Read it before stopping the threads, which sets it.
+    aborted = stop_event.is_set()
+
     # Clean older outputs.
     cleanup_old_snapshots(output_dir, retention)
 
     # Close the job in managed mode.
     if client and job_id and claim_token:
         # Close the job.
-        if cancel_event.is_set():
+        if aborted:
+            final_status = 'failed'
+        elif cancel_event.is_set():
             final_status = 'cancelled'
         elif scan_crashed or (total_hosts > 0 and completed_hosts == 0):
             # Either the scan phase itself crashed (not just individual
@@ -547,6 +555,8 @@ def _run(on_crash: list[Callable[[], None]]) -> int:
     # and the scan-triggered discovery phase (scan_future.result() above)
     # have completed.
     _stop_background_threads(background_threads, stop_event)
+    if aborted:
+        return 9
     return 2 if failed_hosts or scan_crashed else 0
 
 

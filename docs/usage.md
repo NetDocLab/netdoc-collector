@@ -52,6 +52,9 @@ Each run claims at most one job and then exits. If the run crashes or is interru
 closed as failed, or as cancelled when the backend had asked to cancel it. After a cancellation, no
 further command is sent to the devices.
 
+If the results of a device cannot be pushed, the run is aborted: no other device is collected or
+pushed, and the job is closed as failed.
+
 Prefer `NETDOC_TOKEN` or `config.yaml` to `--token`,
 because command-line arguments are visible to other local users. Use an `https://` URL: the token and
 the job credentials are sent over this connection.
@@ -182,7 +185,7 @@ only. The log is written to `netdoc_collector.log` in the current directory.
 | 5 | Invalid network |
 | 6 | No credentials for the scanner |
 | 7 | The job cannot be claimed |
-| 9 | The heartbeat failed while starting |
+| 9 | The run was aborted: a push or a heartbeat failed |
 | 10 | The job cannot be closed |
 | 11 | The first heartbeat failed |
 | 12 | Invalid inventory |
