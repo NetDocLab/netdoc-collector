@@ -63,7 +63,7 @@ class NetmikoCiscoNxosPlugin(BasePlugin):
             'show l2route evpn mac-ip all',
             'show lacp neighbor',
             'show lldp neighbors detail',
-            # "show logging",
+            'show logging last 100',
             'show mac address-table dynamic',
             'show nve interface',
             'show nve peers',
