@@ -41,6 +41,12 @@ netdoc-collector -i inventory.json -o ./output -w 10
 To load the results into a backend later, for example from an isolated network, move the output
 directory and run `netdoc import` (from netdoc-cli).
 
+A device whose collection fails has `raw_payload: null` in its metadata file. The outputs collected
+before the failure are still in its directory.
+
+Devices that are not yet known to the backend (no `netdoc_id`) can be imported only if
+`ansible_host` is an IP address.
+
 ## Managed mode
 
 ```bash
@@ -48,9 +54,12 @@ export NETDOC_TOKEN="<your-api-token>"
 netdoc-collector --url https://netdoc.example.com
 ```
 
-Each run claims at most one job and then exits. If the run crashes or is interrupted, the job is
-closed as failed, or as cancelled when the backend had asked to cancel it. After a cancellation, no
+Each run claims at most one job and then exits. If the run crashes or is interrupted (Ctrl+C,
+`SIGTERM`, or a closed terminal), the job is closed as failed, or as cancelled when the backend had asked to cancel it. After a cancellation, no
 further command is sent to the devices.
+
+A device whose collection stops early (for example a lost session) is reported as failed. Use
+`nohup` to keep a run alive after the terminal is closed.
 
 If the results of a device cannot be pushed, the run is aborted: no other device is collected or
 pushed, and the job is closed as failed. The same happens if a heartbeat fails.
@@ -79,16 +88,20 @@ backend:
 
 ### secrets.yaml
 
-Used by the scanner. `secret` is the optional enable password; `id` is stored in the inventory to
-record which credential worked.
+Used by the scanner. `username` and `password` are required, `secret` is the optional enable
+password, `label` names the credential in the log, and `id` is stored in the inventory to record
+which credential worked. To load the results into a backend later, `id` must be the ID of the same
+credential in the backend.
 
 ```yaml
 credentials:
-  - id: admin
+  - id: 3f0c2a9e-5d6b-4a57-9a3e-2b1f6c8d4e10
+    label: admin
     username: admin
     password: Passw0rd!
     secret: enable_secret
-  - id: readonly
+  - id: 8b4e1d72-0c3a-4f9b-a1d5-7e2c9b6f3a48
+    label: readonly
     username: readonly
     password: read0nly
 ```
@@ -164,8 +177,8 @@ only. The log is written to `netdoc_collector.log` in the current directory.
 ## Security notes
 
 - `inventory.json` holds passwords in clear text. The collector creates it, the log and the snapshots
-  readable by their owner only. Protect `secrets.yaml` and `config.yaml` the same way
-  (`chmod 600`) and keep them out of version control.
+  readable by their owner only. Protect `secrets.yaml`, `config.yaml` and an inventory written by
+  hand the same way (`chmod 600`) and keep them out of version control.
 - `config.yaml` is read from the current directory unless `-c` is given. It sets the backend URL,
   which receives the API token (also the one from `NETDOC_TOKEN`), and can disable TLS verification.
   Run the collector only from a directory you trust.
