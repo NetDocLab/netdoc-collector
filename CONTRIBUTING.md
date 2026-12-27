@@ -8,7 +8,8 @@ and conventions used in this project.
 - Python `>=3.12, <3.14`
 - [Poetry](https://python-poetry.org/)
 - Go, used by pre-commit to build `yamlfmt`
-- For integration tests: PostgreSQL and access to the `NetDocLab/netdoc` backend repository
+- Access to the `NetDocLab/netdoc` backend repository
+- For integration tests: PostgreSQL
 
 ## Local setup
 
@@ -37,9 +38,9 @@ poetry run pre-commit install --hook-type commit-msg
 │   ├── plugins/           # One module per platform, plus base and dispatcher
 │   └── ntc_templates/     # Vendored from networktocode/ntc-templates (make update)
 ├── tests/
-│   ├── conftest.py        # Fake plugins and shared fixtures
-│   ├── unit/              # No running backend or database needed
-│   └── integration/       # Against a live backend
+│   ├── conftest.py        # Fixtures shared by all tests
+│   ├── unit/              # Startup, arguments, configuration, plugin loading
+│   └── integration/       # The whole chain, with simulated devices
 ├── docs/                  # MkDocs pages
 ├── .github/workflows/
 │   ├── ci.yml             # Runs on every pull request
@@ -52,8 +53,7 @@ poetry run pre-commit install --hook-type commit-msg
 
 1. Create a branch named after the change, for example `fix/scanner-timeout`.
 2. Keep the change small and focused, with one logical change per commit.
-3. Add or update tests. Tests never connect to real devices: use the fake plugins in
-   `tests/conftest.py`.
+3. Add or update tests. Tests never connect to real devices (see [Running tests](#running-tests)).
 4. Run `make lint`, `make unit-test` and `make doc`.
 5. Open a pull request against `main`. CI needs repository secrets, so it cannot pass on pull
    requests from forks.
@@ -75,12 +75,23 @@ is usually the module name, for example `fix(scanner): ...`.
 make unit-test
 make integration-test
 make test              # lint, unit and integration tests
-poetry run pytest tests/unit/test_002_scan.py -v
+poetry run pytest tests/integration/test_scanner.py -v
 ```
 
-Pytest loads the backend settings for every test, unit tests included, so these variables must be in
-the environment or in a `.env` file (values used by CI). Integration tests start the backend inside
-pytest and also need a PostgreSQL user allowed to create databases.
+Unit tests (`tests/unit`) cover only the skeleton: startup, arguments, configuration and plugin
+loading. They need no backend, database, network or device, and `make unit-test` fails below 40%
+coverage.
+
+Integration tests (`tests/integration`) run the command line from its input (inventory, networks or
+backend job) to its result (files, or the backend database). Only the device is simulated: the port
+check, Netmiko's autodetection and the connection (`tests/integration/conftest.py`). Nornir, the
+plugins and the parsers are the real ones. Sample outputs are in
+`tests/integration/device_outputs.py` and must be anonymous: use documentation addresses
+(`192.0.2.0/24`) and invented serial numbers.
+
+Integration tests start the backend inside pytest, so they need these variables in the environment or
+in a `.env` file (values used by CI), and a PostgreSQL user allowed to create databases. Add
+`--reuse-db` to skip the database creation on the next run.
 
 ```bash
 DB_NAME=netdoc_db
@@ -109,7 +120,9 @@ changed; in CI it only checks. Ruff and mypy are configured in `pyproject.toml`,
 | `markdownlint` | Markdown linting |
 | `yamlfmt` | YAML formatting |
 
-CI also runs Snyk on the dependencies.
+On pull requests, CI runs `make lint` and `make doc`, then the unit tests, the integration tests and
+Snyk on the dependencies. It checks out the `main` branch of netdoc-sdk, which may be newer than the
+release allowed by `pyproject.toml`.
 
 ## Documentation
 
