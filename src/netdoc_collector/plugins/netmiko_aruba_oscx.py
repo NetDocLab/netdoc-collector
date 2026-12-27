@@ -11,15 +11,7 @@ class NetmikoArubaOscxPlugin(BasePlugin):
     """Netmiko plugin for Aruba AOSCX devices."""
 
     @staticmethod
-    def commands(vrf=None) -> list[str]:
-        if vrf:
-            # VRF aware commands
-            return [
-                f'display arp vpn-instance {vrf}',
-                f'display ip vpn-instance instance-name {vrf}',
-                f'display ip routing-table vpn-instance {vrf}',
-            ]
-
+    def commands() -> list[str]:
         # Standard commands
         return [
             'show system',
@@ -54,16 +46,6 @@ class NetmikoArubaOscxPlugin(BasePlugin):
                     raw_payload[cmd] = raw_output
                 if parsed_output:
                     parsed_payload[cmd] = parsed_output
-
-            # Running VRF aware commands
-            vrfs = ['default'] + [vrf['name'] for vrf in parsed_payload.get('show vrf', [])]
-            for vrf in vrfs:
-                for cmd in self.commands(vrf=vrf):
-                    raw_text, parsed_text = self.run_netmiko_cmd(task, netmiko_device_type, cmd)
-                    if raw_text is not None:
-                        raw_payload[cmd] = raw_text
-                    if parsed_text:
-                        parsed_payload[cmd] = parsed_text
 
         except Exception:
             logging.error('Stopping collection on %s due to error', self.host_name)
