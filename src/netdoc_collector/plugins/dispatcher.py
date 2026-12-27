@@ -35,8 +35,6 @@ PLUGIN_REGISTRY: dict[str, type[BasePlugin]] = {
     'netmiko:hp:procurve:telnet': NetmikoHpProcurvePlugin,
     'netmiko:huawei:vrp:ssh': NetmikoHuaweiVrpPlugin,
     'netmiko:linux::ssh': NetmikoLinuxAnyPlugin,
-    # 'netdoc:panw:ngfw:https': NetDocPanwNgfwHttpslugin,
-    # 'netdoc:vmware:vsphere:https': NetDocVmwareVsphereHttpsPlugin,
 }
 
 
@@ -55,8 +53,7 @@ def get_plugin(plugin: str, *args: Any, **kwargs: Any) -> BasePlugin:
     plugin_cls = PLUGIN_REGISTRY.get(plugin)
 
     if plugin_cls is None:
-        for plugin_key, plugin_class in PLUGIN_REGISTRY.items():
-            logging.debug('Registered plugin %s=%s', plugin_key, plugin_class)
+        logging.debug('Registered plugins: %s', ', '.join(PLUGIN_REGISTRY))
         raise ValueError(f"No plugin registered for plugin='{plugin}'")
 
     return plugin_cls(*args, **kwargs)

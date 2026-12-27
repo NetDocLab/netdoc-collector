@@ -3,6 +3,7 @@
 import logging
 import os
 import uuid
+from threading import Event
 from unittest.mock import patch
 
 import pytest
@@ -14,6 +15,8 @@ from apps.inventory.models import CanonicalDevice, Device, Site
 from conftest import FailingVendorPlugin, FakeVendorPlugin, _workdir
 from django.contrib.auth import get_user_model
 from django.db import connection
+from netdoc_sdk.client import NetDocSyncClient
+from netdoc_sdk.exceptions import NetDocError
 from nornir.core.plugins.inventory import InventoryPluginRegister
 from rest_framework.authtoken.models import Token
 
@@ -240,6 +243,81 @@ class TestCollectorManaged:
 
         assert self._run_collector(monkeypatch, tmp_path) == 5
 
+        job = DiscoveryJob.objects.unfiltered().get(pk=self.JOB.pk)
+        assert job.status == DiscoveryJob.JobStatusEnum.FAILED
+
+    @patch('netdoc_collector.core.tasks.get_plugin')
+    def test_job_is_failed_on_unexpected_error(self, mock_get_plugin, tmp_path, monkeypatch):
+        """The backend allows one open job: a crash must not leave it claimed."""
+        mock_get_plugin.side_effect = lambda **kwargs: FakeVendorPlugin(**kwargs)
+
+        with (
+            patch(
+                'netdoc_collector.main.cleanup_old_snapshots', side_effect=PermissionError('nope')
+            ),
+            pytest.raises(PermissionError),
+        ):
+            self._run_collector(monkeypatch, tmp_path)
+
+        job = DiscoveryJob.objects.unfiltered().get(pk=self.JOB.pk)
+        assert job.status == DiscoveryJob.JobStatusEnum.FAILED
+
+    @patch('netdoc_collector.core.tasks.get_plugin')
+    def test_empty_log_message_is_not_pushed(self, mock_get_plugin, tmp_path, monkeypatch):
+        """The backend rejects a whole request because of one empty log message."""
+
+        class SilentLogPlugin(FakeVendorPlugin):
+            def collect(self, task) -> dict:
+                logging.warning('')
+                return super().collect(task)
+
+        mock_get_plugin.side_effect = lambda **kwargs: SilentLogPlugin(**kwargs)
+
+        assert self._run_collector(monkeypatch, tmp_path) == 0
+
+        assert RawOutput.objects.count() == 1
+
+    @patch('netdoc_collector.core.tasks.get_plugin')
+    def test_job_is_failed_when_a_push_fails(self, mock_get_plugin, tmp_path, monkeypatch, caplog):
+        mock_get_plugin.side_effect = lambda **kwargs: FakeVendorPlugin(**kwargs)
+
+        with patch.object(
+            NetDocSyncClient,
+            'discovery_jobs_push_discovered_device',
+            side_effect=NetDocError('rejected', 400),
+        ):
+            assert self._run_collector(monkeypatch, tmp_path) == 9
+
+        assert 'Push failed for host' in caplog.text
+        job = DiscoveryJob.objects.unfiltered().get(pk=self.JOB.pk)
+        assert job.status == DiscoveryJob.JobStatusEnum.FAILED
+
+    @patch('netdoc_collector.core.tasks.get_plugin')
+    def test_job_is_failed_when_a_heartbeat_fails(
+        self, mock_get_plugin, tmp_path, monkeypatch, caplog
+    ):
+        collecting = Event()
+
+        class WaitingPlugin(FakeVendorPlugin):
+            def collect(self, task) -> dict:
+                collecting.set()
+                assert self.cancel_event.wait(10)
+                return super().collect(task)
+
+        def heartbeat(*_args, **_kwargs):
+            # The first call validates the token, the second one fails during the collection.
+            if mock_heartbeat.call_count > 1:
+                collecting.wait(10)
+                raise NetDocError('unreachable')
+
+        mock_get_plugin.side_effect = lambda **kwargs: WaitingPlugin(**kwargs)
+
+        with patch.object(
+            NetDocSyncClient, 'collectors_heartbeat', side_effect=heartbeat
+        ) as mock_heartbeat:
+            assert self._run_collector(monkeypatch, tmp_path) == 9
+
+        assert 'Collector heartbeat failed' in caplog.text
         job = DiscoveryJob.objects.unfiltered().get(pk=self.JOB.pk)
         assert job.status == DiscoveryJob.JobStatusEnum.FAILED
 

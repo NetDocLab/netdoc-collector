@@ -32,6 +32,9 @@ if TYPE_CHECKING:
 
 logger = logging.getLogger(__name__)
 
+# VRF names come from devices and are inserted into commands.
+_VRF_NAME = re.compile(r'[\w.:+@#=-]+')
+
 
 class BasePlugin(ABC):
     """Abstract base class for a NetDoc vendor/platform plugin."""
@@ -89,11 +92,24 @@ class BasePlugin(ABC):
 
         return None
 
+    def vrf_names(self, parsed_payload: dict, command: str, key: str = 'name') -> list[str]:
+        """Return 'default' followed by the other VRFs found in the output of command.
+
+        Names with unexpected characters are skipped, as they are inserted into commands.
+        """
+        names = ['default']
+        for vrf in parsed_payload.get(command, []):
+            name = vrf[key]
+            if not _VRF_NAME.fullmatch(name):
+                logger.warning('Skipping VRF %r on %s: unexpected name', name, self.host_name)
+            elif name not in names:
+                names.append(name)
+        return names
+
     @staticmethod
     def slugify(text: str) -> str:
         """Normalize text into a slug suitable for filenames."""
         text = text.lower().strip()
-        text = text.strip()
         text = re.sub(r'[^\w\s-]', '', text)
         text = re.sub(r'[\s_-]+', '-', text)
         text = re.sub(r'^-+|-+$', '', text)
@@ -115,6 +131,9 @@ class BasePlugin(ABC):
         Returns:
             tuple[str, None | list]: raw output and parsed structured output.
         """
+        if self.cancel_event and self.cancel_event.is_set():
+            raise RuntimeError(f'Job canceled: not running {cmd} on {self.host_name}')
+
         logger.info('Running netmiko command %s on %s', cmd, self.host_name)
 
         try:
@@ -179,6 +198,21 @@ class BasePlugin(ABC):
             time.sleep(self.throttle_commands)
 
         return raw_text, parsed_text
+
+    def run_with_aaa_retry(
+        self, task: Task, platform, cmd
+    ) -> tuple[str, None | list] | tuple[None, None]:
+        """Run a command, retrying while the device answers with an AAA authorization error.
+
+        Returns:
+            tuple: as run_netmiko_cmd, or (None, None) when every attempt failed.
+        """
+        for _ in range(self.max_retries):
+            raw_output, parsed_output = self.run_netmiko_cmd(task, platform, cmd)
+            if raw_output is not None and 'AAA authorization failed' not in raw_output:
+                return raw_output, parsed_output
+            logger.error('AAA authorization error running %s on %s', cmd, self.host_name)
+        return None, None
 
     def write_output(self, content, log) -> None:
         """Write raw or structured command output to the report path.

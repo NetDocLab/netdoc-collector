@@ -3,8 +3,10 @@
 import json
 import logging
 import os
+import signal
 from unittest.mock import patch
 
+import pytest
 from conftest import FakeVendorPlugin, _workdir
 
 from netdoc_collector.main import main as netdoc_collector_main
@@ -58,3 +60,25 @@ class TestCollectorStandalone:
         assert len(directories) == 1
         assert os.path.isdir(directories[0] / '10.0.0.1')
         assert os.path.isfile(directories[0] / '10.0.0.1' / 'show-version.raw')
+
+    @patch('netdoc_collector.core.tasks.get_plugin')
+    def test_collector_interrupted(self, mock_get_plugin, tmp_path, monkeypatch):
+        _workdir(tmp_path)
+
+        class InterruptedPlugin(FakeVendorPlugin):
+            def collect(self, task) -> dict:
+                signal.raise_signal(signal.SIGINT)
+                return super().collect(task)
+
+        mock_get_plugin.side_effect = lambda **kwargs: InterruptedPlugin(**kwargs)
+        monkeypatch.chdir(tmp_path)
+        monkeypatch.delenv('NETDOC_TOKEN', raising=False)
+        previous = signal.getsignal(signal.SIGINT)
+
+        try:
+            with patch('sys.argv', ['collector']), pytest.raises(SystemExit) as exit_info:
+                netdoc_collector_main()
+        finally:
+            signal.signal(signal.SIGINT, previous)
+
+        assert exit_info.value.code == 1

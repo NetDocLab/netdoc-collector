@@ -13,7 +13,7 @@
 | `-n`, `--network` | scanner | | | IPv4 network to scan, in CIDR notation; repeatable |
 | `-i`, `--inventory` | scanner, stand-alone | `inventory` | `inventory.json` | Inventory file |
 | `-s`, `--secrets` | scanner | | `secrets.yaml` | Credentials file |
-| `-T`, `--timeout` | managed | `backend.timeout` | `1200000` | Timeout of backend requests, in seconds |
+| `-T`, `--timeout` | managed | `backend.timeout` | `300` | Timeout of backend requests, in seconds |
 | `-u`, `--url` | managed | `backend.url` | `http://localhost:8000` | Backend URL |
 | `--token` | managed | `backend.token` | | API token of a collector user |
 | `--insecure` | managed | `backend.insecure` | off | Do not verify the backend TLS certificate |
@@ -29,7 +29,8 @@ netdoc-collector -s secrets.yaml -n 192.0.2.0/24 -n 198.51.100.0/24
 
 The scanner checks TCP ports 22, 23, 80 and 443. Only hosts with SSH open are identified: each
 credential is tried in turn until one works, then Netmiko detects the device type. The devices found
-are merged into the inventory file.
+are merged into the inventory file. A file that
+is not valid JSON is renamed to `<inventory>.invalid` and replaced.
 
 ## Stand-alone mode
 
@@ -38,7 +39,7 @@ netdoc-collector -i inventory.json -o ./output -w 10
 ```
 
 To load the results into a backend later, for example from an isolated network, move the output
-directory and use `netdoc-cli import`.
+directory and run `netdoc import` (from netdoc-cli).
 
 ## Managed mode
 
@@ -47,7 +48,14 @@ export NETDOC_TOKEN="<your-api-token>"
 netdoc-collector --url https://netdoc.example.com
 ```
 
-Each run claims at most one job and then exits. Prefer `NETDOC_TOKEN` or `config.yaml` to `--token`,
+Each run claims at most one job and then exits. If the run crashes or is interrupted, the job is
+closed as failed, or as cancelled when the backend had asked to cancel it. After a cancellation, no
+further command is sent to the devices.
+
+If the results of a device cannot be pushed, the run is aborted: no other device is collected or
+pushed, and the job is closed as failed. The same happens if a heartbeat fails.
+
+Prefer `NETDOC_TOKEN` or `config.yaml` to `--token`,
 because command-line arguments are visible to other local users. Use an `https://` URL: the token and
 the job credentials are sent over this connection.
 
@@ -118,6 +126,9 @@ An Ansible-style JSON inventory, the same format the backend returns. `netdoc_pl
 }
 ```
 
+VRF-specific commands are run on Cisco IOS, NX-OS and XR, Huawei VRP and Linux. A VRF whose name
+contains characters other than letters, digits and `_.:+@#=-` is skipped.
+
 ### Supported platforms
 
 | `netdoc_plugin` | `netmiko_device_type` | Found by the scanner |
@@ -174,7 +185,7 @@ only. The log is written to `netdoc_collector.log` in the current directory.
 | 5 | Invalid network |
 | 6 | No credentials for the scanner |
 | 7 | The job cannot be claimed |
-| 9 | The heartbeat failed while starting |
+| 9 | The run was aborted: a push or a heartbeat failed |
 | 10 | The job cannot be closed |
 | 11 | The first heartbeat failed |
 | 12 | Invalid inventory |

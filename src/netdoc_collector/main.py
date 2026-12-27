@@ -6,9 +6,9 @@ executes discovery tasks, and optionally pushes the resulting data to the
 NetDoc backend in managed mode. Collector can run either in stand-alone or
 managed mode.
 
-Stand-alone mode: Scan and discovery are two distinct, phases when running
-in stand-alone mode. The --network parameter force collector to scan networks
-and update (merge) the inventory file. Without the --network paramter the collector
+Stand-alone mode: scan and discovery are two distinct phases when running
+in stand-alone mode. The --network parameter forces the collector to scan networks
+and update (merge) the inventory file. Without the --network parameter the collector
 discovers the hosts included in the inventory file.
 
 Managed mode: the static-inventory discovery (nr.run() on job.inventory) and
@@ -31,6 +31,7 @@ import os
 import signal
 import socket
 import sys
+from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
 from importlib.metadata import version
@@ -78,7 +79,29 @@ def _stop_background_threads(threads: list[Thread], stop_event: Event) -> None:
 
 
 def main() -> int:
+    """Run the collector and fail the claimed job if the run crashes.
+
+    The backend allows only one open discovery job and has no job timeout, so a
+    job must never be left claimed.
+
+    Returns:
+        int: exit code, see _run().
+    """
+    on_crash: list[Callable[[], None]] = []
+    try:
+        return _run(on_crash)
+    except Exception:
+        logger.exception('Collector failed')
+        for close_job in on_crash:
+            close_job()
+        raise
+
+
+def _run(on_crash: list[Callable[[], None]]) -> int:
     """Parse CLI arguments and run the collector workflow.
+
+    Args:
+        on_crash: filled with the callback that fails the job, once it is claimed.
 
     Returns:
         int: exit code. Zero indicates success; non-zero values indicate
@@ -86,8 +109,6 @@ def main() -> int:
     """
 
     parser = argparse.ArgumentParser(description='NetDoc collector')
-
-    # Scanner
 
     # Stand-alone + managed mode
     parser.add_argument('-c', '--config', default='config.yaml', help='Path to config.yaml')
@@ -157,7 +178,7 @@ def main() -> int:
 
     # Reading arguments: managed mode
     backend_data = cfg.get('backend', {})
-    backend_timeout = args.timeout or backend_data.get('timeout') or 1200000
+    backend_timeout = args.timeout or backend_data.get('timeout') or 300
     backend_token = os.getenv('NETDOC_TOKEN') or args.token or backend_data.get('token')
     backend_url = args.url or backend_data.get('url', 'http://localhost:8000')
     backend_insecure = args.insecure or backend_data.get('insecure', False)
@@ -192,6 +213,35 @@ def main() -> int:
     scan_failed_hosts = 0
     scan_crashed = False
 
+    # Graceful shutdown in every mode: stop queued hosts and close the job, if any.
+    def _handle_signal(signum, frame) -> None:
+        logger.warning('Signal %d received', signum)
+        if job_id and claim_token:
+            job_logs = job_log_collector.drain() if job_log_collector else []
+            cancelled = cancel_event.is_set() and not stop_event.is_set()
+            final_status = 'cancelled' if cancelled else 'failed'
+            try:
+                mark_job_as_completed(
+                    client,
+                    id=job_id,
+                    claim_token=claim_token,
+                    status=final_status,
+                    logs=job_logs,
+                )
+            except NetDocError as exc:
+                logger.error('Failed to close job %s as %s: %s', job_id, final_status, exc.message)
+            except Exception:
+                logging.exception('Unexpected error closing job %s on signal', job_id)
+        # Nornir and the scanner wait for their threads on exit: stop queued hosts.
+        cancel_event.set()
+        if scan_executor is not None:
+            scan_executor.shutdown(wait=False, cancel_futures=True)
+        _stop_background_threads(background_threads, stop_event)
+        sys.exit(1)
+
+    signal.signal(signal.SIGINT, _handle_signal)
+    signal.signal(signal.SIGTERM, _handle_signal)
+
     # Evaluate whether runtime should use managed or stand-alone mode.
     if backend_url and backend_token:
         job_log_collector = MainLogCollector()
@@ -217,7 +267,7 @@ def main() -> int:
             logging.getLogger().removeHandler(job_log_collector)
             return 11
 
-        # Periodically send a collector heartbeat; stop_event is set on failure.
+        # Periodically send a collector heartbeat; a failure aborts the run.
         heartbeat_thread = Thread(
             target=send_collector_heartbeat,
             kwargs={
@@ -225,6 +275,7 @@ def main() -> int:
                 'name': collector_name,
                 'version': collector_version,
                 'stop_event': stop_event,
+                'cancel_event': cancel_event,
             },
             daemon=True,
             name='heartbeat',
@@ -284,7 +335,7 @@ def main() -> int:
         # Running in stand-alone mode.
         logger.info('Running in stand-alone mode (discovery)')
         try:
-            logger.info('Loading inventory file: %s)', inventory_file)
+            logger.info('Loading inventory file: %s', inventory_file)
             with open(inventory_file) as fh:
                 inventory = json.load(fh)
         except FileNotFoundError:
@@ -300,35 +351,9 @@ def main() -> int:
 
     if client:
         # Managed mode
-        # Register signal handlers for graceful shutdown
-        def _handle_signal(signum, frame) -> None:
-            logger.warning('Signal %d received', signum)
-            if job_id and claim_token:
-                job_logs = job_log_collector.drain() if job_log_collector else []
-                final_status = 'cancelled' if cancel_event.is_set() else 'failed'
-                try:
-                    mark_job_as_completed(
-                        client,
-                        id=job_id,
-                        claim_token=claim_token,
-                        status=final_status,
-                        logs=job_logs,
-                    )
-                except NetDocError as exc:
-                    logger.error(
-                        'Failed to close job %s as %s: %s', job_id, final_status, exc.message
-                    )
-                except Exception:
-                    logging.exception('Unexpected error closing job %s on signal', job_id)
-            # Nornir and the scanner wait for their threads on exit: stop queued hosts.
-            cancel_event.set()
-            if scan_executor is not None:
-                scan_executor.shutdown(wait=False, cancel_futures=True)
-            _stop_background_threads(background_threads, stop_event)
-            sys.exit(1)
-
         def _fail_job() -> None:
-            """Close the claimed job when the run cannot start."""
+            """Stop the scan and close the claimed job as failed."""
+            cancel_event.set()
             if job_id and claim_token:
                 try:
                     mark_job_as_completed(
@@ -341,9 +366,6 @@ def main() -> int:
                 except NetDocError as exc:
                     logger.error('Failed to close job %s: %s', job_id, exc.message)
             _stop_background_threads(background_threads, stop_event)
-
-        signal.signal(signal.SIGINT, _handle_signal)
-        signal.signal(signal.SIGTERM, _handle_signal)
 
         # Claim job
         try:
@@ -360,6 +382,7 @@ def main() -> int:
         job_id = job.id
         idempotency_key = job.idempotency_key
         claim_token = job.claim_token
+        on_crash.append(_fail_job)
         inventory = job.inventory
 
         # Network scan parameters
@@ -398,6 +421,7 @@ def main() -> int:
             excluded_addresses=excluded_addresses,
             idempotency_key=idempotency_key,
             job_id=job_id,
+            stop_event=stop_event,
         )
         logger.info('Starting scan with %d workers in the background', scan_workers)
         scan_executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix='scan')
@@ -406,8 +430,6 @@ def main() -> int:
     # Abort early if a heartbeat already failed during setup.
     if stop_event.is_set():
         logger.error('A background thread failed during setup; aborting.')
-        if scan_executor is not None:
-            scan_executor.shutdown(wait=False, cancel_futures=True)
         if client:
             _fail_job()
         return 9
@@ -423,11 +445,10 @@ def main() -> int:
             },
             logging={'enabled': False},
         )
-    except NetDocAnsibleInventoryError:
+    except (NetDocAnsibleInventoryError, AttributeError, KeyError, TypeError):
+        # The last three: JSON without the expected structure.
         # Never log the inventory itself: it holds passwords.
         logger.error('Invalid inventory')
-        if scan_executor is not None:
-            scan_executor.shutdown(wait=False, cancel_futures=True)
         if client:
             _fail_job()
         return 12
@@ -445,6 +466,7 @@ def main() -> int:
         idempotency_key=idempotency_key,
         claim_token=claim_token,
         cancel_event=cancel_event,
+        stop_event=stop_event,
     )
     static_inventory_total = len(results.values())
     static_inventory_failed = sum(1 for r in results.values() if r.failed)
@@ -477,7 +499,6 @@ def main() -> int:
             scan_completed_hosts,
             scan_completed_hosts + scan_failed_hosts,
         )
-        scanner.complete(hosts)
 
     # Combine the scan-triggered discovery phase (managed mode only) with
     # the static-inventory discovery phase above before deciding on the
@@ -489,13 +510,18 @@ def main() -> int:
     failed_hosts = static_inventory_failed + scan_failed_hosts
     logger.info('Discovery completed on %i/%i hosts overall', completed_hosts, total_hosts)
 
+    # Set by a failed heartbeat or push. Read it before stopping the threads, which sets it.
+    aborted = stop_event.is_set()
+
     # Clean older outputs.
     cleanup_old_snapshots(output_dir, retention)
 
     # Close the job in managed mode.
     if client and job_id and claim_token:
         # Close the job.
-        if cancel_event.is_set():
+        if aborted:
+            final_status = 'failed'
+        elif cancel_event.is_set():
             final_status = 'cancelled'
         elif scan_crashed or (total_hosts > 0 and completed_hosts == 0):
             # Either the scan phase itself crashed (not just individual
@@ -530,12 +556,9 @@ def main() -> int:
     # and the scan-triggered discovery phase (scan_future.result() above)
     # have completed.
     _stop_background_threads(background_threads, stop_event)
+    if aborted:
+        return 9
     return 2 if failed_hosts or scan_crashed else 0
-
-
-def entrypoint() -> int:
-    """Execute the collector entry point from a console script."""
-    return main()
 
 
 if __name__ == '__main__':

@@ -13,6 +13,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from dataclasses import dataclass, field
 from ipaddress import IPv4Network
 from pathlib import Path
+from threading import Event
 from typing import Any
 
 from netdoc_sdk.client import NetDocSyncClient
@@ -101,6 +102,7 @@ class NetworkScanner:
         excluded_addresses: list[str] | None = None,
         idempotency_key: str | None = None,
         job_id: str | None = None,
+        stop_event: Event | None = None,
     ) -> None:
         self.cancel_event = cancel_event
         self.cmd_timeout = cmd_timeout
@@ -116,6 +118,7 @@ class NetworkScanner:
         self.excluded_addresses = excluded_addresses or []
         self.idempotency_key = idempotency_key
         self.job_id = job_id
+        self.stop_event = stop_event or Event()
 
     def _check_port(self, ip: str, port: int) -> bool:
         """Return True when the TCP port is open on the given host."""
@@ -250,6 +253,7 @@ class NetworkScanner:
                 idempotency_key=self.idempotency_key,
                 claim_token=self.claim_token,
                 cancel_event=self.cancel_event,
+                stop_event=self.stop_event,
             )
             # Plugins can return partial output after a command subtask fails.
             # Include those failures instead of inspecting only the parent result.
@@ -266,10 +270,8 @@ class NetworkScanner:
         """Scan all configured networks and return discovered hosts.
 
         The scan runs concurrently and returns results sorted by IP address.
-        This call blocks until the scan phase is fully complete; the caller
-        is expected to run the discovery phase only after this method
-        returns, so the two phases stay strictly sequential (scan finishes
-        entirely, then discovery starts on its result).
+        In managed mode each identified host is also collected before this
+        method returns.
 
         Returns:
             List of HostResult for each discovered and identified host.
@@ -316,7 +318,7 @@ class NetworkScanner:
 
         Returns:
             Inventory dict in the same shape as the on-disk JSON format
-            produced by save_inventory().
+            written by complete().
         """
         inventory: dict[str, Any] = {
             '_meta': {'hostvars': {}},
@@ -341,51 +343,49 @@ class NetworkScanner:
         return inventory
 
     @classmethod
-    def complete(cls, hosts: list[HostResult], inventory_file: str | None = None) -> None:
-        """Complete a scan in both stand-alone and managed mode.
+    def complete(cls, hosts: list[HostResult], inventory_file: str) -> None:
+        """Save the scan results to the inventory file, in Ansible JSON format.
 
-        In stand-alonemode, inventory file is saved locally in standard Ansible JSON format.
-        If an inventory file already exists, the two files are merged.
-
-        In managed mode, data are uploaded to the backend.
+        If the file already exists, the two inventories are merged. Used in
+        stand-alone mode only: in managed mode, data are pushed during the scan.
 
         Args:
             hosts: discovered hosts to serialize.
-            inventory_file: path to the output JSON file (stand-alone mode).
+            inventory_file: path to the output JSON file.
         """
         inventory = cls.build_inventory(hosts)
-        if inventory_file:
-            current_inventory = {}
-            try:
-                logger.info('Loading inventory file: %s)', inventory_file)
-                with open(inventory_file) as fh:
-                    current_inventory = json.load(fh)
-            except FileNotFoundError:
-                logger.info('Inventory file not found: %s', inventory_file)
-            except json.JSONDecodeError:
-                logger.warning('Invalid JSON file: %s', inventory_file)
+        current_inventory = {}
+        try:
+            logger.info('Loading inventory file: %s', inventory_file)
+            with open(inventory_file) as fh:
+                current_inventory = json.load(fh)
+        except FileNotFoundError:
+            logger.info('Inventory file not found: %s', inventory_file)
+        except json.JSONDecodeError:
+            # Keep it: it is about to be overwritten and may be hand-edited.
+            backup = Path(f'{inventory_file}.invalid')
+            Path(inventory_file).replace(backup)
+            backup.chmod(0o600)
+            logger.warning('Invalid JSON file: %s, kept as %s', inventory_file, backup)
 
-            if current_inventory:
-                logger.info('Merging scan results to %s', inventory_file)
-                # Merging groups
-                merged_inventory = current_inventory | inventory
-                # Merging hosts
-                merged_hosts = (
-                    current_inventory.get('_meta', {}).get('hostvars', {})
-                    | inventory['_meta']['hostvars']
-                )
-                merged_inventory['_meta']['hostvars'] = merged_hosts
-                # Updating all group
-                merged_inventory['all']['hosts'] = sorted(
-                    merged_inventory['_meta']['hostvars'].keys()
-                )
-                cls._write_inventory(inventory_file, merged_inventory)
-                return
+        if current_inventory:
+            logger.info('Merging scan results to %s', inventory_file)
+            # Merging groups
+            merged_inventory = current_inventory | inventory
+            # Merging hosts
+            merged_hosts = (
+                current_inventory.get('_meta', {}).get('hostvars', {})
+                | inventory['_meta']['hostvars']
+            )
+            merged_inventory['_meta']['hostvars'] = merged_hosts
+            # Updating all group
+            merged_inventory['all']['hosts'] = sorted(merged_inventory['_meta']['hostvars'].keys())
+            cls._write_inventory(inventory_file, merged_inventory)
+            return
 
-            logger.info('Writing scan results to %s', inventory_file)
-            cls._write_inventory(inventory_file, inventory)
-            logger.info('Inventory saved to %s', inventory_file)
-        return
+        logger.info('Writing scan results to %s', inventory_file)
+        cls._write_inventory(inventory_file, inventory)
+        logger.info('Inventory saved to %s', inventory_file)
 
     @staticmethod
     def _write_inventory(inventory_file: str, inventory: dict[str, Any]) -> None:
@@ -401,9 +401,8 @@ class NetworkScanner:
 
         Only meaningful when the scanner ran with a client (managed mode),
         since that is the only case where _scan_host runs discovery
-        immediately for each identified host. Hosts with discovery_failed is
-        None (discovery not run, e.g. stand-alone scan) are excluded from
-        both counts.
+        immediately for each identified host. In a stand-alone scan every
+        host is counted as completed.
 
         Args:
             hosts: hosts returned by scan().
