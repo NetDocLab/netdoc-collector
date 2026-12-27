@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.9.9](https://github.com/NetDocLab/netdoc-collector/compare/v0.9.8...v0.9.9) (2026-12-27)
+
+
+### Bug Fixes
+
+* job handling, VRF collection and shutdown, from code review ([#83](https://github.com/NetDocLab/netdoc-collector/issues/83)) ([d61ffe6](https://github.com/NetDocLab/netdoc-collector/commit/d61ffe68dd74c93927c6defa60d267497a943221))
+
 ## [0.9.8](https://github.com/NetDocLab/netdoc-collector/compare/v0.9.7...v0.9.8) (2026-12-26)
 
 
