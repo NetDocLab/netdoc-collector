@@ -10,14 +10,16 @@ from netdoc_collector.plugins.dispatcher import PLUGIN_REGISTRY, get_plugin
 
 @pytest.mark.parametrize('name', PLUGIN_REGISTRY)
 def test_registered_plugin_is_loaded(name):
-    plugin = get_plugin(name, host_name='sw1', host_data={}, report_path=None)
+    plugin = get_plugin(name, host_name='sw1', host_data={}, report_path=None, cmd_timeout=1)
 
     assert isinstance(plugin, BasePlugin)
 
 
 def test_unknown_plugin():
     with pytest.raises(ValueError, match='No plugin registered'):
-        get_plugin('netmiko:unknown::ssh', host_name='sw1', host_data={}, report_path=None)
+        get_plugin(
+            'netmiko:unknown::ssh', host_name='sw1', host_data={}, report_path=None, cmd_timeout=1
+        )
 
 
 # Verbs that only read from the device.
@@ -26,7 +28,7 @@ READ_ONLY_PREFIXES = ('show ', 'display ', 'admin show ', 'ip ', 'hostname')
 
 @pytest.mark.parametrize('name', PLUGIN_REGISTRY)
 def test_plugin_runs_each_read_only_command_once(name):
-    plugin = get_plugin(name, host_name='sw1', host_data={}, report_path=None)
+    plugin = get_plugin(name, host_name='sw1', host_data={}, report_path=None, cmd_timeout=1)
     commands = []
 
     def run_netmiko_cmd(_task, _platform, command):

@@ -44,7 +44,7 @@ class BasePlugin(ABC):
         host_name: str,
         host_data: dict,
         report_path: Path | None,
-        cmd_timeout: int = 240,
+        cmd_timeout: int,
     ):
         """Initialize the plugin with host context and output options.
 

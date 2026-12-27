@@ -50,7 +50,7 @@ def mark_job_as_completed(
     id: str,
     claim_token: str,
     status: str,
-    logs: list[logging.LogRecord] | None = None,
+    logs: list[logging.LogRecord],
 ) -> None:
     """Close the current discovery job with the requested final status.
 
@@ -91,7 +91,7 @@ def discovery_task(
     idempotency_key: str | None,
     cancel_event: Event,
     stop_event: Event,
-    cmd_timeout: int | None = None,
+    cmd_timeout: int,
 ) -> Result:
     """Execute discovery for a single host and push results in managed mode.
 
@@ -112,7 +112,7 @@ def discovery_task(
         cancel_event: shared event set when the backend reports the job as
             cancelling.
         stop_event: shared event set when the job must be closed as failed.
-        cmd_timeout: optional per-command timeout override.
+        cmd_timeout: per-command timeout in seconds.
 
     Returns:
         Nornir Result object.
@@ -193,7 +193,7 @@ def _write_local_data(
     host,
     result: Result,
     task_logs: list[logging.LogRecord],
-    report_path: Path | None,
+    report_path: Path,
 ) -> None:
     """Dump payload locally.
 
@@ -203,10 +203,6 @@ def _write_local_data(
         task_logs: log records captured while processing this host.
         report_path: per-run report directory (output_dir/<timestamp>).
     """
-    if not report_path:
-        # Write local data only when a report path is available (same as BasePlugin).
-        return
-
     payload = {
         'name': host.name,
         'username': host.data.get('ansible_user'),
