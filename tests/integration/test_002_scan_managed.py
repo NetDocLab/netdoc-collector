@@ -131,7 +131,6 @@ class TestScanManaged:
         scanner = self.SCANNER
         hosts = scanner.scan()
         scan_completed_hosts, scan_failed_hosts = scanner.summarize_discovery(hosts)
-        scanner.complete(hosts)
 
         assert len(hosts) == 1
         assert scan_completed_hosts == 0
@@ -153,7 +152,6 @@ class TestScanManaged:
         scanner = self.SCANNER
         hosts = scanner.scan()
         scan_completed_hosts, scan_failed_hosts = scanner.summarize_discovery(hosts)
-        scanner.complete(hosts)
 
         assert len(hosts) == 1
         assert scan_completed_hosts == 1

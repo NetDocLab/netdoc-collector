@@ -495,7 +495,6 @@ def _run(on_crash: list[Callable[[], None]]) -> int:
             scan_completed_hosts,
             scan_completed_hosts + scan_failed_hosts,
         )
-        scanner.complete(hosts)
 
     # Combine the scan-triggered discovery phase (managed mode only) with
     # the static-inventory discovery phase above before deciding on the

@@ -339,54 +339,51 @@ class NetworkScanner:
         return inventory
 
     @classmethod
-    def complete(cls, hosts: list[HostResult], inventory_file: str | None = None) -> None:
-        """Complete a scan in both stand-alone and managed mode.
+    def complete(cls, hosts: list[HostResult], inventory_file: str) -> None:
+        """Save the scan results to the inventory file, in Ansible JSON format.
 
-        In stand-alonemode, inventory file is saved locally in standard Ansible JSON format.
-        If an inventory file already exists, the two files are merged.
-
-        In managed mode, data are uploaded to the backend.
+        If the file already exists, the two inventories are merged. Used in
+        stand-alone mode only: in managed mode, data are pushed during the scan.
 
         Args:
             hosts: discovered hosts to serialize.
-            inventory_file: path to the output JSON file (stand-alone mode).
+            inventory_file: path to the output JSON file.
         """
         inventory = cls.build_inventory(hosts)
-        if inventory_file:
-            current_inventory = {}
-            try:
-                logger.info('Loading inventory file: %s', inventory_file)
-                with open(inventory_file) as fh:
-                    current_inventory = json.load(fh)
-            except FileNotFoundError:
-                logger.info('Inventory file not found: %s', inventory_file)
-            except json.JSONDecodeError:
-                # Keep it: it is about to be overwritten and may be hand-edited.
-                backup = Path(f'{inventory_file}.invalid')
-                Path(inventory_file).replace(backup)
-                backup.chmod(0o600)
-                logger.warning('Invalid JSON file: %s, kept as %s', inventory_file, backup)
+        current_inventory = {}
+        try:
+            logger.info('Loading inventory file: %s', inventory_file)
+            with open(inventory_file) as fh:
+                current_inventory = json.load(fh)
+        except FileNotFoundError:
+            logger.info('Inventory file not found: %s', inventory_file)
+        except json.JSONDecodeError:
+            # Keep it: it is about to be overwritten and may be hand-edited.
+            backup = Path(f'{inventory_file}.invalid')
+            Path(inventory_file).replace(backup)
+            backup.chmod(0o600)
+            logger.warning('Invalid JSON file: %s, kept as %s', inventory_file, backup)
 
-            if current_inventory:
-                logger.info('Merging scan results to %s', inventory_file)
-                # Merging groups
-                merged_inventory = current_inventory | inventory
-                # Merging hosts
-                merged_hosts = (
-                    current_inventory.get('_meta', {}).get('hostvars', {})
-                    | inventory['_meta']['hostvars']
-                )
-                merged_inventory['_meta']['hostvars'] = merged_hosts
-                # Updating all group
-                merged_inventory['all']['hosts'] = sorted(
-                    merged_inventory['_meta']['hostvars'].keys()
-                )
-                cls._write_inventory(inventory_file, merged_inventory)
-                return
+        if current_inventory:
+            logger.info('Merging scan results to %s', inventory_file)
+            # Merging groups
+            merged_inventory = current_inventory | inventory
+            # Merging hosts
+            merged_hosts = (
+                current_inventory.get('_meta', {}).get('hostvars', {})
+                | inventory['_meta']['hostvars']
+            )
+            merged_inventory['_meta']['hostvars'] = merged_hosts
+            # Updating all group
+            merged_inventory['all']['hosts'] = sorted(
+                merged_inventory['_meta']['hostvars'].keys()
+            )
+            cls._write_inventory(inventory_file, merged_inventory)
+            return
 
-            logger.info('Writing scan results to %s', inventory_file)
-            cls._write_inventory(inventory_file, inventory)
-            logger.info('Inventory saved to %s', inventory_file)
+        logger.info('Writing scan results to %s', inventory_file)
+        cls._write_inventory(inventory_file, inventory)
+        logger.info('Inventory saved to %s', inventory_file)
 
     @staticmethod
     def _write_inventory(inventory_file: str, inventory: dict[str, Any]) -> None:
