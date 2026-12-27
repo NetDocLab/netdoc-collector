@@ -124,6 +124,15 @@ On pull requests, CI runs `make lint` and `make doc`, then the unit tests, the i
 Snyk on the dependencies. It checks out the `main` branch of netdoc-sdk, which may be newer than the
 release allowed by `pyproject.toml`.
 
+## Comments
+
+Every file, class, method and function, tests included, is briefly commented in English.
+
+- Use docstrings in Python, and an initial comment in other files where the format allows it.
+- One line saying what it is for is usually enough. Explain why only when it is not obvious, and do
+  not repeat the code.
+- Vendored and generated files are not edited by hand.
+
 ## Documentation
 
 ```bash
