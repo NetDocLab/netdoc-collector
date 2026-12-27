@@ -27,10 +27,17 @@ environment variable takes precedence over both `--token` and `backend.token`.
 netdoc-collector -s secrets.yaml -n 192.0.2.0/24 -n 198.51.100.0/24
 ```
 
-The scanner checks TCP ports 22, 23, 80 and 443. Only hosts with SSH open are identified: each
-credential is tried in turn until one works, then Netmiko detects the device type. The devices found
-are merged into the inventory file. A file that
-is not valid JSON is renamed to `<inventory>.invalid` and replaced.
+The scanner checks TCP ports 22, 23, 80 and 443, and identifies hosts with SSH or Telnet open.
+SSH is always preferred: each credential is tried in turn until one works, then Netmiko detects the
+device type.
+
+Telnet is used only when port 22 is closed, and only Cisco IOS and HP ProCurve are identified. Netmiko
+cannot detect the device type over Telnet, so each credential is tried with both drivers and
+`show version` confirms the platform. This means up to two login attempts per credential: mind the
+lockout policy of your devices.
+
+The devices found are merged into the inventory file. A file that is not valid JSON is renamed to
+`<inventory>.invalid` and replaced.
 
 ## Stand-alone mode
 
@@ -149,12 +156,12 @@ contains characters other than letters, digits and `_.:+@#=-` is skipped.
 | `netmiko:allied_telesis:awplus:ssh` | `allied_telesis_awplus` | yes |
 | `netmiko:aruba:aoscx:ssh` | `aruba_aoscx` | yes |
 | `netmiko:cisco:ios:ssh` | `cisco_ios` | yes |
-| `netmiko:cisco:ios:telnet` | `cisco_ios_telnet` | no |
+| `netmiko:cisco:ios:telnet` | `cisco_ios_telnet` | yes, if SSH is closed |
 | `netmiko:cisco:nxos:ssh` | `cisco_nxos` | yes |
 | `netmiko:cisco_xr:ssh` | `cisco_xr` | yes |
 | `netmiko:hp:comware:ssh` | `hp_comware` | yes |
 | `netmiko:hp:procurve:ssh` | `hp_procurve` | yes |
-| `netmiko:hp:procurve:telnet` | `hp_procurve_telnet` | no |
+| `netmiko:hp:procurve:telnet` | `hp_procurve_telnet` | yes, if SSH is closed |
 | `netmiko:huawei:vrp:ssh` | `huawei_vrp` | yes |
 | `netmiko:linux::ssh` | `linux` | yes |
 
@@ -183,8 +190,9 @@ only. The log is written to `netdoc_collector.log` in the current directory.
   which receives the API token (also the one from `NETDOC_TOKEN`), and can disable TLS verification.
   Run the collector only from a directory you trust.
 - Device configurations can contain secrets, so treat the snapshots as sensitive.
-- SSH host keys are not verified, and Telnet sends credentials in clear text. Run the collector from
-  a trusted management network.
+- SSH host keys are not verified, and Telnet sends credentials in clear text, also while scanning
+  hosts whose port 23 is open and port 22 closed. Run the collector from a trusted management
+  network.
 
 ## Exit codes
 

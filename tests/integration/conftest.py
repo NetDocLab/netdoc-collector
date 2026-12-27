@@ -72,8 +72,13 @@ class FakeNetwork:
             autodetect=lambda: device_type, _results_cache={'show version': version}
         )
 
-    def connect(self, host, secret='', **_kwargs):
+    def connect(self, host, device_type, password, secret='', **_kwargs):
         device = self.devices[host]
+        if 23 in self.open_ports[host]:
+            # A Telnet login only works with the driver of the device.
+            expected_password = self.passwords.get(host, password)
+            if device_type != self.types[host][0] or password != expected_password:
+                raise NetmikoAuthenticationException('Login failed')
         if device.connect_error:
             raise device.connect_error
         device.secret = secret
@@ -85,6 +90,7 @@ def network(monkeypatch):
     fake = FakeNetwork()
     monkeypatch.setattr('nornir_netmiko.connections.netmiko.ConnectHandler', fake.connect)
     monkeypatch.setattr('netdoc_collector.core.scanner.SSHDetect', fake.detect)
+    monkeypatch.setattr('netdoc_collector.core.scanner.ConnectHandler', fake.connect)
     monkeypatch.setattr('socket.create_connection', _only_fake_devices(fake))
     # No pause between commands.
     monkeypatch.setattr(
