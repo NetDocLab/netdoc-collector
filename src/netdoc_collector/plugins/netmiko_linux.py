@@ -17,11 +17,11 @@ class NetmikoLinuxAnyPlugin(BasePlugin):
             if vrf == 'default':
                 # Default VRF is blank
                 return [
-                    'show ip arp',
+                    'ip neigh show',
                     'ip route show',
                 ]
             return [
-                f'show ip arp vrf {vrf}',
+                f'ip neigh show vrf {vrf}',
                 f'ip route show vrf {vrf}',
             ]
 
@@ -31,7 +31,6 @@ class NetmikoLinuxAnyPlugin(BasePlugin):
             'ip link show',
             'ip address show',
             'ip vrf show',
-            # "arp -an",
         ]
 
     def collect(self, task: Task) -> dict[str, dict]:
