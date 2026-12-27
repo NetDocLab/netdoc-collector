@@ -42,9 +42,6 @@ class NetDocAnsibleInventory:
         hosts = Hosts()
         groups = Groups()
 
-        # Add "all" group
-        groups['all'] = Group('all')
-
         # Load groups from top-level keys, excluding reserved Ansible keys
         _RESERVED_KEYS = {'_meta', 'all'}
         for group_name in self.inventory:
