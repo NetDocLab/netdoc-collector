@@ -241,6 +241,9 @@ def _run(on_crash: list[Callable[[], None]]) -> int:
 
     signal.signal(signal.SIGINT, _handle_signal)
     signal.signal(signal.SIGTERM, _handle_signal)
+    # A closed terminal or SSH session. Windows has no SIGHUP, and nohup ignores it.
+    if hasattr(signal, 'SIGHUP') and signal.getsignal(signal.SIGHUP) != signal.SIG_IGN:
+        signal.signal(signal.SIGHUP, _handle_signal)
 
     # Evaluate whether runtime should use managed or stand-alone mode.
     if backend_url and backend_token:
