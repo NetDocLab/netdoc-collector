@@ -178,7 +178,7 @@ def _run(on_crash: list[Callable[[], None]]) -> int:
 
     # Reading arguments: managed mode
     backend_data = cfg.get('backend', {})
-    backend_timeout = args.timeout or backend_data.get('timeout') or 1200000
+    backend_timeout = args.timeout or backend_data.get('timeout') or 300
     backend_token = os.getenv('NETDOC_TOKEN') or args.token or backend_data.get('token')
     backend_url = args.url or backend_data.get('url', 'http://localhost:8000')
     backend_insecure = args.insecure or backend_data.get('insecure', False)

@@ -13,7 +13,7 @@
 | `-n`, `--network` | scanner | | | IPv4 network to scan, in CIDR notation; repeatable |
 | `-i`, `--inventory` | scanner, stand-alone | `inventory` | `inventory.json` | Inventory file |
 | `-s`, `--secrets` | scanner | | `secrets.yaml` | Credentials file |
-| `-T`, `--timeout` | managed | `backend.timeout` | `1200000` | Timeout of backend requests, in seconds |
+| `-T`, `--timeout` | managed | `backend.timeout` | `300` | Timeout of backend requests, in seconds |
 | `-u`, `--url` | managed | `backend.url` | `http://localhost:8000` | Backend URL |
 | `--token` | managed | `backend.token` | | API token of a collector user |
 | `--insecure` | managed | `backend.insecure` | off | Do not verify the backend TLS certificate |
