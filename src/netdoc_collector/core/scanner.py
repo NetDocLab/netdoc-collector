@@ -375,9 +375,7 @@ class NetworkScanner:
             )
             merged_inventory['_meta']['hostvars'] = merged_hosts
             # Updating all group
-            merged_inventory['all']['hosts'] = sorted(
-                merged_inventory['_meta']['hostvars'].keys()
-            )
+            merged_inventory['all']['hosts'] = sorted(merged_inventory['_meta']['hostvars'].keys())
             cls._write_inventory(inventory_file, merged_inventory)
             return
 
