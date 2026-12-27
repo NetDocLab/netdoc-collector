@@ -28,7 +28,6 @@ def send_collector_heartbeat(
     version: str,
     stop_event: Event,
     cancel_event: Event,
-    interval: int = 30,
 ) -> None:
     """Send periodic collector heartbeats until shutdown is requested.
 
@@ -43,7 +42,7 @@ def send_collector_heartbeat(
             logging.exception('Collector heartbeat failed')
             _abort_run(cancel_event, stop_event)
             return
-        stop_event.wait(interval)
+        stop_event.wait(30)
 
 
 def mark_job_as_completed(
