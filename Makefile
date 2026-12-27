@@ -1,4 +1,4 @@
-# Makefile
+# Development tasks: install, update, lint, test and documentation.
 .PHONY: all install update lint unit-test integration-test test doc
 
 ifeq ($(CI),true)

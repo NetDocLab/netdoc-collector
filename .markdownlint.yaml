@@ -1,3 +1,4 @@
+# Rules of the markdownlint pre-commit hook.
 # MD013 - Line length
 MD013:
   heading_line_length: 80

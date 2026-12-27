@@ -1,25 +1,11 @@
 #!/usr/bin/env python3
-"""Command-line entry point and orchestration logic for NetDoc Collector.
+"""Command-line entry point of NetDoc Collector.
 
-This module parses CLI arguments, loads configuration, initializes Nornir,
-executes discovery tasks, and optionally pushes the resulting data to the
-NetDoc backend in managed mode. Collector can run either in stand-alone or
-managed mode.
+In stand-alone mode a run either scans networks (with --network), merging the devices found into
+the inventory file, or collects the devices of the inventory.
 
-Stand-alone mode: scan and discovery are two distinct phases when running
-in stand-alone mode. The --network parameter forces the collector to scan networks
-and update (merge) the inventory file. Without the --network parameter the collector
-discovers the hosts included in the inventory file.
-
-Managed mode: the static-inventory discovery (nr.run() on job.inventory) and
-the network scan phase (which, per host identified, triggers its own
-immediate discovery — see NetworkScanner._scan_host) run concurrently: the
-scan is kicked off on a background thread right away, and the static
-discovery run starts immediately afterwards on the main thread without
-waiting for the scan to finish. The job is only closed once BOTH phases
-have completed: main() always waits for the scan thread (via
-scan_future.result()) after the static-inventory nr.run() call returns,
-before computing final counters and closing the job.
+In managed mode inventory and networks come from a backend job. The inventory is collected while
+the networks are scanned in the background, and the job is closed when both have finished.
 """
 
 import argparse
@@ -150,7 +136,7 @@ def _run(on_crash: list[Callable[[], None]]) -> int:
     # The umask does not change files left by previous runs.
     os.chmod(LOG_FILE, 0o600)
 
-    # Reading arguments: stand-alone + managed mode
+    # Settings of both modes
     cfg = load_config(args.config)
     if args.debug:
         logging.getLogger().setLevel(logging.DEBUG)
@@ -163,7 +149,6 @@ def _run(on_crash: list[Callable[[], None]]) -> int:
     retention = args.retention or cfg.get('retention') or 5
     report_path = Path(output_dir) / Path(datetime.now().strftime(REPORT_PATH_FMT))
 
-    # Setting NTC templates directory
     MODULE_PATH = os.path.dirname(os.path.abspath(__file__))
     NTC_TEMPLATES_DIR = os.path.join(MODULE_PATH, 'ntc_templates')
     if os.path.isdir(NTC_TEMPLATES_DIR):
@@ -172,18 +157,17 @@ def _run(on_crash: list[Callable[[], None]]) -> int:
     else:
         logger.warning(f'Local NTC Templates not found in {NTC_TEMPLATES_DIR}')
 
-    # Reading arguments: stand-alone mode
+    # Stand-alone mode settings
     inventory_file = args.inventory or cfg.get('inventory', 'inventory.json')
     input_networks = args.network or []
 
-    # Reading arguments: managed mode
+    # Managed mode settings
     backend_data = cfg.get('backend') or {}  # an empty section is None
     backend_timeout = args.timeout or backend_data.get('timeout') or 300
     backend_token = os.getenv('NETDOC_TOKEN') or args.token or backend_data.get('token')
     backend_url = args.url or backend_data.get('url', 'http://localhost:8000')
     backend_insecure = args.insecure or backend_data.get('insecure', False)
 
-    # Managed mode configuration
     background_threads: list[Thread] = []
     cancel_event = Event()
     claim_token: str | None = None
@@ -193,19 +177,13 @@ def _run(on_crash: list[Callable[[], None]]) -> int:
     idempotency_key: str | None = None
     job_id: str | None = None
     job_log_collector: MainLogCollector | None = None
-    # Shared stop event: any background task can set this to request a clean shutdown.
+    # Set by any background task to abort the run.
     stop_event = Event()
 
-    # Register the Ansible-style inventory plugin exactly once, before any
-    # Nornir instance is created anywhere (the main static-inventory run
-    # below, and the per-host runs NetworkScanner._scan_host triggers on its
-    # own background thread in managed mode). Centralizing this avoids two
-    # threads racing to register the same plugin name concurrently.
+    # Register once, before the main thread and the scan thread create Nornir instances.
     InventoryPluginRegister.register('NetDocAnsibleInventory', NetDocAnsibleInventory)
 
-    # Managed-mode scan phase (background thread) and the resulting
-    # scan-triggered discovery stats. Stay at their defaults in every mode
-    # that does not run a concurrent scan (stand-alone discovery-only mode).
+    # State of the background scan, used in managed mode only.
     scan_executor: ThreadPoolExecutor | None = None
     scan_future = None
     scanner: NetworkScanner | None = None
@@ -213,8 +191,8 @@ def _run(on_crash: list[Callable[[], None]]) -> int:
     scan_failed_hosts = 0
     scan_crashed = False
 
-    # Graceful shutdown in every mode: stop queued hosts and close the job, if any.
     def _handle_signal(signum, frame) -> None:
+        """Close the job, stop the background work and exit."""
         logger.warning('Signal %d received', signum)
         if job_id and claim_token:
             job_logs = job_log_collector.drain() if job_log_collector else []
@@ -245,7 +223,7 @@ def _run(on_crash: list[Callable[[], None]]) -> int:
     if hasattr(signal, 'SIGHUP') and signal.getsignal(signal.SIGHUP) != signal.SIG_IGN:
         signal.signal(signal.SIGHUP, _handle_signal)
 
-    # Evaluate whether runtime should use managed or stand-alone mode.
+    # A backend URL and a token select managed mode.
     if backend_url and backend_token:
         job_log_collector = MainLogCollector()
         logging.getLogger().addHandler(job_log_collector)
@@ -270,7 +248,7 @@ def _run(on_crash: list[Callable[[], None]]) -> int:
             logging.getLogger().removeHandler(job_log_collector)
             return 11
 
-        # Periodically send a collector heartbeat; a failure aborts the run.
+        # Keep sending heartbeats in the background.
         heartbeat_thread = Thread(
             target=send_collector_heartbeat,
             kwargs={
@@ -287,21 +265,14 @@ def _run(on_crash: list[Callable[[], None]]) -> int:
         background_threads.append(heartbeat_thread)
 
     elif input_networks:
-        # Running in stand-alone mode (scan).
-        #
-        # There is no static inventory to discover in parallel here (that is
-        # only a managed-mode concept, see below), so this path stays fully
-        # sequential: scan, then persist results, then exit.
         logger.info('Running in stand-alone mode (scan)')
 
-        # Load credentials from secrets.yaml
         secrets = load_config(args.secrets)
         credentials = secrets.get('credentials', {})
         if not credentials:
             logger.error('No credentials found in %s', args.secrets)
             return 6
 
-        # Validate networks to scan
         networks = []
         for input_network in input_networks:
             try:
@@ -311,7 +282,6 @@ def _run(on_crash: list[Callable[[], None]]) -> int:
                 return 5
             networks.append(network)
 
-        # Scan (stand-alone)
         scan_workers = num_workers * 2
         scanner = NetworkScanner(
             cancel_event=cancel_event,
@@ -335,7 +305,6 @@ def _run(on_crash: list[Callable[[], None]]) -> int:
         return 0
 
     elif inventory_file:
-        # Running in stand-alone mode.
         logger.info('Running in stand-alone mode (discovery)')
         try:
             logger.info('Loading inventory file: %s', inventory_file)
@@ -353,7 +322,7 @@ def _run(on_crash: list[Callable[[], None]]) -> int:
         return 4
 
     if client:
-        # Managed mode
+
         def _fail_job() -> None:
             """Stop the scan and close the claimed job as failed."""
             cancel_event.set()
@@ -370,7 +339,6 @@ def _run(on_crash: list[Callable[[], None]]) -> int:
                     logger.error('Failed to close job %s: %s', job_id, exc.message)
             _stop_background_threads(background_threads, stop_event)
 
-        # Claim job
         try:
             job = client.discovery_jobs_claim()
             if not job:
@@ -388,12 +356,10 @@ def _run(on_crash: list[Callable[[], None]]) -> int:
         on_crash.append(_fail_job)
         inventory = job.inventory
 
-        # Network scan parameters
         credentials = job.credentials
         input_networks = job.network_ranges
         excluded_addresses = job.known_ip_addresses
 
-        # Validate networks to scan
         networks = []
         for input_network in input_networks:
             try:
@@ -404,11 +370,7 @@ def _run(on_crash: list[Callable[[], None]]) -> int:
                 return 5
             networks.append(network)
 
-        # Scan (managed): kicked off on a background thread and NOT awaited
-        # here. The static-inventory discovery below (nr.run()) starts right
-        # after this, on the main thread, so the two phases run concurrently.
-        # We only ever wait for this future right before computing the job's
-        # final counters/status, further down.
+        # Not awaited here: the inventory is collected while the scan runs.
         scan_workers = num_workers * 2
         scanner = NetworkScanner(
             cancel_event=cancel_event,
@@ -437,7 +399,6 @@ def _run(on_crash: list[Callable[[], None]]) -> int:
             _fail_job()
         return 9
 
-    # Initialize Nornir for managed and stand-alone modes.
     logger.info('Initialising Nornir (num_workers=%d)', num_workers)
     try:
         nr = InitNornir(
@@ -456,9 +417,6 @@ def _run(on_crash: list[Callable[[], None]]) -> int:
             _fail_job()
         return 12
 
-    # Run discovery tasks on the static inventory (managed + stand-alone
-    # mode). In managed mode, this runs concurrently with the scan phase
-    # started above on its own thread — this call does not wait for it.
     logger.info('Running collector on %d device(s)', len(nr.inventory.hosts))
     results = nr.run(
         task=discovery_task,
@@ -480,11 +438,7 @@ def _run(on_crash: list[Callable[[], None]]) -> int:
         static_inventory_total,
     )
 
-    # Always wait for the scan phase to finish before proceeding to close
-    # the job — this is the point where "before exiting, always wait for
-    # the scanner" is enforced. By the time we get here the scan has
-    # typically already made significant progress (it started before
-    # nr.run() above), so this wait is usually short or immediate.
+    # The job cannot be closed before the scan has finished.
     if scan_future is not None and scanner is not None:
         try:
             hosts = scan_future.result()
@@ -503,11 +457,7 @@ def _run(on_crash: list[Callable[[], None]]) -> int:
             scan_completed_hosts + scan_failed_hosts,
         )
 
-    # Combine the scan-triggered discovery phase (managed mode only) with
-    # the static-inventory discovery phase above before deciding on the
-    # job's final status and exit code. Logging for each phase stays
-    # separate (see above); only the totals used for closing the job are
-    # merged here.
+    # The job status depends on the hosts of both phases.
     total_hosts = static_inventory_total + scan_completed_hosts + scan_failed_hosts
     completed_hosts = static_inventory_completed + scan_completed_hosts
     failed_hosts = static_inventory_failed + scan_failed_hosts
@@ -516,26 +466,18 @@ def _run(on_crash: list[Callable[[], None]]) -> int:
     # Set by a failed heartbeat or push. Read it before stopping the threads, which sets it.
     aborted = stop_event.is_set()
 
-    # Clean older outputs.
     cleanup_old_snapshots(output_dir, retention)
 
-    # Close the job in managed mode.
     if client and job_id and claim_token:
-        # Close the job.
         if aborted:
             final_status = 'failed'
         elif cancel_event.is_set():
             final_status = 'cancelled'
         elif scan_crashed or (total_hosts > 0 and completed_hosts == 0):
-            # Either the scan phase itself crashed (not just individual
-            # hosts failing discovery), or hosts were identified (from scan
-            # and/or static inventory) but every single one of them failed.
+            # The scan crashed, or every host failed.
             final_status = 'failed'
         else:
-            # Either every host succeeded, some succeeded and some failed,
-            # or there was simply nothing to discover at all (total_hosts
-            # == 0) — both phases still ran to completion, so the job is
-            # considered completed rather than failed in that case.
+            # Partial success, or nothing to discover.
             final_status = 'completed'
 
         job_logs = job_log_collector.drain() if job_log_collector else []
@@ -554,10 +496,6 @@ def _run(on_crash: list[Callable[[], None]]) -> int:
     if job_log_collector:
         logging.getLogger().removeHandler(job_log_collector)
 
-    # Cancel all background tasks before exiting cleanly. This line is only
-    # ever reached after BOTH the static-inventory discovery (nr.run above)
-    # and the scan-triggered discovery phase (scan_future.result() above)
-    # have completed.
     _stop_background_threads(background_threads, stop_event)
     if aborted:
         return 9

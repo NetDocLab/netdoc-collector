@@ -37,7 +37,7 @@ _VRF_NAME = re.compile(r'[\w.:+@#=-]+')
 
 
 class BasePlugin(ABC):
-    """Abstract base class for a NetDoc vendor/platform plugin."""
+    """Base class of the vendor plugins."""
 
     def __init__(
         self,

@@ -43,10 +43,11 @@ class HostResult:
 
     Attributes:
         ip: host IP address.
-        port: first responsive port discovered.
+        port: port used to log in, 22 (SSH) or 23 (Telnet).
         netmiko_device_type: detected Netmiko device type.
         netdoc_plugin: mapped NetDoc plugin identifier.
-        credential: credential record used for the scan attempt.
+        credential: credential that logged in.
+        discovery_failed: the collection that follows the scan failed (managed mode).
     """
 
     ip: str
@@ -115,6 +116,7 @@ class NetworkScanner:
         job_id: str | None = None,
         stop_event: Event | None = None,
     ) -> None:
+        """Store the scan settings; the backend arguments are only used in managed mode."""
         self.cancel_event = cancel_event
         self.cmd_timeout = cmd_timeout
         self.concurrency = concurrency
@@ -290,7 +292,7 @@ class NetworkScanner:
         )
 
         if self.client:
-            # Run single discovery (num_worker=1)
+            # Collect the host now, in the same scan thread.
             inventory = self.build_inventory([host_result])
             nr = InitNornir(
                 runner={'plugin': 'threaded', 'options': {'num_workers': 1}},
@@ -312,8 +314,7 @@ class NetworkScanner:
                 cancel_event=self.cancel_event,
                 stop_event=self.stop_event,
             )
-            # Plugins can return partial output after a command subtask fails.
-            # Include those failures instead of inspecting only the parent result.
+            # multi.failed also covers failed command subtasks.
             _host, multi = next(iter(results.items()))
             host_result.discovery_failed = multi.failed
             if host_result.discovery_failed:
@@ -456,10 +457,8 @@ class NetworkScanner:
     def summarize_discovery(hosts: list[HostResult]) -> tuple[int, int]:
         """Summarize the immediate managed-mode discovery outcome for scanned hosts.
 
-        Only meaningful when the scanner ran with a client (managed mode),
-        since that is the only case where _scan_host runs discovery
-        immediately for each identified host. In a stand-alone scan every
-        host is counted as completed.
+        Hosts are only collected during a managed scan: in stand-alone mode all of them
+        count as completed.
 
         Args:
             hosts: hosts returned by scan().

@@ -1,3 +1,4 @@
+# Open the release pull request and publish each release to PyPI.
 name: Release (CD)
 on:
   push:

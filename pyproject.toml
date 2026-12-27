@@ -1,3 +1,4 @@
+# Package metadata, dependencies and tool settings.
 [project]
 name = "netdoc-collector"
 description = "Network Documentation Platform - Collector"
@@ -91,8 +92,8 @@ mkdocstrings = {version = ">=0.24", extras = ["python"]}
 # ---------------------------------------------------------------------------
 
 [tool.bandit]
-# B101: assert used — expected in tests (already excluded above, belt-and-suspenders)
-# B404: import subprocess — common and not inherently unsafe in an SDK
+# B101: assert used — expected in tests
+# B404: import subprocess — common and not inherently unsafe
 # B603: subprocess without shell=True — safe, explicit args list
 skip = ["B101", "B404", "B603"]
 

@@ -10,10 +10,10 @@ class NetmikoLinuxAnyPlugin(BasePlugin):
 
     @staticmethod
     def commands(vrf=None) -> list[str]:
+        """Return the standard commands, or those of one VRF."""
         if vrf:
-            # VRF aware commands
             if vrf == 'default':
-                # Default VRF is blank
+                # The default VRF is queried without naming it.
                 return [
                     'ip neigh show',
                     'ip route show',
@@ -23,7 +23,6 @@ class NetmikoLinuxAnyPlugin(BasePlugin):
                 f'ip route show vrf {vrf}',
             ]
 
-        # Standard commands
         return [
             'hostname',
             'ip link show',
@@ -32,13 +31,13 @@ class NetmikoLinuxAnyPlugin(BasePlugin):
         ]
 
     def collect(self, task: Task) -> dict[str, dict]:
+        """Run the commands and return raw and parsed outputs."""
         host = task.host
         netmiko_device_type = host.data.get('netmiko_device_type')
         raw_payload: dict[str, str] = {}
         parsed_payload: dict[str, list] = {}
 
         try:
-            # Running Standard commands
             for cmd in self.commands():
                 raw_output, parsed_output = self.run_netmiko_cmd(task, netmiko_device_type, cmd)
                 if raw_output is not None:
@@ -46,7 +45,6 @@ class NetmikoLinuxAnyPlugin(BasePlugin):
                 if parsed_output:
                     parsed_payload[cmd] = parsed_output
 
-            # Running VRF aware commands
             vrfs = self.vrf_names(parsed_payload, 'ip vrf show')
             for vrf in vrfs:
                 for cmd in self.commands(vrf=vrf):
@@ -60,7 +58,6 @@ class NetmikoLinuxAnyPlugin(BasePlugin):
             # Only the type: the message of a parser error may quote the configuration.
             self.stop_collection(exc)
 
-        # Return raw_payload
         if not raw_payload:
             raise RuntimeError(f'No data collected for host {host.name}')
         return {'raw_outputs': raw_payload, 'parsed_outputs': parsed_payload}

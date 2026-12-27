@@ -28,10 +28,12 @@ class MainLogCollector(logging.Handler):
     """
 
     def __init__(self):
+        """Start with no records."""
         super().__init__(level=logging.INFO)
         self.records: list[logging.LogRecord] = []
 
     def emit(self, record: logging.LogRecord) -> None:
+        """Keep the record, unless a host task already captures it."""
         if getattr(_task_local, 'active', False):
             # Already captured and pushed per-host by collect_task_logs.
             return
@@ -52,11 +54,13 @@ class ThreadLogCollector(logging.Handler):
     """
 
     def __init__(self):
+        """Bind the handler to the calling thread."""
         super().__init__(level=logging.INFO)
         self.thread_id = threading.get_ident()
         self.records: list[logging.LogRecord] = []
 
     def emit(self, record: logging.LogRecord) -> None:
+        """Keep the record if the bound thread emitted it."""
         if record.thread == self.thread_id:
             self.records.append(record)
 
@@ -136,6 +140,9 @@ def load_config(path: str) -> dict:
 
     Returns:
         dict: parsed configuration, or an empty dict when the file is missing.
+
+    Raises:
+        ValueError: the file is not valid YAML.
     """
     try:
         with open(path) as f:

@@ -19,10 +19,14 @@ from nornir.core.inventory import (
 
 
 class NetDocAnsibleInventoryError(Exception):
+    """The inventory is not a dictionary."""
+
     pass
 
 
 class NetDocAnsibleInventory:
+    """Nornir inventory plugin reading an Ansible-style dictionary."""
+
     def __init__(self, inventory: dict) -> None:
         """Initialize the inventory plugin.
 

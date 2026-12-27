@@ -1,3 +1,4 @@
+# Lint, documentation, tests and vulnerability scan of every pull request.
 name: Tests (CI)
 env:
   PYTHON_VERSION: 3.12
@@ -34,7 +35,7 @@ jobs:
         with:
           repository: NetDocLab/netdoc
           path: netdoc
-          # User -> Settings -> Developer Settings -> Personal Access Token (Permission -> Content
+          # Personal access token with read access to the contents of the private backend.
           token: ${{ secrets.NETDOC_REPO_TOKEN }}
       - name: Checkout (SDK)
         uses: actions/checkout@v6
@@ -79,7 +80,7 @@ jobs:
         with:
           repository: NetDocLab/netdoc
           path: netdoc
-          # User -> Settings -> Developer Settings -> Personal Access Token (Permission -> Content
+          # Personal access token with read access to the contents of the private backend.
           token: ${{ secrets.NETDOC_REPO_TOKEN }}
       - name: Checkout (SDK)
         uses: actions/checkout@v6
@@ -134,7 +135,7 @@ jobs:
         with:
           repository: NetDocLab/netdoc
           path: netdoc
-          # User -> Settings -> Developer Settings -> Personal Access Token (Permission -> Content
+          # Personal access token with read access to the contents of the private backend.
           token: ${{ secrets.NETDOC_REPO_TOKEN }}
       - name: Checkout (SDK)
         uses: actions/checkout@v6
