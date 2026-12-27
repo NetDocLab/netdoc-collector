@@ -1,11 +1,11 @@
-"""Netmiko plugin for Aruba Oscx devices."""
+"""Netmiko plugin for Aruba AOS-CX devices."""
 
 from nornir.core.task import Task
 
 from .base import BasePlugin
 
 
-class NetmikoArubaOscxPlugin(BasePlugin):
+class NetmikoArubaAoscxPlugin(BasePlugin):
     """Netmiko plugin for Aruba AOSCX devices."""
 
     @staticmethod
