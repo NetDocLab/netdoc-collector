@@ -94,15 +94,6 @@ def test_platform_is_collected_parsed_and_saved(run_collector, network, tmp_path
     assert mode(tmp_path / 'netdoc_collector.log') == 0o600
 
 
-def test_backend_aoscx_device_type_is_translated(run_collector, network, tmp_path):
-    network.add('192.0.2.1')
-    write_inventory(
-        tmp_path, {'sw1': hostvars('192.0.2.1', 'netmiko:aruba:aoscx:ssh', 'aruba_oscx')}
-    )
-
-    assert run_collector() == 0
-
-
 def test_vrf_name_with_unexpected_characters_is_not_sent(run_collector, network, tmp_path):
     listing = LINUX_VRF.replace('red ', 'red;reboot')
     device = network.add('192.0.2.1', FakeDevice({'ip vrf show': listing}))

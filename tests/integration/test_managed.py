@@ -53,14 +53,14 @@ def backend(live_server, network, run_collector):
         name='collector@test', version='0.0.0', is_active=True, user=user
     )
 
-    def add_device(name, ip):
+    def add_device(name, ip, discovery_mode='netmiko:cisco:ios:ssh'):
         return CanonicalDevice.objects.create(
             label=name,
             identifiers={'hostname': name},
             mgmt_address=ip,
             is_discoverable=True,
             credential=credential,
-            discovery_mode='netmiko:cisco:ios:ssh',
+            discovery_mode=discovery_mode,
             site=Site.objects.first(),
             tenant=tenant,
         )
@@ -109,6 +109,16 @@ def test_job_is_collected_and_stored_in_the_backend(backend, network, tmp_path):
     assert not any(PASSWORD in message for message in messages)
     assert (snapshot_dir(tmp_path) / 'router1' / 'show-version.raw').is_file()
     assert not (tmp_path / 'inventory.json').exists()
+
+
+def test_backend_device_type_of_aoscx_is_a_netmiko_platform(backend, network):
+    backend.add_device('switch1', '192.0.2.2', 'netmiko:aruba:aoscx:ssh')
+    device = network.add('192.0.2.2')
+    backend.create_job()
+
+    assert backend.run() == 0
+
+    assert device.device_type == 'aruba_aoscx'
 
 
 @pytest.mark.parametrize(
