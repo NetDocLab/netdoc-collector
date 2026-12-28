@@ -1,10 +1,19 @@
 """The device boundary: everything above it (Nornir, plugins, parsers) is the real code."""
+# Django must be set up before the backend modules are imported
+# ruff: noqa: E402
 
 import json
+import os
 from contextlib import nullcontext
 from types import SimpleNamespace
 
+import django
 import pytest
+from dotenv import load_dotenv
+
+load_dotenv()
+os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'netdoc.settings.test')
+django.setup()
 from netmiko.exceptions import NetmikoAuthenticationException
 
 INVALID_COMMAND = "% Invalid input detected at '^' marker."

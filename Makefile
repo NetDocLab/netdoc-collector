@@ -37,8 +37,7 @@ lint:
 	poetry run mypy src/
 
 unit-test:
-	# Unit tests need neither Django nor the backend settings.
-	poetry run pytest -p no:django tests/unit --tb=short --cov=src --cov-report=term-missing --cov-fail-under=40
+	poetry run pytest tests/unit --tb=short --cov=src --cov-report=term-missing --cov-fail-under=50
 
 integration-test:
 	poetry run pytest tests/integration --tb=short --no-cov
