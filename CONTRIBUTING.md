@@ -89,22 +89,44 @@ plugins and the parsers are the real ones. Sample outputs are in
 `tests/integration/device_outputs.py` and must be anonymous: use documentation addresses
 (`192.0.2.0/24`) and invented serial numbers.
 
-Integration tests start the backend inside pytest, so they need these variables in the environment or
-in a `.env` file (values used by CI), and a PostgreSQL user allowed to create databases. Add
-`--reuse-db` to skip the database creation on the next run.
+Integration tests start the backend inside pytest, so they need its settings (the unit tests
+need none). Create a `.env` file in the repository root, next to `pyproject.toml`. It is ignored by
+git: never commit it.
 
 ```bash
-DB_NAME=netdoc_db
-DB_USERNAME=netdoc_user
-DB_PASSWORD=netdoc_pass
+# For local scripting (not needed by the tests)
+DJANGO_DEFAULT_ADDR=0.0.0.0
+DJANGO_DEFAULT_PORT=8000
+DJANGO_USERNAME=superuser
+DJANGO_PASSWORD=change-me
+
+# Database configuration: a PostgreSQL user that can create databases
+DB_NAME=netdoc
+DB_USERNAME=netdoc
+DB_PASSWORD=change-me
+# Use host.docker.internal from a container, when PostgreSQL runs on the host
 DB_HOST=localhost
-DJANGO_ALLOWED_HOSTS=*
-DJANGO_SECRET_KEY=django-insecure-CHANGE-ME-IN-PRODUCTION
-DJANGO_ENCRYPTION_KEY=django-insecure-CHANGE-ME-IN-PRODUCTION-ERR=
-CELERY_BROKER_URL=not-used-in-tests
-SECURE_SSL_REDIRECT=false
-SDK_STRICT=false
+
+# Django configuration for testing
+DJANGO_ALLOWED_HOSTS='*'
+DJANGO_SECRET_KEY='django-insecure-CHANGE-ME-IN-PRODUCTION'
+DJANGO_ENCRYPTION_KEY='django-insecure-CHANGE-ME-IN-PRODUCTION-ERR='
+CELERY_BROKER_URL='not-used-in-tests'
+SECURE_SSL_REDIRECT='false'
+SDK_STRICT='false'
 ```
+
+Values in `.env` take precedence over variables already exported in the shell. The CI has no `.env`
+file and takes the same settings from `ci.yml`.
+
+The pipeline runs the integration tests in parallel and builds the database from the models, without
+migrations. To do the same locally:
+
+```bash
+PYTEST_ADDOPTS="--nomigrations -n auto" make integration-test
+```
+
+Without `-n`, add `--reuse-db` to skip the database creation on the next run.
 
 ## Code quality
 
