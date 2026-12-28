@@ -1,4 +1,4 @@
-# Lint, documentation, tests and vulnerability scan of every pull request.
+# CI of pull requests: lint, unit tests, integration tests and Snyk scan.
 name: Tests (CI)
 env:
   PYTHON_VERSION: 3.12
@@ -35,8 +35,10 @@ jobs:
         with:
           repository: NetDocLab/netdoc
           path: netdoc
-          # Personal access token with read access to the contents of the private backend.
+          # Personal access token with read access to the private backend
           token: ${{ secrets.NETDOC_REPO_TOKEN }}
+          # Do not leave the token in .git/config, readable by the code under test
+          persist-credentials: false
       - name: Checkout (SDK)
         uses: actions/checkout@v6
         with:
@@ -80,8 +82,10 @@ jobs:
         with:
           repository: NetDocLab/netdoc
           path: netdoc
-          # Personal access token with read access to the contents of the private backend.
+          # Personal access token with read access to the private backend
           token: ${{ secrets.NETDOC_REPO_TOKEN }}
+          # Do not leave the token in .git/config, readable by the code under test
+          persist-credentials: false
       - name: Checkout (SDK)
         uses: actions/checkout@v6
         with:
@@ -126,17 +130,16 @@ jobs:
         ports: ["5432:5432"]
         options: >-
           --health-cmd pg_isready --health-interval 5s --health-retries 10
-      redis:
-        image: redis:7
-        ports: ["6379:6379"]
     steps:
       - name: Checkout (backend)
         uses: actions/checkout@v6
         with:
           repository: NetDocLab/netdoc
           path: netdoc
-          # Personal access token with read access to the contents of the private backend.
+          # Personal access token with read access to the private backend
           token: ${{ secrets.NETDOC_REPO_TOKEN }}
+          # Do not leave the token in .git/config, readable by the code under test
+          persist-credentials: false
       - name: Checkout (SDK)
         uses: actions/checkout@v6
         with:
@@ -189,7 +192,7 @@ jobs:
       - name: Checkout (collector)
         uses: actions/checkout@v6
       - name: Run Snyk
-        uses: snyk/actions/python@master
+        uses: snyk/actions/python@11b673cfb4b0dc0d860a1323caa199d54950dcce
         env:
           SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
         with:
