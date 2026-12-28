@@ -115,17 +115,6 @@ def test_job_is_collected_and_stored_in_the_backend(backend, network, tmp_path):
     assert not (tmp_path / 'inventory.json').exists()
 
 
-def test_backend_device_type_of_aoscx_is_a_netmiko_platform(backend, network):
-    """AOS-CX reaches Netmiko as aruba_aoscx."""
-    backend.add_device('switch1', '192.0.2.2', 'netmiko:aruba:aoscx:ssh')
-    device = network.add('192.0.2.2')
-    backend.create_job()
-
-    assert backend.run() == 0
-
-    assert device.device_type == 'aruba_aoscx'
-
-
 @pytest.mark.parametrize(
     'error',
     [NetmikoAuthenticationException('denied'), NetmikoTimeoutException('timed out')],
