@@ -75,6 +75,7 @@ netdoc-sdk = {path = "../netdoc-sdk", develop = true}
 psycopg = {extras = ["binary", "pool"], version = "^3.3.4"}
 pydantic = {extras = ["email"], version = "^2.13.4"}
 pytest-django = "^4.12.0"
+pytest-xdist = "^3.8.0"
 
 # Code quality
 cyclonedx-bom = "^7.3.0"
