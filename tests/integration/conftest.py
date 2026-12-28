@@ -30,7 +30,6 @@ class FakeDevice:
         self.enable_error = enable_error
         self.commands: list[str] = []
         self.secret = ''
-        self.device_type = None
         self.disconnected = False
 
     def check_enable_mode(self) -> bool:
@@ -101,7 +100,6 @@ class FakeNetwork:
         if device.connect_error:
             raise device.connect_error
         device.secret = secret
-        device.device_type = device_type
         return device
 
 
