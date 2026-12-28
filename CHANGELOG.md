@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.9.10](https://github.com/NetDocLab/netdoc-collector/compare/v0.9.9...v0.9.10) (2026-12-28)
+
+
+### Bug Fixes
+
+* collection status, job closing and test suite, from code review ([#85](https://github.com/NetDocLab/netdoc-collector/issues/85)) ([901d54d](https://github.com/NetDocLab/netdoc-collector/commit/901d54d6860c4f47700a7d4c8c1b88bbfa3ae4c2))
+
 ## [0.9.9](https://github.com/NetDocLab/netdoc-collector/compare/v0.9.8...v0.9.9) (2026-12-27)
 
 
