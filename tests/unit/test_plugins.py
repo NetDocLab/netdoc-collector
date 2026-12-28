@@ -1,8 +1,10 @@
 """Every registered plugin can be loaded and only reads from the device."""
 
+from pathlib import Path
 from unittest.mock import MagicMock
 
 import pytest
+from netmiko.ssh_dispatcher import CLASS_MAPPER
 
 from netdoc_collector.plugins.base import BasePlugin
 from netdoc_collector.plugins.dispatcher import PLUGIN_REGISTRY, get_plugin
@@ -22,6 +24,24 @@ def test_unknown_plugin():
         get_plugin(
             'netmiko:unknown::ssh', host_name='sw1', host_data={}, report_path=None, cmd_timeout=1
         )
+
+
+def plugin_platforms() -> list[str]:
+    """Return the platform of each netmiko_* module, plus those of the Telnet plugins."""
+    modules = Path(__file__).parents[2].glob('src/netdoc_collector/plugins/netmiko_*.py')
+    platforms = [path.stem.removeprefix('netmiko_') for path in modules]
+    telnet = [
+        plugin.__module__.rpartition('.netmiko_')[2] + '_telnet'
+        for name, plugin in PLUGIN_REGISTRY.items()
+        if name.endswith(':telnet')
+    ]
+    return sorted(platforms + telnet)
+
+
+@pytest.mark.parametrize('platform', plugin_platforms())
+def test_plugin_platform_is_known_to_netmiko(platform):
+    """A plugin is named after the Netmiko platform it connects with."""
+    assert platform in CLASS_MAPPER
 
 
 # Verbs that only read from the device.
