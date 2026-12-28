@@ -1,3 +1,4 @@
+# CI of pull requests: lint, unit tests, integration tests and Snyk scan.
 name: Tests (CI)
 env:
   PYTHON_VERSION: 3.12
@@ -34,8 +35,10 @@ jobs:
         with:
           repository: NetDocLab/netdoc
           path: netdoc
-          # User -> Settings -> Developer Settings -> Personal Access Token (Permission -> Content
+          # Personal access token with read access to the private backend
           token: ${{ secrets.NETDOC_REPO_TOKEN }}
+          # Do not leave the token in .git/config, readable by the code under test
+          persist-credentials: false
       - name: Checkout (SDK)
         uses: actions/checkout@v6
         with:
@@ -68,7 +71,7 @@ jobs:
         working-directory: netdoc-collector
       - name: make doc
         run: make doc
-        working-directory: netdoc-cli
+        working-directory: netdoc-collector
   unit-test:
     needs: lint
     runs-on: ubuntu-24.04
@@ -79,8 +82,10 @@ jobs:
         with:
           repository: NetDocLab/netdoc
           path: netdoc
-          # User -> Settings -> Developer Settings -> Personal Access Token (Permission -> Content
+          # Personal access token with read access to the private backend
           token: ${{ secrets.NETDOC_REPO_TOKEN }}
+          # Do not leave the token in .git/config, readable by the code under test
+          persist-credentials: false
       - name: Checkout (SDK)
         uses: actions/checkout@v6
         with:
@@ -125,17 +130,16 @@ jobs:
         ports: ["5432:5432"]
         options: >-
           --health-cmd pg_isready --health-interval 5s --health-retries 10
-      redis:
-        image: redis:7
-        ports: ["6379:6379"]
     steps:
       - name: Checkout (backend)
         uses: actions/checkout@v6
         with:
           repository: NetDocLab/netdoc
           path: netdoc
-          # User -> Settings -> Developer Settings -> Personal Access Token (Permission -> Content
+          # Personal access token with read access to the private backend
           token: ${{ secrets.NETDOC_REPO_TOKEN }}
+          # Do not leave the token in .git/config, readable by the code under test
+          persist-credentials: false
       - name: Checkout (SDK)
         uses: actions/checkout@v6
         with:
@@ -163,9 +167,24 @@ jobs:
       - name: make install
         run: make install
         working-directory: netdoc-collector
+      # The database is thrown away: skip the disk guarantees that slow each cleanup
+      - name: Speed up the database
+        run: |
+          psql -c 'ALTER SYSTEM SET fsync = off' \
+               -c 'ALTER SYSTEM SET synchronous_commit = off' \
+               -c 'ALTER SYSTEM SET full_page_writes = off' \
+               -c 'SELECT pg_reload_conf()'
+        env:
+          PGHOST: ${{ env.DB_HOST }}
+          PGUSER: ${{ env.DB_USERNAME }}
+          PGPASSWORD: ${{ env.DB_PASSWORD }}
+          PGDATABASE: ${{ env.DB_NAME }}
       - name: make integration-test
         run: make integration-test
         working-directory: netdoc-collector
+        env:
+          # One database per worker, built from the models: the backend CI tests the migrations
+          PYTEST_ADDOPTS: --nomigrations -n auto
   snyk:
     needs: integration-test
     runs-on: ubuntu-24.04
@@ -173,7 +192,7 @@ jobs:
       - name: Checkout (collector)
         uses: actions/checkout@v6
       - name: Run Snyk
-        uses: snyk/actions/python@master
+        uses: snyk/actions/python@11b673cfb4b0dc0d860a1323caa199d54950dcce
         env:
           SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
         with:

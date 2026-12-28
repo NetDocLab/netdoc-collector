@@ -1,4 +1,4 @@
-# Makefile
+# Development tasks: install, update, lint, test and documentation.
 .PHONY: all install update lint unit-test integration-test test doc
 
 ifeq ($(CI),true)
@@ -37,7 +37,7 @@ lint:
 	poetry run mypy src/
 
 unit-test:
-	poetry run pytest tests/unit --tb=short --cov=src --cov-report=term-missing --cov-fail-under=40
+	poetry run pytest tests/unit --tb=short --cov=src --cov-report=term-missing --cov-fail-under=50
 
 integration-test:
 	poetry run pytest tests/integration --tb=short --no-cov

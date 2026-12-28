@@ -19,10 +19,14 @@ from nornir.core.inventory import (
 
 
 class NetDocAnsibleInventoryError(Exception):
+    """The inventory is not a dictionary."""
+
     pass
 
 
 class NetDocAnsibleInventory:
+    """Nornir inventory plugin reading an Ansible-style dictionary."""
+
     def __init__(self, inventory: dict) -> None:
         """Initialize the inventory plugin.
 
@@ -42,9 +46,6 @@ class NetDocAnsibleInventory:
         hosts = Hosts()
         groups = Groups()
 
-        # Add "all" group
-        groups['all'] = Group('all')
-
         # Load groups from top-level keys, excluding reserved Ansible keys
         _RESERVED_KEYS = {'_meta', 'all'}
         for group_name in self.inventory:
@@ -54,10 +55,6 @@ class NetDocAnsibleInventory:
         # Load hosts
         for inventory_hostname, host_data in self.inventory['_meta']['hostvars'].items():
             connection_options: dict[str, ConnectionOptions] = {}
-
-            # The backend calls AOS-CX "aruba_oscx", Netmiko calls it "aruba_aoscx".
-            if host_data.get('netmiko_device_type') == 'aruba_oscx':
-                host_data = host_data | {'netmiko_device_type': 'aruba_aoscx'}
 
             # Collect groups this host belongs to
             host_groups = ParentGroups()

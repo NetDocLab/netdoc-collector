@@ -8,7 +8,8 @@ and conventions used in this project.
 - Python `>=3.12, <3.14`
 - [Poetry](https://python-poetry.org/)
 - Go, used by pre-commit to build `yamlfmt`
-- For integration tests: PostgreSQL and access to the `NetDocLab/netdoc` backend repository
+- Access to the `NetDocLab/netdoc` backend repository
+- For integration tests: PostgreSQL
 
 ## Local setup
 
@@ -37,9 +38,9 @@ poetry run pre-commit install --hook-type commit-msg
 │   ├── plugins/           # One module per platform, plus base and dispatcher
 │   └── ntc_templates/     # Vendored from networktocode/ntc-templates (make update)
 ├── tests/
-│   ├── conftest.py        # Fake plugins and shared fixtures
-│   ├── unit/              # No running backend or database needed
-│   └── integration/       # Against a live backend
+│   ├── conftest.py        # Fixtures shared by all tests
+│   ├── unit/              # Startup, arguments, configuration, plugin loading
+│   └── integration/       # The whole chain, with simulated devices
 ├── docs/                  # MkDocs pages
 ├── .github/workflows/
 │   ├── ci.yml             # Runs on every pull request
@@ -52,8 +53,7 @@ poetry run pre-commit install --hook-type commit-msg
 
 1. Create a branch named after the change, for example `fix/scanner-timeout`.
 2. Keep the change small and focused, with one logical change per commit.
-3. Add or update tests. Tests never connect to real devices: use the fake plugins in
-   `tests/conftest.py`.
+3. Add or update tests. Tests never connect to real devices (see [Running tests](#running-tests)).
 4. Run `make lint`, `make unit-test` and `make doc`.
 5. Open a pull request against `main`. CI needs repository secrets, so it cannot pass on pull
    requests from forks.
@@ -75,25 +75,58 @@ is usually the module name, for example `fix(scanner): ...`.
 make unit-test
 make integration-test
 make test              # lint, unit and integration tests
-poetry run pytest tests/unit/test_002_scan.py -v
+poetry run pytest tests/integration/test_scanner.py -v
 ```
 
-Pytest loads the backend settings for every test, unit tests included, so these variables must be in
-the environment or in a `.env` file (values used by CI). Integration tests start the backend inside
-pytest and also need a PostgreSQL user allowed to create databases.
+Unit tests (`tests/unit`) cover only the skeleton: startup, arguments, configuration and plugin
+loading. They need no backend, database, network or device, and `make unit-test` fails below 40%
+coverage.
+
+Integration tests (`tests/integration`) run the command line from its input (inventory, networks or
+backend job) to its result (files, or the backend database). Only the device is simulated: the port
+check, Netmiko's autodetection and the connection (`tests/integration/conftest.py`). Nornir, the
+plugins and the parsers are the real ones. Sample outputs are in
+`tests/integration/device_outputs.py` and must be anonymous: use documentation addresses
+(`192.0.2.0/24`) and invented serial numbers.
+
+Integration tests start the backend inside pytest, so they need its settings (the unit tests
+need none). Create a `.env` file in the repository root, next to `pyproject.toml`. It is ignored by
+git: never commit it.
 
 ```bash
-DB_NAME=netdoc_db
-DB_USERNAME=netdoc_user
-DB_PASSWORD=netdoc_pass
+# For local scripting (not needed by the tests)
+DJANGO_DEFAULT_ADDR=0.0.0.0
+DJANGO_DEFAULT_PORT=8000
+DJANGO_USERNAME=superuser
+DJANGO_PASSWORD=change-me
+
+# Database configuration: a PostgreSQL user that can create databases
+DB_NAME=netdoc
+DB_USERNAME=netdoc
+DB_PASSWORD=change-me
+# Use host.docker.internal from a container, when PostgreSQL runs on the host
 DB_HOST=localhost
-DJANGO_ALLOWED_HOSTS=*
-DJANGO_SECRET_KEY=django-insecure-CHANGE-ME-IN-PRODUCTION
-DJANGO_ENCRYPTION_KEY=django-insecure-CHANGE-ME-IN-PRODUCTION-ERR=
-CELERY_BROKER_URL=not-used-in-tests
-SECURE_SSL_REDIRECT=false
-SDK_STRICT=false
+
+# Django configuration for testing
+DJANGO_ALLOWED_HOSTS='*'
+DJANGO_SECRET_KEY='django-insecure-CHANGE-ME-IN-PRODUCTION'
+DJANGO_ENCRYPTION_KEY='django-insecure-CHANGE-ME-IN-PRODUCTION-ERR='
+CELERY_BROKER_URL='not-used-in-tests'
+SECURE_SSL_REDIRECT='false'
+SDK_STRICT='false'
 ```
+
+Values in `.env` take precedence over variables already exported in the shell. The CI has no `.env`
+file and takes the same settings from `ci.yml`.
+
+The pipeline runs the integration tests in parallel and builds the database from the models, without
+migrations. To do the same locally:
+
+```bash
+PYTEST_ADDOPTS="--nomigrations -n auto" make integration-test
+```
+
+Without `-n`, add `--reuse-db` to skip the database creation on the next run.
 
 ## Code quality
 
@@ -109,7 +142,18 @@ changed; in CI it only checks. Ruff and mypy are configured in `pyproject.toml`,
 | `markdownlint` | Markdown linting |
 | `yamlfmt` | YAML formatting |
 
-CI also runs Snyk on the dependencies.
+On pull requests, CI runs `make lint` and `make doc`, then the unit tests, the integration tests and
+Snyk on the dependencies. It checks out the `main` branch of netdoc-sdk, which may be newer than the
+release allowed by `pyproject.toml`.
+
+## Comments
+
+Every file, class, method and function, tests included, is briefly commented in English.
+
+- Use docstrings in Python, and an initial comment in other files where the format allows it.
+- One line saying what it is for is usually enough. Explain why only when it is not obvious, and do
+  not repeat the code.
+- Vendored and generated files are not edited by hand.
 
 ## Documentation
 

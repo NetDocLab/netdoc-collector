@@ -8,7 +8,7 @@ from typing import Any
 
 from .base import BasePlugin
 from .netmiko_allied_telesis_awplus import NetmikoAlliedTelesisAwplusPlugin
-from .netmiko_aruba_oscx import NetmikoArubaOscxPlugin
+from .netmiko_aruba_aoscx import NetmikoArubaAoscxPlugin
 from .netmiko_cisco_ios import NetmikoCiscoIosPlugin
 from .netmiko_cisco_nxos import NetmikoCiscoNxosPlugin
 from .netmiko_cisco_xr import NetmikoCiscoXrPlugin
@@ -23,13 +23,11 @@ from .netmiko_linux import NetmikoLinuxAnyPlugin
 
 PLUGIN_REGISTRY: dict[str, type[BasePlugin]] = {
     'netmiko:allied_telesis:awplus:ssh': NetmikoAlliedTelesisAwplusPlugin,
-    'netmiko:aruba:aoscx:ssh': NetmikoArubaOscxPlugin,
-    'netmiko:aruba:oscx:ssh': NetmikoArubaOscxPlugin,  # alias for older inventories
+    'netmiko:aruba:aoscx:ssh': NetmikoArubaAoscxPlugin,
     'netmiko:cisco:ios:ssh': NetmikoCiscoIosPlugin,
     'netmiko:cisco:ios:telnet': NetmikoCiscoIosPlugin,
     'netmiko:cisco:nxos:ssh': NetmikoCiscoNxosPlugin,
     'netmiko:cisco_xr:ssh': NetmikoCiscoXrPlugin,
-    'netmiko:cisco:xr:ssh': NetmikoCiscoXrPlugin,  # alias for older inventories
     'netmiko:hp:comware:ssh': NetmikoHpComwarePlugin,
     'netmiko:hp:procurve:ssh': NetmikoHpProcurvePlugin,
     'netmiko:hp:procurve:telnet': NetmikoHpProcurvePlugin,

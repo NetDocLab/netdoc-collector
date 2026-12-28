@@ -37,14 +37,14 @@ _VRF_NAME = re.compile(r'[\w.:+@#=-]+')
 
 
 class BasePlugin(ABC):
-    """Abstract base class for a NetDoc vendor/platform plugin."""
+    """Base class of the vendor plugins."""
 
     def __init__(
         self,
         host_name: str,
         host_data: dict,
         report_path: Path | None,
-        cmd_timeout: int = 240,
+        cmd_timeout: int,
     ):
         """Initialize the plugin with host context and output options.
 
@@ -61,11 +61,18 @@ class BasePlugin(ABC):
         self.cmd_timeout: int = cmd_timeout
         self.throttle_commands: float = 0.2
         self.max_retries: int = 3
+        # Set when the collection stops early: the outputs collected so far are incomplete.
+        self.failed = False
 
         if report_path:
             # Create a per-host report directory when output capture is enabled.
             self.report_path = report_path / safe_filename(host_name)
             self.report_path.mkdir(exist_ok=True, parents=True)
+
+    def stop_collection(self, exc: Exception) -> None:
+        """Mark the host as failed because an error interrupted the collection."""
+        self.failed = True
+        logger.error('Stopping collection on %s due to %s', self.host_name, type(exc).__name__)
 
     @staticmethod
     def parse_netmiko_output(raw_text, platform, cmd) -> None | list:
@@ -237,5 +244,5 @@ class BasePlugin(ABC):
             return
 
         # Write a text file.
-        with open(self.report_path / Path(f'{log_file}.raw'), 'w') as fh:
+        with open(self.report_path / Path(f'{log_file}.raw'), 'w', encoding='utf-8') as fh:
             fh.write(content)

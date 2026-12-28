@@ -1,3 +1,4 @@
+# Release with release-please and publication to PyPI.
 name: Release (CD)
 on:
   push:

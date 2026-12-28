@@ -1,3 +1,4 @@
+# Documentation site, built by "make doc".
 site_name: NetDoc Collector
 site_description: "NetDoc Collector — network discovery collector for NetDoc"
 repo_url: https://github.com/NetDocLab/netdoc-collector

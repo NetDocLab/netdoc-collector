@@ -1,7 +1,5 @@
 """Netmiko plugin for HP Comware devices."""
 
-import logging
-
 from nornir.core.task import Task
 
 from .base import BasePlugin
@@ -12,13 +10,13 @@ class NetmikoHpComwarePlugin(BasePlugin):
 
     @staticmethod
     def commands() -> list[str]:
-        # Standard commands
+        """Return the commands to run."""
         return [
             'display current-configuration',
-            # Depending on version, "brief" may be unsupportted
+            # Depending on version, "brief" may be unsupported
             'display vlan brief',
             'display vlan all',
-            # Depending on version, "verbose" may be unsupportted
+            # Depending on version, "verbose" may be unsupported
             'display lldp neighbor-information verbose',
             'display lldp neighbor-information list',
             'display ip vpn-instance',
@@ -27,7 +25,7 @@ class NetmikoHpComwarePlugin(BasePlugin):
             'display mac-address',
             'display link-aggregation verbose',
             'display device manuinfo',
-            # Unsupported
+            # Mostly without an NTC template: only the raw output is kept.
             'display version',
             'display logbuffer level 6',
             'display stp',
@@ -38,13 +36,13 @@ class NetmikoHpComwarePlugin(BasePlugin):
         ]
 
     def collect(self, task: Task) -> dict[str, dict]:
+        """Run the commands and return raw and parsed outputs."""
         host = task.host
         netmiko_device_type = host.data.get('netmiko_device_type')
         raw_payload: dict[str, str] = {}
         parsed_payload: dict[str, list] = {}
 
         try:
-            # Running Standard commands
             for cmd in self.commands():
                 raw_output, parsed_output = self.run_netmiko_cmd(task, netmiko_device_type, cmd)
                 if raw_output is not None:
@@ -52,10 +50,10 @@ class NetmikoHpComwarePlugin(BasePlugin):
                 if parsed_output:
                     parsed_payload[cmd] = parsed_output
 
-        except Exception:
-            logging.error('Stopping collection on %s due to error', self.host_name)
+        except Exception as exc:
+            # Only the type: the message of a parser error may quote the configuration.
+            self.stop_collection(exc)
 
-        # Return raw_payload
         if not raw_payload:
             raise RuntimeError(f'No data collected for host {host.name}')
         return {'raw_outputs': raw_payload, 'parsed_outputs': parsed_payload}

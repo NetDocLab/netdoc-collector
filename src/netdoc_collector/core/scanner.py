@@ -1,8 +1,8 @@
 """Threaded network scanner and host discovery helpers.
 
-This module implements a lightweight TCP scanner that can optionally probe
-SSH endpoints with Netmiko to identify device types and map them to the
-appropriate NetDoc plugin.
+This module implements a lightweight TCP scanner that probes SSH endpoints,
+or Telnet ones when SSH is closed, with Netmiko to identify device types and
+map them to the appropriate NetDoc plugin.
 """
 
 import json
@@ -17,6 +17,7 @@ from threading import Event
 from typing import Any
 
 from netdoc_sdk.client import NetDocSyncClient
+from netmiko import ConnectHandler
 from netmiko.exceptions import NetmikoAuthenticationException
 from netmiko.ssh_autodetect import SSHDetect
 from nornir import InitNornir
@@ -42,10 +43,11 @@ class HostResult:
 
     Attributes:
         ip: host IP address.
-        port: first responsive port discovered.
+        port: port used to log in, 22 (SSH) or 23 (Telnet).
         netmiko_device_type: detected Netmiko device type.
         netdoc_plugin: mapped NetDoc plugin identifier.
-        credential: credential record used for the scan attempt.
+        credential: credential that logged in.
+        discovery_failed: the collection that follows the scan failed (managed mode).
     """
 
     ip: str
@@ -64,14 +66,23 @@ _NETMIKO_TO_NETDOC: dict[str, tuple[str, str]] = {
     'allied_telesis_awplus': ('allied_telesis_awplus', 'netmiko:allied_telesis:awplus:ssh'),
     'aruba_aoscx': ('aruba_aoscx', 'netmiko:aruba:aoscx:ssh'),
     'cisco_ios': ('cisco_ios', 'netmiko:cisco:ios:ssh'),
+    'cisco_ios_telnet': ('cisco_ios_telnet', 'netmiko:cisco:ios:telnet'),
     'cisco_xe': ('cisco_ios', 'netmiko:cisco:ios:ssh'),
     'cisco_nxos': ('cisco_nxos', 'netmiko:cisco:nxos:ssh'),
     'cisco_xr': ('cisco_xr', 'netmiko:cisco_xr:ssh'),
     'hp_comware': ('hp_comware', 'netmiko:hp:comware:ssh'),
     'hp_procurve': ('hp_procurve', 'netmiko:hp:procurve:ssh'),
+    'hp_procurve_telnet': ('hp_procurve_telnet', 'netmiko:hp:procurve:telnet'),
     'huawei': ('huawei_vrp', 'netmiko:huawei:vrp:ssh'),  # name returned by autodetect
     'huawei_vrp': ('huawei_vrp', 'netmiko:huawei:vrp:ssh'),
     'linux': ('linux', 'netmiko:linux::ssh'),
+}
+
+# Netmiko cannot autodetect over Telnet: each driver is tried, and 'show version'
+# must confirm the platform.
+_TELNET_SIGNATURES: dict[str, re.Pattern] = {
+    'cisco_ios_telnet': re.compile(r'Cisco IOS (XE )?Software|^IOS \(tm\)', re.MULTILINE),
+    'hp_procurve_telnet': re.compile(r'^\s*Image stamp:', re.MULTILINE),
 }
 
 
@@ -83,8 +94,9 @@ _NETMIKO_TO_NETDOC: dict[str, tuple[str, str]] = {
 class NetworkScanner:
     """Threaded network scanner that detects responsive hosts.
 
-    Port scanning runs in a thread pool. SSH-based OS discovery is performed
-    synchronously within each scanning thread for hosts with port 22 open.
+    Port scanning runs in a thread pool. OS discovery is performed synchronously
+    within each scanning thread: over SSH for hosts with port 22 open, otherwise
+    over Telnet for hosts with port 23 open.
     """
 
     def __init__(
@@ -104,6 +116,7 @@ class NetworkScanner:
         job_id: str | None = None,
         stop_event: Event | None = None,
     ) -> None:
+        """Store the scan settings; the backend arguments are only used in managed mode."""
         self.cancel_event = cancel_event
         self.cmd_timeout = cmd_timeout
         self.concurrency = concurrency
@@ -185,6 +198,47 @@ class NetworkScanner:
         logger.error('No more credentials available for %s — all attempts failed', ip)
         return None, None
 
+    def _probe_host_via_telnet(self, ip: str) -> tuple[str | None, dict[str, str] | None]:
+        """Identify a host that only offers Telnet.
+
+        Args:
+            ip: target host IP address.
+
+        Returns:
+            A (device_type, credential) tuple on success, or (None, None).
+        """
+        for credential in self.credentials:
+            label = credential.get('label') or '(unlabeled)'
+            username = credential.get('username')
+            password = credential.get('password')
+
+            if not username or not password:
+                continue
+
+            for device_type, signature in _TELNET_SIGNATURES.items():
+                logger.info('Trying %s on %s with credential %s', device_type, ip, label)
+                try:
+                    connection = ConnectHandler(
+                        device_type=device_type,
+                        host=ip,
+                        username=username,
+                        password=password,
+                    )
+                    try:
+                        version_output = connection.send_command('show version')
+                    finally:
+                        connection.disconnect()
+                except Exception as exc:
+                    # A wrong driver fails in many ways, authentication errors included.
+                    logger.info('%s failed on %s: %s', device_type, ip, type(exc).__name__)
+                    continue
+
+                if signature.search(version_output):
+                    return device_type, credential
+
+        logger.error('Cannot identify %s over Telnet', ip)
+        return None, None
+
     def _scan_host(self, ip: str) -> HostResult | None:
         """Scan a single host and return a discovery result if supported.
 
@@ -206,11 +260,16 @@ class NetworkScanner:
 
         logger.info('Host %s is up (open_ports: %s)', ip, open_ports)
 
-        if 22 not in open_ports:
-            logger.info('Host %s has no SSH port open — skipping OS detection', ip)
+        # SSH is always preferred: Telnet sends credentials in clear text.
+        if 22 in open_ports:
+            port = 22
+            netmiko_device_type, matched_credential = self._probe_host_via_netmiko(ip)
+        elif 23 in open_ports:
+            port = 23
+            netmiko_device_type, matched_credential = self._probe_host_via_telnet(ip)
+        else:
+            logger.info('Host %s has no SSH or Telnet port open — skipping OS detection', ip)
             return None
-
-        netmiko_device_type, matched_credential = self._probe_host_via_netmiko(ip)
         if not netmiko_device_type:
             return None
 
@@ -226,14 +285,14 @@ class NetworkScanner:
 
         host_result = HostResult(
             ip=ip,
-            port=22,
+            port=port,
             netmiko_device_type=normalized_type,
             netdoc_plugin=netdoc_plugin,
             credential=matched_credential or {},
         )
 
         if self.client:
-            # Run single discovery (num_worker=1)
+            # Collect the host now, in the same scan thread.
             inventory = self.build_inventory([host_result])
             nr = InitNornir(
                 runner={'plugin': 'threaded', 'options': {'num_workers': 1}},
@@ -255,8 +314,7 @@ class NetworkScanner:
                 cancel_event=self.cancel_event,
                 stop_event=self.stop_event,
             )
-            # Plugins can return partial output after a command subtask fails.
-            # Include those failures instead of inspecting only the parent result.
+            # multi.failed also covers failed command subtasks.
             _host, multi = next(iter(results.items()))
             host_result.discovery_failed = multi.failed
             if host_result.discovery_failed:
@@ -399,10 +457,8 @@ class NetworkScanner:
     def summarize_discovery(hosts: list[HostResult]) -> tuple[int, int]:
         """Summarize the immediate managed-mode discovery outcome for scanned hosts.
 
-        Only meaningful when the scanner ran with a client (managed mode),
-        since that is the only case where _scan_host runs discovery
-        immediately for each identified host. In a stand-alone scan every
-        host is counted as completed.
+        Hosts are only collected during a managed scan: in stand-alone mode all of them
+        count as completed.
 
         Args:
             hosts: hosts returned by scan().

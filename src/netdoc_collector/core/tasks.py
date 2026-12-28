@@ -1,8 +1,6 @@
-"""Nornir discovery tasks and plugin dispatch helpers.
+"""Per-host discovery task, and the calls that report to the backend.
 
-This module runs device discovery for each host in the inventory. In managed
-mode it also uploads the collected results and host-specific log records to
-NetDoc before returning.
+In managed mode each host is pushed, with its own log records, as soon as it is collected.
 """
 
 import json
@@ -28,13 +26,10 @@ def send_collector_heartbeat(
     version: str,
     stop_event: Event,
     cancel_event: Event,
-    interval: int = 30,
 ) -> None:
-    """Send periodic collector heartbeats until shutdown is requested.
+    """Send a heartbeat every 30 seconds until stop_event is set.
 
-    Runs in a dedicated background thread until stop_event is set. Any
-    communication failure stops the heartbeat and aborts the run, so that the
-    job is closed as failed.
+    A failed heartbeat aborts the run, so that the job is closed as failed.
     """
     while not stop_event.is_set():
         try:
@@ -43,7 +38,7 @@ def send_collector_heartbeat(
             logging.exception('Collector heartbeat failed')
             _abort_run(cancel_event, stop_event)
             return
-        stop_event.wait(interval)
+        stop_event.wait(30)
 
 
 def mark_job_as_completed(
@@ -51,7 +46,7 @@ def mark_job_as_completed(
     id: str,
     claim_token: str,
     status: str,
-    logs: list[logging.LogRecord] | None = None,
+    logs: list[logging.LogRecord],
 ) -> None:
     """Close the current discovery job with the requested final status.
 
@@ -92,16 +87,11 @@ def discovery_task(
     idempotency_key: str | None,
     cancel_event: Event,
     stop_event: Event,
-    cmd_timeout: int | None = None,
+    cmd_timeout: int,
 ) -> Result:
-    """Execute discovery for a single host and push results in managed mode.
+    """Collect one host, save the result and, in managed mode, push it.
 
-    Log records emitted while processing this host are collected and uploaded
-    together with the raw and parsed outputs before the task returns.
-
-    Before doing any work, the task checks cancel_event. If another host's
-    push response already marked the job as cancelling, this task exits early
-    instead of continuing discovery work.
+    A host that has not started when the job is cancelled is skipped.
 
     Args:
         task: Nornir task instance.
@@ -113,7 +103,7 @@ def discovery_task(
         cancel_event: shared event set when the backend reports the job as
             cancelling.
         stop_event: shared event set when the job must be closed as failed.
-        cmd_timeout: optional per-command timeout override.
+        cmd_timeout: per-command timeout in seconds.
 
     Returns:
         Nornir Result object.
@@ -149,7 +139,7 @@ def discovery_task(
                 result = Result(
                     host=host,
                     result=netdoc_output,
-                    failed=task.results.failed or cancel_event.is_set(),
+                    failed=plugin.failed or task.results.failed or cancel_event.is_set(),
                 )
             except Exception as exc:
                 logging.exception('Discovery failed on host %s', host.name)
@@ -158,7 +148,6 @@ def discovery_task(
                 # Release the device session as soon as the host is done.
                 task.host.close_connections()
 
-        # Write data locally
         _write_local_data(
             host=host,
             result=result,
@@ -166,9 +155,7 @@ def discovery_task(
             report_path=report_path,
         )
 
-        # Push before the task returns. Concurrency is bounded by
-        # num_workers (one push per host, in flight at most once per
-        # worker thread), never by the number of commands executed.
+        # Pushing from the worker thread bounds concurrent pushes to num_workers.
         if (
             client is not None
             and job_id is not None
@@ -194,9 +181,9 @@ def _write_local_data(
     host,
     result: Result,
     task_logs: list[logging.LogRecord],
-    report_path: Path | None,
+    report_path: Path,
 ) -> None:
-    """Dump payload locally.
+    """Write the metadata file of a host.
 
     Args:
         host: Nornir host object.
@@ -204,10 +191,6 @@ def _write_local_data(
         task_logs: log records captured while processing this host.
         report_path: per-run report directory (output_dir/<timestamp>).
     """
-    if not report_path:
-        # Write local data only when a report path is available (same as BasePlugin).
-        return
-
     payload = {
         'name': host.name,
         'username': host.data.get('ansible_user'),
@@ -222,7 +205,6 @@ def _write_local_data(
     # No plugin may have created the directory, e.g. when the plugin is unknown.
     report_path.mkdir(parents=True, exist_ok=True)
 
-    # Write metadata
     log_file = safe_filename(host.name)
     with open(report_path / f'{log_file}-meta.json', 'w', encoding='utf-8') as fh:
         json.dump(payload, fh, indent=2)
@@ -271,10 +253,10 @@ def _push_discovered_device(
             'idempotency_key': idempotency_key,
         }
         if host.data.get('netdoc_id'):
-            # Discovery an existent device
+            # A device already known to the backend
             payload['canonical_device'] = host.data.get('netdoc_id')
         else:
-            # Discovery a new device (scan)
+            # A new device, found by a scan
             payload['discovery_mode'] = host.data.get('netdoc_plugin')
             payload['discovery_address'] = host.data.get('ansible_host')
             payload['credential'] = host.data.get('netdoc_credential_id')

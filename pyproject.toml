@@ -1,3 +1,4 @@
+# Package metadata, dependencies and tool settings.
 [project]
 name = "netdoc-collector"
 description = "Network Documentation Platform - Collector"
@@ -15,7 +16,7 @@ classifiers = [
     "Programming Language :: Python :: 3.13",
 ]
 dependencies = [
-    "netdoc-sdk (>=0.8.2,<0.9.0)",
+    "netdoc-sdk (>=1.1.2,<2.0.0)",
     "netmiko==4.6.0",
     "nornir==3.5.0",
     "nornir-netmiko==1.0.1",
@@ -74,6 +75,7 @@ netdoc-sdk = {path = "../netdoc-sdk", develop = true}
 psycopg = {extras = ["binary", "pool"], version = "^3.3.4"}
 pydantic = {extras = ["email"], version = "^2.13.4"}
 pytest-django = "^4.12.0"
+pytest-xdist = "^3.8.0"
 
 # Code quality
 cyclonedx-bom = "^7.3.0"
@@ -91,8 +93,8 @@ mkdocstrings = {version = ">=0.24", extras = ["python"]}
 # ---------------------------------------------------------------------------
 
 [tool.bandit]
-# B101: assert used — expected in tests (already excluded above, belt-and-suspenders)
-# B404: import subprocess — common and not inherently unsafe in an SDK
+# B101: assert used — expected in tests
+# B404: import subprocess — common and not inherently unsafe
 # B603: subprocess without shell=True — safe, explicit args list
 skip = ["B101", "B404", "B603"]
 
@@ -154,7 +156,6 @@ typeCheckingMode = "off"
 # ---------------------------------------------------------------------------
 
 [tool.pytest.ini_options]
-DJANGO_SETTINGS_MODULE = "netdoc.settings.test"
 env = ["DJANGO_ENV=test"]
 env_files = [".env"]
 minversion = "7.0"

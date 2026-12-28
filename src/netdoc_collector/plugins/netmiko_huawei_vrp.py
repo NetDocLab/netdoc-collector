@@ -1,7 +1,5 @@
 """Netmiko plugin for Huawei VRP devices."""
 
-import logging
-
 from nornir.core.task import Task
 
 from .base import BasePlugin
@@ -12,10 +10,10 @@ class NetmikoHuaweiVrpPlugin(BasePlugin):
 
     @staticmethod
     def commands(vrf=None) -> list[str]:
+        """Return the standard commands, or those of one VRF."""
         if vrf:
-            # VRF aware commands
             if vrf == 'default':
-                # Default VRF is blank
+                # The default VRF is queried without naming it.
                 return [
                     'display ip routing-table verbose',
                 ]
@@ -23,7 +21,6 @@ class NetmikoHuaweiVrpPlugin(BasePlugin):
                 f'display ip routing-table vpn-instance {vrf} verbose',
             ]
 
-        # Standard commands
         return [
             'display current-configuration | include sysname',
             'display current-configuration',
@@ -41,13 +38,13 @@ class NetmikoHuaweiVrpPlugin(BasePlugin):
         ]
 
     def collect(self, task: Task) -> dict[str, dict]:
+        """Run the commands and return raw and parsed outputs."""
         host = task.host
         netmiko_device_type = host.data.get('netmiko_device_type')
         raw_payload: dict[str, str] = {}
         parsed_payload: dict[str, list] = {}
 
         try:
-            # Running Standard commands
             for cmd in self.commands():
                 raw_output, parsed_output = self.run_netmiko_cmd(task, netmiko_device_type, cmd)
                 if raw_output is not None:
@@ -55,7 +52,6 @@ class NetmikoHuaweiVrpPlugin(BasePlugin):
                 if parsed_output:
                     parsed_payload[cmd] = parsed_output
 
-            # Running VRF aware commands
             vrfs = self.vrf_names(parsed_payload, 'display ip vpn-instance')
             for vrf in vrfs:
                 for cmd in self.commands(vrf=vrf):
@@ -65,10 +61,10 @@ class NetmikoHuaweiVrpPlugin(BasePlugin):
                     if parsed_text:
                         parsed_payload[cmd] = parsed_text
 
-        except Exception:
-            logging.error('Stopping collection on %s due to error', self.host_name)
+        except Exception as exc:
+            # Only the type: the message of a parser error may quote the configuration.
+            self.stop_collection(exc)
 
-        # Return raw_payload
         if not raw_payload:
             raise RuntimeError(f'No data collected for host {host.name}')
         return {'raw_outputs': raw_payload, 'parsed_outputs': parsed_payload}

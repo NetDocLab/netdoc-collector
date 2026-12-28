@@ -27,11 +27,13 @@ class MainLogCollector(logging.Handler):
     progress, including heartbeat and setup messages.
     """
 
-    def __init__(self, level: int = logging.INFO):
-        super().__init__(level=level)
+    def __init__(self):
+        """Start with no records."""
+        super().__init__(level=logging.INFO)
         self.records: list[logging.LogRecord] = []
 
     def emit(self, record: logging.LogRecord) -> None:
+        """Keep the record, unless a host task already captures it."""
         if getattr(_task_local, 'active', False):
             # Already captured and pushed per-host by collect_task_logs.
             return
@@ -51,24 +53,26 @@ class ThreadLogCollector(logging.Handler):
     processes one host synchronously from start to finish.
     """
 
-    def __init__(self, level=logging.INFO):
-        super().__init__(level=level)
+    def __init__(self):
+        """Bind the handler to the calling thread."""
+        super().__init__(level=logging.INFO)
         self.thread_id = threading.get_ident()
         self.records: list[logging.LogRecord] = []
 
     def emit(self, record: logging.LogRecord) -> None:
+        """Keep the record if the bound thread emitted it."""
         if record.thread == self.thread_id:
             self.records.append(record)
 
 
 @contextmanager
-def collect_task_logs(level: int = logging.INFO):
+def collect_task_logs():
     """Temporarily capture log records emitted by the calling thread.
 
     The current thread is marked as active for the duration of the context so
     that main log collection does not capture the same records twice.
     """
-    handler = ThreadLogCollector(level=level)
+    handler = ThreadLogCollector()
     root_logger = logging.getLogger()
     root_logger.addHandler(handler)
     _task_local.active = True
@@ -136,6 +140,9 @@ def load_config(path: str) -> dict:
 
     Returns:
         dict: parsed configuration, or an empty dict when the file is missing.
+
+    Raises:
+        ValueError: the file is not valid YAML.
     """
     try:
         with open(path) as f:
