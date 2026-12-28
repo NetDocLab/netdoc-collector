@@ -32,6 +32,8 @@ repos:
       - id: check-merge-conflict
       - id: check-toml
       - id: check-yaml
+        # mkdocs.yml needs a Python tag, which this hook cannot load
+        exclude: ^mkdocs\.yml$
         args: [--allow-multiple-documents]
       - id: detect-private-key
       - id: end-of-file-fixer

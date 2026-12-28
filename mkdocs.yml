@@ -1,4 +1,5 @@
-# Documentation site, built by "make doc".
+# Documentation site, built by "make doc". Shared by all NetDoc components: only the
+# site details, the navigation and the extra plugins differ.
 site_name: NetDoc Collector
 site_description: "NetDoc Collector — network discovery collector for NetDoc"
 repo_url: https://github.com/NetDocLab/netdoc-collector
@@ -23,12 +24,15 @@ markdown_extensions:
   - pymdownx.highlight
   - pymdownx.snippets:
       check_paths: true
-  - pymdownx.superfences
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
   - toc:
       permalink: true
 nav:
-  - Home: README.md
+  - Home: index.md
   - Usage: usage.md
-  - Contributing: CONTRIBUTING.md
-  - Reference:
-      - NetDoc Collector: reference/netdoc_collector.md
+  - Contributing: contributing.md
+  - Reference: reference/netdoc_collector.md
