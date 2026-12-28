@@ -31,6 +31,13 @@ markdown_extensions:
           format: !!python/name:pymdownx.superfences.fence_code_format
   - toc:
       permalink: true
+# Broken links and anchors fail "mkdocs build --strict"
+validation:
+  links:
+    not_found: warn
+    anchors: warn
+    absolute_links: warn
+    unrecognized_links: warn
 nav:
   - Home: index.md
   - Usage: usage.md
