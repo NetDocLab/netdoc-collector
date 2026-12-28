@@ -179,6 +179,9 @@ jobs:
       - name: make integration-test
         run: make integration-test
         working-directory: netdoc-collector
+        env:
+          # One database per worker, built from the models: the backend CI tests the migrations
+          PYTEST_ADDOPTS: --nomigrations -n auto
   snyk:
     needs: integration-test
     runs-on: ubuntu-24.04
