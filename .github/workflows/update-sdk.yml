@@ -1,0 +1,98 @@
+# Manual update: move the collector to the latest SDK and open a pull request.
+# The tests run in the pipeline of the pull request.
+name: Update SDK
+env:
+  PYTHON_VERSION: 3.12
+on:
+  workflow_dispatch:
+concurrency:
+  group: update-sdk
+permissions:
+  contents: write
+  pull-requests: write
+jobs:
+  update:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Checkout (backend)
+        uses: actions/checkout@v6
+        with:
+          repository: NetDocLab/netdoc
+          path: netdoc
+          # Personal access token with read access to the private backend
+          token: ${{ secrets.NETDOC_REPO_TOKEN }}
+          # Do not leave the token in .git/config, readable by the code that runs next
+          persist-credentials: false
+      - name: Checkout (SDK)
+        uses: actions/checkout@v6
+        with:
+          repository: NetDocLab/netdoc-sdk
+          path: netdoc-sdk
+          persist-credentials: false
+      - name: Checkout (collector)
+        uses: actions/checkout@v6
+        with:
+          ref: main
+          path: netdoc-collector
+          persist-credentials: false
+      - name: Install Poetry
+        run: pipx install poetry
+      - name: Setup Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: poetry
+          cache-dependency-path: |
+            netdoc/poetry.lock
+            netdoc-sdk/poetry.lock
+            netdoc-collector/poetry.lock
+      - name: Configure Poetry
+        run: poetry config virtualenvs.in-project true
+      - name: make install
+        run: make install
+        working-directory: netdoc-collector
+      - name: make update
+        run: make update
+        working-directory: netdoc-collector
+      # Fix generated files (such as the final newline) before looking for changes
+      - name: Fix generated files
+        run: poetry run pre-commit run --all-files || true
+        working-directory: netdoc-collector
+      # The SBOM files change at every run: alone they are not worth a pull request
+      - name: Detect changes
+        id: changes
+        working-directory: netdoc-collector
+        run: |
+          if [ -z "$(git status --porcelain -- . ':!sbom-*.json')" ]; then
+            echo "Nothing to update" >> "$GITHUB_STEP_SUMMARY"
+          elif [ -z "$(git status --porcelain -- src pyproject.toml)" ]; then
+            echo "title=chore: update dependencies" >> "$GITHUB_OUTPUT"
+          else
+            # "feat" makes release-please publish a minor release
+            echo "title=feat: update SDK" >> "$GITHUB_OUTPUT"
+          fi
+      - name: make lint
+        if: steps.changes.outputs.title
+        run: make lint
+        working-directory: netdoc-collector
+      - name: Open the pull request
+        if: steps.changes.outputs.title
+        working-directory: netdoc-collector
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TITLE: ${{ steps.changes.outputs.title }}
+          BRANCH: update-sdk/${{ github.run_id }}-${{ github.run_attempt }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |-
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$BRANCH"
+          git add -A
+          git commit -m "$TITLE"
+          gh auth setup-git
+          git push origin "$BRANCH"
+          gh pr create --base main --head "$BRANCH" --title "$TITLE" --body "Created by $RUN_URL: \
+          make update and lint passed. The tests run in this pull request, after its workflow run \
+          is approved. A minor release does not fit a breaking change: check the diff and, if \
+          needed, use \`feat!\`."
