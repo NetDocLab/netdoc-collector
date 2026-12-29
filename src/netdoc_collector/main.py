@@ -207,7 +207,7 @@ def _run(on_crash: list[Callable[[], None]]) -> int:
                     logs=job_logs,
                 )
             except NetDocError as exc:
-                logger.error('Failed to close job %s as %s: %s', job_id, final_status, exc.message)
+                logger.error('Failed to close job %s as %s: %s', job_id, final_status, exc)
             except Exception:
                 logging.exception('Unexpected error closing job %s on signal', job_id)
         # Nornir and the scanner wait for their threads on exit: stop queued hosts.
@@ -244,7 +244,7 @@ def _run(on_crash: list[Callable[[], None]]) -> int:
         try:
             client.collectors_heartbeat(name=collector_name, version=collector_version)
         except NetDocError as exc:
-            logger.error(exc.message)
+            logger.error(exc)
             logging.getLogger().removeHandler(job_log_collector)
             return 11
 
@@ -336,7 +336,7 @@ def _run(on_crash: list[Callable[[], None]]) -> int:
                         logs=job_log_collector.drain() if job_log_collector else [],
                     )
                 except NetDocError as exc:
-                    logger.error('Failed to close job %s: %s', job_id, exc.message)
+                    logger.error('Failed to close job %s: %s', job_id, exc)
             _stop_background_threads(background_threads, stop_event)
 
         try:
@@ -346,7 +346,7 @@ def _run(on_crash: list[Callable[[], None]]) -> int:
                 _stop_background_threads(background_threads, stop_event)
                 return 0
         except NetDocError as exc:
-            logger.error(exc.message)
+            logger.error(exc)
             _stop_background_threads(background_threads, stop_event)
             return 7
 

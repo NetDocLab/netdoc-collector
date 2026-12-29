@@ -307,6 +307,7 @@ def test_failed_push_aborts_the_run(backend, network, monkeypatch, caplog):
 
     assert len(pushes) == 1
     assert 'Push failed for host' in caplog.text
+    assert 'status=400 rejected' in caplog.text
     assert job_status(job) == STATUS.FAILED
 
 
