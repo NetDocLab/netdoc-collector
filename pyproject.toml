@@ -2,7 +2,7 @@
 [project]
 name = "netdoc-collector"
 description = "Network Documentation Platform - Collector"
-version = "0.9.10"
+version = "0.9.11"
 authors = [
     {name = "Andrea Cavazzini", email = "cavazzini.andrea@gmail.com"},
     {name = "Andrea Dainese", email = "andrea.dainese@gmail.com"},
