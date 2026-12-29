@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.9.11](https://github.com/NetDocLab/netdoc-collector/compare/v0.9.10...v0.9.11) (2026-12-29)
+
+
+### Bug Fixes
+
+* **errors:** log API errors with their refused fields ([9112deb](https://github.com/NetDocLab/netdoc-collector/commit/9112deb1c0190442f319e79c5d5cc847ea0f0165))
+* **errors:** log API errors with their refused fields ([9974b78](https://github.com/NetDocLab/netdoc-collector/commit/9974b781093f49982c6a4ef686ea7967bb686606))
+
+
+### Documentation
+
+* align the MkDocs configuration ([b796677](https://github.com/NetDocLab/netdoc-collector/commit/b79667727a60898498b7ec637687c120fd6ea329))
+* align the MkDocs configuration with the other components ([d583f7b](https://github.com/NetDocLab/netdoc-collector/commit/d583f7b9b6cf3032fd972f98a5b72fe292eb62ca))
+* fail the build on broken links and anchors ([496c8cb](https://github.com/NetDocLab/netdoc-collector/commit/496c8cb04384a3943e6c520d44832ba0e04ee003))
+
 ## [0.9.10](https://github.com/NetDocLab/netdoc-collector/compare/v0.9.9...v0.9.10) (2026-12-28)
 
 
