@@ -273,10 +273,10 @@ def _push_discovered_device(
             cancel_event.set()
     except NetDocError as e:
         logging.error(
-            "Push failed for host '%s': status=%s detail=%s",
+            "Push failed for host '%s': status=%s %s",
             host.name,
             e.status_code,
-            e.detail,
+            e,
         )
         _abort_run(cancel_event, stop_event)
     except Exception as e:
