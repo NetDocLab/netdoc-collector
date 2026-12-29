@@ -1,5 +1,5 @@
 # Development tasks: install, update, lint, test and documentation.
-.PHONY: all install update lint unit-test integration-test test doc
+.PHONY: all install update update-templates lint unit-test integration-test test doc
 
 ifeq ($(CI),true)
 # Pipeline: check only, never modify files
@@ -25,6 +25,8 @@ update:
 	poetry run cyclonedx-py environment .venv-sbom/bin/python -o sbom-cyclonedx.json
 	rm -rf .venv-sbom
 	poetry run cyclonedx-py poetry -o sbom-cyclonedx-dev.json
+
+update-templates:
 	rm -rf ../ntc-templates src/netdoc_collector/ntc_templates
 	git clone https://github.com/networktocode/ntc-templates ../ntc-templates
 	mv ../ntc-templates/ntc_templates/templates src/netdoc_collector/ntc_templates
