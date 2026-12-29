@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.10.1](https://github.com/NetDocLab/netdoc-collector/compare/v0.10.0...v0.10.1) (2026-12-29)
+
+
+### Bug Fixes
+
+* log HTTP requests only in debug mode ([841e437](https://github.com/NetDocLab/netdoc-collector/commit/841e437d5f485a4c4b1267b5983b7cb5158980e7))
+* log HTTP requests only in debug mode ([0a07df6](https://github.com/NetDocLab/netdoc-collector/commit/0a07df68b9877a5c3d9200ecf84d30d987388777))
+
 ## [0.10.0](https://github.com/NetDocLab/netdoc-collector/compare/v0.9.11...v0.10.0) (2026-12-29)
 
 
