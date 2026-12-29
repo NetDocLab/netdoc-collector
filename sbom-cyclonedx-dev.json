@@ -10457,7 +10457,7 @@
       "version": "1.1.0"
     },
     {
-      "bom-ref": "netdoc@0.7.3",
+      "bom-ref": "netdoc@0.8.2",
       "description": "Network Documentation Platform - Application",
       "externalReferences": [
         {
@@ -10474,10 +10474,10 @@
         }
       ],
       "type": "library",
-      "version": "0.7.3"
+      "version": "0.8.2"
     },
     {
-      "bom-ref": "netdoc-sdk@1.1.2",
+      "bom-ref": "netdoc-sdk@2.0.1",
       "description": "Network Documentation Platform - SDK",
       "externalReferences": [
         {
@@ -10494,7 +10494,7 @@
         }
       ],
       "type": "library",
-      "version": "1.1.2"
+      "version": "2.0.1"
     },
     {
       "bom-ref": "netutils@1.17.2",
@@ -13300,38 +13300,6 @@
       "purl": "pkg:pypi/python-dateutil@2.9.0.post0",
       "type": "library",
       "version": "2.9.0.post0"
-    },
-    {
-      "bom-ref": "python-decouple@3.8",
-      "description": "Strict separation of settings from code.",
-      "externalReferences": [
-        {
-          "comment": "from legacy-api",
-          "hashes": [
-            {
-              "alg": "SHA-256",
-              "content": "ba6e2657d4f376ecc46f77a3a615e058d93ba5e465c01bbe57289bfb7cce680f"
-            }
-          ],
-          "type": "distribution",
-          "url": "https://pypi.org/simple/python-decouple/#python-decouple-3.8.tar.gz"
-        },
-        {
-          "comment": "from legacy-api",
-          "hashes": [
-            {
-              "alg": "SHA-256",
-              "content": "d0d45340815b25f4de59c974b855bb38d03151d81b037d9e3f463b0c9f8cbd66"
-            }
-          ],
-          "type": "distribution",
-          "url": "https://pypi.org/simple/python-decouple/#python_decouple-3.8-py3-none-any.whl"
-        }
-      ],
-      "name": "python-decouple",
-      "purl": "pkg:pypi/python-decouple@3.8",
-      "type": "library",
-      "version": "3.8"
     },
     {
       "bom-ref": "python-discovery@1.9.15",
@@ -17353,8 +17321,8 @@
         "mkdocs@1.6.1",
         "mkdocstrings@1.0.8",
         "mypy@2.1.0",
-        "netdoc-sdk@1.1.2",
-        "netdoc@0.7.3",
+        "netdoc-sdk@2.0.1",
+        "netdoc@0.8.2",
         "pre-commit@4.5.1",
         "psycopg@3.3.4",
         "pydantic@2.13.4",
@@ -17373,7 +17341,7 @@
         "httpx2@2.18.2",
         "pydantic@2.13.4"
       ],
-      "ref": "netdoc-sdk@1.1.2"
+      "ref": "netdoc-sdk@2.0.1"
     },
     {
       "dependsOn": [
@@ -17389,12 +17357,11 @@
         "httpx2@2.18.2",
         "netutils@1.17.2",
         "psycopg@3.3.4",
-        "python-decouple@3.8",
         "redis@7.3.0",
         "sqlparse@0.6.1",
         "whitenoise@6.12.0"
       ],
-      "ref": "netdoc@0.7.3"
+      "ref": "netdoc@0.8.2"
     },
     {
       "ref": "netutils@1.17.2"
@@ -17545,9 +17512,6 @@
       "ref": "python-dateutil@2.9.0.post0"
     },
     {
-      "ref": "python-decouple@3.8"
-    },
-    {
       "dependsOn": [
         "filelock@4.7.0"
       ],
@@ -17677,7 +17641,7 @@
       "name": "netdoc-collector",
       "type": "application"
     },
-    "timestamp": "2026-12-28T13:45:37.672736+00:00",
+    "timestamp": "2026-12-29T11:12:18.193037+00:00",
     "tools": {
       "components": [
         {
@@ -17781,7 +17745,7 @@
       ]
     }
   },
-  "serialNumber": "urn:uuid:f3db7b56-bdd2-44b0-a36b-9eb15315a5a4",
+  "serialNumber": "urn:uuid:6c24b791-971b-426b-abfd-db19a51af061",
   "version": 1,
   "$schema": "http://cyclonedx.org/schema/bom-1.6.schema.json",
   "bomFormat": "CycloneDX",
