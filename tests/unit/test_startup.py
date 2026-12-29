@@ -1,6 +1,7 @@
 """The command line starts, reads its arguments and configuration, and selects a mode."""
 
 import json
+import logging
 import subprocess
 import sys
 
@@ -165,3 +166,11 @@ def test_host_without_a_known_plugin_is_reported(run_collector, tmp_path, plugin
 
     [meta] = tmp_path.rglob('sw1-meta.json')
     assert json.loads(meta.read_text())['raw_payload'] is None
+
+
+@pytest.mark.parametrize(('options', 'shown'), [((), False), (('--debug',), True)])
+def test_http_requests_are_logged_only_when_debugging(run_collector, options, shown):
+    """The requests of the HTTP client stay out of the default output."""
+    run_collector(*options)
+
+    assert logging.getLogger('httpx2').isEnabledFor(logging.INFO) is shown
