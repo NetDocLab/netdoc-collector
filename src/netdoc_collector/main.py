@@ -136,6 +136,9 @@ def _run(on_crash: list[Callable[[], None]]) -> int:
     # The umask does not change files left by previous runs.
     os.chmod(LOG_FILE, 0o600)
 
+    # The HTTP client logs every request at INFO level: show them only when debugging.
+    logging.getLogger('httpx2').setLevel(logging.NOTSET if args.debug else logging.WARNING)
+
     # Settings of both modes
     cfg = load_config(args.config)
     if args.debug:

@@ -5,7 +5,7 @@
 | Option | Mode | `config.yaml` key | Default | Description |
 |---|---|---|---|---|
 | `-c`, `--config` | all | | `config.yaml` | Configuration file |
-| `-d`, `--debug` | all | | off | Debug logging |
+| `-d`, `--debug` | all | | off | Debug logging, including every HTTP request |
 | `-o`, `--output` | managed, stand-alone | `output` | `./output` | Output directory |
 | `-r`, `--retention` | managed, stand-alone | `retention` | `5` | Number of snapshots to keep |
 | `-t`, `--cmd-timeout` | managed, stand-alone | `cmd_timeout` | `300` | Timeout of each device command, in seconds |
