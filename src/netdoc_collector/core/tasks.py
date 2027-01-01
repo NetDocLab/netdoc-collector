@@ -17,7 +17,16 @@ from netdoc_collector.core.utils import (
     format_log_record,
     safe_filename,
 )
-from netdoc_collector.plugins.dispatcher import get_plugin
+from netdoc_collector.plugins.dispatcher import PLUGIN_REGISTRY, get_plugin
+
+# Without these a device cannot be reached or collected.
+_REQUIRED_HOSTVARS = (
+    'ansible_host',
+    'ansible_user',
+    'ansible_password',
+    'netdoc_plugin',
+    'netmiko_device_type',
+)
 
 
 def send_collector_heartbeat(
@@ -78,6 +87,37 @@ def mark_job_as_completed(
     )
 
 
+def _inventory_problems(data: dict) -> list[str]:
+    """List what prevents the collection of a host, without quoting any secret.
+
+    Args:
+        data: inventory variables of the host.
+
+    Returns:
+        list[str]: one message per problem, empty when the host can be collected.
+    """
+    problems = []
+    if missing := [name for name in _REQUIRED_HOSTVARS if not data.get(name)]:
+        problems.append(
+            f'missing {", ".join(missing)} (only _meta.hostvars is read, not group variables)'
+        )
+
+    plugin = data.get('netdoc_plugin')
+    device_type = data.get('netmiko_device_type')
+    if plugin and plugin not in PLUGIN_REGISTRY:
+        problems.append(f"unknown netdoc_plugin '{plugin}'")
+    # The device type, not the plugin, selects between SSH and Telnet.
+    elif (
+        plugin
+        and device_type
+        and plugin.endswith(':telnet') != str(device_type).endswith('_telnet')
+    ):
+        problems.append(
+            f"netmiko_device_type '{device_type}' does not match the transport of '{plugin}'"
+        )
+    return problems
+
+
 def discovery_task(
     task: Task,
     report_path: Path,
@@ -121,8 +161,10 @@ def discovery_task(
         )
 
     with collect_task_logs() as task_logs:
-        if not netdoc_plugin:
-            exc = ValueError(f"Host '{host.name}' is missing 'netdoc_plugin' in host.data")
+        if problems := _inventory_problems(host.data):
+            exc = ValueError(
+                f"Host '{host.name}' skipped, invalid inventory: {'; '.join(problems)}"
+            )
             logging.error(str(exc))
             result = Result(host=host, failed=True, exception=exc, result=None)
         else:
@@ -130,7 +172,7 @@ def discovery_task(
                 plugin = get_plugin(
                     host_data=dict(host.data),
                     host_name=host.name,
-                    plugin=netdoc_plugin,
+                    plugin=str(netdoc_plugin),
                     report_path=report_path,
                     cmd_timeout=cmd_timeout,
                 )
