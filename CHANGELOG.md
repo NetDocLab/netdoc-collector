@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.10.2](https://github.com/NetDocLab/netdoc-collector/compare/v0.10.1...v0.10.2) (2027-01-01)
+
+
+### Bug Fixes
+
+* validate inventory hosts before connecting ([32f9a55](https://github.com/NetDocLab/netdoc-collector/commit/32f9a55618bf0377482bd402ce781953d53a102e))
+* validate inventory hosts before connecting ([c92855a](https://github.com/NetDocLab/netdoc-collector/commit/c92855a426f60b54f83f6fb7156510b299561fa2))
+
 ## [0.10.1](https://github.com/NetDocLab/netdoc-collector/compare/v0.10.0...v0.10.1) (2026-12-29)
 
 
