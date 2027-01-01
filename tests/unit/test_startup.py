@@ -4,6 +4,7 @@ import json
 import logging
 import subprocess
 import sys
+from unittest.mock import patch
 
 import pytest
 import yaml
@@ -174,3 +175,35 @@ def test_http_requests_are_logged_only_when_debugging(run_collector, options, sh
     run_collector(*options)
 
     assert logging.getLogger('httpx2').isEnabledFor(logging.INFO) is shown
+
+
+@pytest.mark.parametrize(
+    ('changes', 'expected'),
+    [
+        ({'ansible_password': None}, 'missing ansible_password'),
+        ({'netdoc_plugin': None}, 'missing netdoc_plugin'),
+        ({'netdoc_plugin': 'netmiko:unknown::ssh'}, 'unknown netdoc_plugin'),
+        ({'netdoc_plugin': 'netmiko:cisco:ios:telnet'}, 'does not match the transport'),
+        ({'netmiko_device_type': 'cisco_ios_telnet'}, 'does not match the transport'),
+    ],
+)
+def test_invalid_host_is_skipped_before_connecting(
+    run_collector, tmp_path, caplog, changes, expected
+):
+    """The problem is named, no connection is tried and no secret is logged."""
+    hostvars = {
+        'ansible_host': '192.0.2.1',
+        'ansible_user': 'admin',
+        'ansible_password': 'Passw0rd!',
+        'netdoc_plugin': 'netmiko:cisco:ios:ssh',
+        'netmiko_device_type': 'cisco_ios',
+        **changes,
+    }
+    (tmp_path / 'inventory.json').write_text(json.dumps({'_meta': {'hostvars': {'sw1': hostvars}}}))
+
+    with patch('nornir_netmiko.connections.netmiko.ConnectHandler') as connect:
+        assert run_collector() == 2
+
+    connect.assert_not_called()
+    assert expected in caplog.text
+    assert 'Passw0rd!' not in caplog.text

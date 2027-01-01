@@ -115,8 +115,11 @@ credentials:
 
 ### inventory.json
 
-An Ansible-style JSON inventory, the same format the backend returns. `netdoc_plugin` and
-`netmiko_device_type` are required for each host.
+An Ansible-style JSON inventory, the same format the backend returns. Each host requires
+`ansible_host`, `ansible_user`, `ansible_password`, `netdoc_plugin` and `netmiko_device_type` in
+`_meta.hostvars`: group variables are not read. A Telnet plugin needs a `_telnet` device type, and an
+SSH plugin a device type without it. A host that breaks these rules is logged, skipped and counted as
+failed, while the others are collected.
 
 ```json
 {
