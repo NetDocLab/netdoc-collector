@@ -119,11 +119,11 @@ SDK_STRICT='false'
 Values in `.env` take precedence over variables already exported in the shell. The CI has no `.env`
 file and takes the same settings from `ci.yml`.
 
-The pipeline runs the integration tests in parallel and builds the database from the models, without
-migrations. To do the same locally:
+The pipeline runs the integration tests in parallel. The database is built by the migrations, as
+some database objects exist only there. To do the same locally:
 
 ```bash
-PYTEST_ADDOPTS="--nomigrations -n auto" make integration-test
+PYTEST_ADDOPTS="-n auto" make integration-test
 ```
 
 Without `-n`, add `--reuse-db` to skip the database creation on the next run.
