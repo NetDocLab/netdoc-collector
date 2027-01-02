@@ -139,6 +139,11 @@ def _run(on_crash: list[Callable[[], None]]) -> int:
     # The HTTP client logs every request at INFO level: show them only when debugging.
     logging.getLogger('httpx2').setLevel(logging.NOTSET if args.debug else logging.WARNING)
 
+    # Nornir logs the arguments of a task, claim token included. Paramiko logs from its own
+    # threads, which belong to no host: plugins log each connection instead.
+    logging.getLogger('nornir.core').setLevel(logging.WARNING)
+    logging.getLogger('paramiko').setLevel(logging.NOTSET if args.debug else logging.WARNING)
+
     # Settings of both modes
     cfg = load_config(args.config)
     if args.debug:
@@ -465,9 +470,16 @@ def _run(on_crash: list[Callable[[], None]]) -> int:
     completed_hosts = static_inventory_completed + scan_completed_hosts
     failed_hosts = static_inventory_failed + scan_failed_hosts
     logger.info('Discovery completed on %i/%i hosts overall', completed_hosts, total_hosts)
+    if failed_hosts:
+        # Sent with the job: it says why the job did not go well. Details are on each host.
+        logger.error(
+            'Discovery failed on %i of %i host(s): see the device logs', failed_hosts, total_hosts
+        )
 
     # Set by a failed heartbeat or push. Read it before stopping the threads, which sets it.
     aborted = stop_event.is_set()
+    if aborted:
+        logger.error('The run was aborted: a heartbeat failed or the token was refused')
 
     cleanup_old_snapshots(output_dir, retention)
 

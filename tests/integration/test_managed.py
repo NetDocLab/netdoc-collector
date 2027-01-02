@@ -17,7 +17,7 @@ from device_outputs import IOS_VERSION
 from django.contrib.auth import get_user_model
 from django.db import connection
 from netdoc_sdk.client import NetDocSyncClient
-from netdoc_sdk.exceptions import NetDocError
+from netdoc_sdk.exceptions import NetDocError, PermissionDeniedError
 from netmiko.exceptions import NetmikoAuthenticationException, NetmikoTimeoutException
 from rest_framework.authtoken.models import Token
 
@@ -288,17 +288,45 @@ def test_empty_log_message_is_accepted_by_the_backend(backend, network):
     assert RawOutput.objects.count() == 1
 
 
-def test_failed_push_aborts_the_run(backend, network, monkeypatch, caplog):
-    """After a rejected push, no other host is pushed."""
+def test_failed_push_does_not_stop_the_other_hosts(backend, network, monkeypatch, caplog):
+    """A rejected push fails its host only, and says why with the job."""
+    backend.add_device('router2', '192.0.2.2')
+    network.add('192.0.2.2', ios_device('router2'))
+    job = backend.create_job()
+    pushes = []
+    push = NetDocSyncClient.discovery_jobs_push_discovered_device
+
+    def reject_the_first(*args, **kwargs):
+        """Reject the first push and accept the others."""
+        pushes.append(kwargs)
+        if len(pushes) == 1:
+            raise NetDocError('rejected', 400)
+        return push(*args, **kwargs)
+
+    monkeypatch.setattr(NetDocSyncClient, 'discovery_jobs_push_discovered_device', reject_the_first)
+    monkeypatch.setattr('netdoc_collector.main.load_config', lambda _path: {'workers': 1})
+
+    assert backend.run() == 2
+
+    assert len(pushes) == 2
+    assert 'status=400 rejected' in caplog.text
+    assert job_status(job) == STATUS.COMPLETED
+    # The reason reaches the backend, marked with the device it is about.
+    record = LogRecord.objects.get(message__startswith='Push failed for host')
+    assert record.context['canonical_device_id'] == str(pushes[0]['data']['canonical_device'])
+
+
+def test_refused_token_aborts_the_run(backend, network, monkeypatch, caplog):
+    """After the token is refused, no other host is pushed."""
     backend.add_device('router2', '192.0.2.2')
     network.add('192.0.2.2', ios_device('router2'))
     job = backend.create_job()
     pushes = []
 
     def push(*_args, **kwargs):
-        """Record the push and reject it."""
+        """Record the push and refuse the token."""
         pushes.append(kwargs)
-        raise NetDocError('rejected', 400)
+        raise PermissionDeniedError('refused')
 
     monkeypatch.setattr(NetDocSyncClient, 'discovery_jobs_push_discovered_device', push)
     monkeypatch.setattr('netdoc_collector.main.load_config', lambda _path: {'workers': 1})
@@ -306,8 +334,6 @@ def test_failed_push_aborts_the_run(backend, network, monkeypatch, caplog):
     assert backend.run() == 9
 
     assert len(pushes) == 1
-    assert 'Push failed for host' in caplog.text
-    assert 'status=400 rejected' in caplog.text
     assert job_status(job) == STATUS.FAILED
 
 
@@ -386,3 +412,16 @@ def test_job_that_cannot_be_closed_is_reported(backend, monkeypatch):
 def test_unreachable_backend(backend):
     """A backend that does not answer has its own exit code."""
     assert backend.run(url='http://127.0.0.1:1') == 11
+
+
+def test_the_backend_receives_the_connection_of_a_device_and_no_task_arguments(backend, network):
+    """The session is logged with its device; Nornir's record of the claim token is not sent."""
+    job = backend.create_job()
+    network.add('192.0.2.1', ios_device('router1'))
+
+    assert backend.run() == 0
+
+    assert job_status(job) == STATUS.COMPLETED
+    connected = LogRecord.objects.get(message__startswith='Connected to ')
+    assert connected.canonical_device_id
+    assert not LogRecord.objects.filter(message__startswith='Running task').exists()

@@ -8,13 +8,14 @@ import logging
 from pathlib import Path
 from threading import Event
 
+from netdoc_sdk import AuthenticationError, NetDocError, PermissionDeniedError
 from netdoc_sdk.client import NetDocSyncClient
-from netdoc_sdk.exceptions import NetDocError
 from nornir.core.task import Result, Task
 
 from netdoc_collector.core.utils import (
     collect_task_logs,
     format_log_record,
+    report_with_job,
     safe_filename,
 )
 from netdoc_collector.plugins.dispatcher import PLUGIN_REGISTRY, get_plugin
@@ -204,7 +205,8 @@ def discovery_task(
             and claim_token is not None
             and idempotency_key is not None
         ):
-            _push_discovered_device(
+            collected = len(task_logs)
+            pushed = _push_discovered_device(
                 client=client,
                 job_id=job_id,
                 claim_token=claim_token,
@@ -215,6 +217,13 @@ def discovery_task(
                 cancel_event=cancel_event,
                 stop_event=stop_event,
             )
+            device_id = host.data.get('netdoc_id')
+            if pushed:
+                # The logs sent with the host end where the push starts.
+                report_with_job(task_logs[collected:], device_id)
+            else:
+                result.failed = True
+                report_with_job(task_logs, device_id)
 
     return result
 
@@ -262,11 +271,12 @@ def _push_discovered_device(
     task_logs: list[logging.LogRecord],
     cancel_event: Event,
     stop_event: Event,
-) -> None:
+) -> bool:
     """Push raw and parsed outputs plus task logs for a single host.
 
-    A failed push aborts the whole run: it is logged, and both events are set so
-    that no other host is collected or pushed and the job is closed as failed.
+    A failed push is logged and the other hosts go on. A token which is refused
+    aborts the whole run instead: both events are set so that no other host is
+    collected or pushed and the job is closed as failed.
     It does not raise, to keep the result already computed for the host.
 
     If the backend reports the job status as cancelling, the shared event is
@@ -283,10 +293,13 @@ def _push_discovered_device(
         cancel_event: shared event set when the backend reports that the job is
             being cancelled.
         stop_event: shared event set when the job must be closed as failed.
+
+    Returns:
+        bool: True when the backend has received the host.
     """
     if stop_event.is_set():
         logging.warning("Not pushing host '%s': the run has been aborted", host.name)
-        return
+        return False
 
     try:
         payload = {
@@ -313,6 +326,11 @@ def _push_discovered_device(
         if response.status.value == 'cancelling' and not cancel_event.is_set():
             logging.warning('Backend reported job as cancelling — stopping further hosts')
             cancel_event.set()
+        return True
+    except (AuthenticationError, PermissionDeniedError) as e:
+        # No other host can be pushed with this token.
+        logging.error("Push failed for host '%s': status=%s %s", host.name, e.status_code, e)
+        _abort_run(cancel_event, stop_event)
     except NetDocError as e:
         logging.error(
             "Push failed for host '%s': status=%s %s",
@@ -320,11 +338,10 @@ def _push_discovered_device(
             e.status_code,
             e,
         )
-        _abort_run(cancel_event, stop_event)
     except Exception as e:
         # Only the type: the message may quote the payload, which holds configurations.
         logging.error("Push failed for host '%s': %s", host.name, type(e).__name__)
-        _abort_run(cancel_event, stop_event)
+    return False
 
 
 def _abort_run(cancel_event: Event, stop_event: Event) -> None:

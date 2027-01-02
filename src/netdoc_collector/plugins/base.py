@@ -63,6 +63,8 @@ class BasePlugin(ABC):
         self.max_retries: int = 3
         # Set when the collection stops early: the outputs collected so far are incomplete.
         self.failed = False
+        # Set once the session has been logged.
+        self.connected = False
 
         if report_path:
             # Create a per-host report directory when output capture is enabled.
@@ -127,6 +129,15 @@ class BasePlugin(ABC):
         """Collect data from a device and return it in NetDoc format."""
         ...
 
+    def log_connection(self, net_connect) -> None:
+        """Log that the session is open and, over SSH, the banner sent before the login."""
+        logger.info('Connected to %s', self.host_name)
+        # Only an SSH channel has a transport.
+        get_transport = getattr(getattr(net_connect, 'remote_conn', None), 'get_transport', None)
+        if get_transport and (banner := get_transport().get_banner()):
+            text = banner.decode(errors='replace').strip()
+            logger.info('Authentication banner of %s:\n%s', self.host_name, text)
+
     def run_netmiko_cmd(self, task: Task, platform, cmd) -> tuple[str, None | list]:
         """Execute a Netmiko command and optionally parse its output.
 
@@ -155,6 +166,10 @@ class BasePlugin(ABC):
         except (SSHException, OSError) as e:
             logger.error('SSH/network error on %s: %s', self.host_name, e)
             raise
+
+        if not self.connected:
+            self.connected = True
+            self.log_connection(net_connect)
 
         try:
             if net_connect.secret and not net_connect.check_enable_mode():
