@@ -3675,4 +3675,4 @@ brotli = ["brotli"]
 [metadata]
 lock-version = "2.1"
 python-versions = ">=3.12,<3.14"
-content-hash = "864f8443054bc0a66ecdaabc5cd7a25c29b9fcc7e39bf88ec93ab5a83983544e"
+content-hash = "71c3cf951852d9b5cc3cea017f86924d6d7fb226c62ed7b609e7b2b522542bb7"
