@@ -174,7 +174,7 @@
       "version": "0.9.0"
     },
     {
-      "bom-ref": "anyio==4.16.0",
+      "bom-ref": "anyio==4.17.0",
       "description": "High-level concurrency and networking framework on top of asyncio or Trio",
       "externalReferences": [
         {
@@ -207,9 +207,9 @@
         }
       ],
       "name": "anyio",
-      "purl": "pkg:pypi/anyio@4.16.0",
+      "purl": "pkg:pypi/anyio@4.17.0",
       "type": "library",
-      "version": "4.16.0"
+      "version": "4.17.0"
     },
     {
       "bom-ref": "bcrypt==5.1.0",
@@ -510,7 +510,7 @@
       "version": "3.22"
     },
     {
-      "bom-ref": "invoke==3.0.3",
+      "bom-ref": "invoke==3.0.4",
       "description": "Pythonic task execution",
       "externalReferences": [
         {
@@ -548,9 +548,9 @@
         }
       ],
       "name": "invoke",
-      "purl": "pkg:pypi/invoke@3.0.3",
+      "purl": "pkg:pypi/invoke@3.0.4",
       "type": "library",
-      "version": "3.0.3"
+      "version": "3.0.4"
     },
     {
       "bom-ref": "markdown-it-py==4.4.0",
@@ -604,7 +604,7 @@
       "version": "0.1.2"
     },
     {
-      "bom-ref": "netdoc-collector==0.9.11",
+      "bom-ref": "netdoc-collector==0.10.2",
       "description": "Network Documentation Platform - Collector",
       "externalReferences": [
         {
@@ -643,10 +643,10 @@
       ],
       "name": "netdoc-collector",
       "type": "library",
-      "version": "0.9.11"
+      "version": "0.10.2"
     },
     {
-      "bom-ref": "netdoc-sdk==2.0.1",
+      "bom-ref": "netdoc-sdk==3.2.0",
       "description": "Network Documentation Platform - SDK",
       "externalReferences": [
         {
@@ -679,9 +679,9 @@
         }
       ],
       "name": "netdoc-sdk",
-      "purl": "pkg:pypi/netdoc-sdk@2.0.1",
+      "purl": "pkg:pypi/netdoc-sdk@3.2.0",
       "type": "library",
-      "version": "2.0.1"
+      "version": "3.2.0"
     },
     {
       "bom-ref": "netmiko==4.6.0",
@@ -900,7 +900,7 @@
       "version": "25.0.1"
     },
     {
-      "bom-ref": "pycparser==3.12",
+      "bom-ref": "pycparser==3.13",
       "description": "C parser in Python",
       "externalReferences": [
         {
@@ -918,9 +918,9 @@
         }
       ],
       "name": "pycparser",
-      "purl": "pkg:pypi/pycparser@3.12",
+      "purl": "pkg:pypi/pycparser@3.13",
       "type": "library",
-      "version": "3.12"
+      "version": "3.13"
     },
     {
       "bom-ref": "pydantic==2.14.4",
@@ -1319,14 +1319,14 @@
         "idna==3.22",
         "typing_extensions==4.16.0"
       ],
-      "ref": "anyio==4.16.0"
+      "ref": "anyio==4.17.0"
     },
     {
       "ref": "bcrypt==5.1.0"
     },
     {
       "dependsOn": [
-        "pycparser==3.12"
+        "pycparser==3.13"
       ],
       "ref": "cffi==2.1.1"
     },
@@ -1359,7 +1359,7 @@
     },
     {
       "dependsOn": [
-        "anyio==4.16.0",
+        "anyio==4.17.0",
         "h11==0.16.0",
         "truststore==0.10.5"
       ],
@@ -1368,7 +1368,7 @@
     {
       "dependsOn": [
         "Pygments==2.21.1",
-        "anyio==4.16.0",
+        "anyio==4.17.0",
         "httpcore2==2.18.4",
         "idna==3.22",
         "rich==15.0.0",
@@ -1381,7 +1381,7 @@
       "ref": "idna==3.22"
     },
     {
-      "ref": "invoke==3.0.3"
+      "ref": "invoke==3.0.4"
     },
     {
       "dependsOn": [
@@ -1396,14 +1396,14 @@
     {
       "dependsOn": [
         "PyYAML==6.0.3",
-        "netdoc-sdk==2.0.1",
+        "netdoc-sdk==3.2.0",
         "netmiko==4.6.0",
         "nornir-netmiko==1.0.1",
         "nornir==3.5.0",
         "paramiko==4.0.0",
         "textfsm==2.1.0"
       ],
-      "ref": "netdoc-collector==0.9.11"
+      "ref": "netdoc-collector==0.10.2"
     },
     {
       "dependsOn": [
@@ -1411,7 +1411,7 @@
         "httpx2==2.18.4",
         "pydantic==2.14.4"
       ],
-      "ref": "netdoc-sdk==2.0.1"
+      "ref": "netdoc-sdk==3.2.0"
     },
     {
       "dependsOn": [
@@ -1450,7 +1450,7 @@
         "PyNaCl==1.6.2",
         "bcrypt==5.1.0",
         "cryptography==51.0.1",
-        "invoke==3.0.3"
+        "invoke==3.0.4"
       ],
       "ref": "paramiko==4.0.0"
     },
@@ -1458,7 +1458,7 @@
       "ref": "pip==25.0.1"
     },
     {
-      "ref": "pycparser==3.12"
+      "ref": "pycparser==3.13"
     },
     {
       "dependsOn": [
@@ -1518,7 +1518,7 @@
     }
   ],
   "metadata": {
-    "timestamp": "2026-12-29T11:12:14.227710+00:00",
+    "timestamp": "2027-01-02T07:36:27.142798+00:00",
     "tools": {
       "components": [
         {
@@ -1622,7 +1622,7 @@
       ]
     }
   },
-  "serialNumber": "urn:uuid:77396894-4ddc-4a47-a9c5-a5efe8bcbebd",
+  "serialNumber": "urn:uuid:97b2e79b-c523-412e-8ca1-9572a879e7da",
   "version": 1,
   "$schema": "http://cyclonedx.org/schema/bom-1.6.schema.json",
   "bomFormat": "CycloneDX",
