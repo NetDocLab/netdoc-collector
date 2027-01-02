@@ -39,6 +39,10 @@ class MainLogCollector(logging.Handler):
             return
         self.records.append(record)
 
+    def add(self, records: list[logging.LogRecord]) -> None:
+        """Keep records of a host task which can no longer be pushed with the host."""
+        self.records.extend(records)
+
     def drain(self) -> list[logging.LogRecord]:
         """Return and clear all records collected so far."""
         records = self.records
@@ -83,6 +87,16 @@ def collect_task_logs():
         root_logger.removeHandler(handler)
 
 
+def report_with_job(records: list[logging.LogRecord], device_id: str | None) -> None:
+    """Send warnings and errors of a host with the job, marked with the device they are about."""
+    problems = [record for record in records if record.levelno >= logging.WARNING]
+    for record in problems:
+        record.netdoc_device_id = device_id
+    for handler in logging.getLogger().handlers:
+        if isinstance(handler, MainLogCollector):
+            handler.add(problems)
+
+
 def format_log_record(record: logging.LogRecord) -> dict:
     """Convert a LogRecord into the payload shape expected by the backend."""
     entry = {
@@ -98,6 +112,8 @@ def format_log_record(record: logging.LogRecord) -> dict:
         if record.exc_info and record.exc_info[1]
         else None,
     }
+    if device_id := getattr(record, 'netdoc_device_id', None):
+        entry['context'] = {'canonical_device_id': device_id}
     if record.exc_info:
         import traceback
 

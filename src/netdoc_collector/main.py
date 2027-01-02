@@ -470,9 +470,16 @@ def _run(on_crash: list[Callable[[], None]]) -> int:
     completed_hosts = static_inventory_completed + scan_completed_hosts
     failed_hosts = static_inventory_failed + scan_failed_hosts
     logger.info('Discovery completed on %i/%i hosts overall', completed_hosts, total_hosts)
+    if failed_hosts:
+        # Sent with the job: it says why the job did not go well. Details are on each host.
+        logger.error(
+            'Discovery failed on %i of %i host(s): see the device logs', failed_hosts, total_hosts
+        )
 
     # Set by a failed heartbeat or push. Read it before stopping the threads, which sets it.
     aborted = stop_event.is_set()
+    if aborted:
+        logger.error('The run was aborted: a heartbeat failed or the token was refused')
 
     cleanup_old_snapshots(output_dir, retention)
 

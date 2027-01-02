@@ -68,8 +68,8 @@ further command is sent to the devices.
 A device whose collection stops early (for example a lost session) is reported as failed. Use
 `nohup` to keep a run alive after the terminal is closed.
 
-If the results of a device cannot be pushed, the run is aborted: no other device is collected or
-pushed, and the job is closed as failed. The same happens if a heartbeat fails.
+A device whose results cannot be pushed is reported as failed, and the run goes on with the others.
+The run is aborted, and the job closed as failed, if a heartbeat fails or the token is refused.
 
 Prefer `NETDOC_TOKEN` or `config.yaml` to `--token`,
 because command-line arguments are visible to other local users. Use an `https://` URL: the token and
@@ -209,7 +209,7 @@ only. The log is written to `netdoc_collector.log` in the current directory.
 | 5 | Invalid network |
 | 6 | No credentials for the scanner |
 | 7 | The job cannot be claimed |
-| 9 | The run was aborted: a push or a heartbeat failed |
+| 9 | The run was aborted: a heartbeat failed or the token was refused |
 | 10 | The job cannot be closed |
 | 11 | The first heartbeat failed |
 | 12 | Invalid inventory |
