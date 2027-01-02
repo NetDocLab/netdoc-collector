@@ -139,6 +139,11 @@ def _run(on_crash: list[Callable[[], None]]) -> int:
     # The HTTP client logs every request at INFO level: show them only when debugging.
     logging.getLogger('httpx2').setLevel(logging.NOTSET if args.debug else logging.WARNING)
 
+    # Nornir logs the arguments of a task, claim token included. Paramiko logs from its own
+    # threads, which belong to no host: plugins log each connection instead.
+    logging.getLogger('nornir.core').setLevel(logging.WARNING)
+    logging.getLogger('paramiko').setLevel(logging.NOTSET if args.debug else logging.WARNING)
+
     # Settings of both modes
     cfg = load_config(args.config)
     if args.debug:

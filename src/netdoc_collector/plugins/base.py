@@ -63,6 +63,8 @@ class BasePlugin(ABC):
         self.max_retries: int = 3
         # Set when the collection stops early: the outputs collected so far are incomplete.
         self.failed = False
+        # Set once the session has been logged.
+        self.connected = False
 
         if report_path:
             # Create a per-host report directory when output capture is enabled.
@@ -169,6 +171,10 @@ class BasePlugin(ABC):
         except NetmikoBaseException as e:
             logger.error('Netmiko error during enable on %s: %s', self.host_name, e)
             raise
+
+        if not self.connected:
+            self.connected = True
+            self.log_connection(net_connect)
 
         try:
             cmd_result: MultiResult = task.run(

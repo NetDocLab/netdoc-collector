@@ -386,3 +386,16 @@ def test_job_that_cannot_be_closed_is_reported(backend, monkeypatch):
 def test_unreachable_backend(backend):
     """A backend that does not answer has its own exit code."""
     assert backend.run(url='http://127.0.0.1:1') == 11
+
+
+def test_the_backend_receives_the_connection_of_a_device_and_no_task_arguments(backend, network):
+    """The session is logged with its device; Nornir's record of the claim token is not sent."""
+    job = backend.create_job()
+    network.add('192.0.2.1', ios_device('router1'))
+
+    assert backend.run() == 0
+
+    assert job_status(job) == STATUS.COMPLETED
+    connected = LogRecord.objects.get(message__startswith='Connected to ')
+    assert connected.context['canonical_device_id']
+    assert not LogRecord.objects.filter(message__startswith='Running task').exists()
