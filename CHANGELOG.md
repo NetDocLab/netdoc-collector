@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.11.0](https://github.com/NetDocLab/netdoc-collector/compare/v0.10.2...v0.11.0) (2027-01-02)
+
+
+### Features
+
+* update SDK ([679c5e1](https://github.com/NetDocLab/netdoc-collector/commit/679c5e1b991555be4b7c98f0ece20fe95621a3e0))
+* update SDK ([dfecc53](https://github.com/NetDocLab/netdoc-collector/commit/dfecc53f829fbfd97d9779c4c572131135154638))
+
 ## [0.10.2](https://github.com/NetDocLab/netdoc-collector/compare/v0.10.1...v0.10.2) (2027-01-01)
 
 
