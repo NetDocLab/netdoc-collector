@@ -423,5 +423,5 @@ def test_the_backend_receives_the_connection_of_a_device_and_no_task_arguments(b
 
     assert job_status(job) == STATUS.COMPLETED
     connected = LogRecord.objects.get(message__startswith='Connected to ')
-    assert connected.context['canonical_device_id']
+    assert connected.canonical_device_id
     assert not LogRecord.objects.filter(message__startswith='Running task').exists()
